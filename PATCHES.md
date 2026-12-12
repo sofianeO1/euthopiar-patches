@@ -1,6 +1,16 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.10.2** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.11.0** (`main`) · **8 patches** across **4 apps** · back to [README](README.md)
+
+---
+
+## Diaro (com.pixelcrater.Diaro)
+
+**Supported versions:** `4.30.1`
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Diaro usa i colori del tuo sfondo (Material You, Android 12+) per l'interfaccia e l'accento, al posto di quelli scelti nelle impostazioni. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora anche sfondi e testi</sub> |
 
 ---
 

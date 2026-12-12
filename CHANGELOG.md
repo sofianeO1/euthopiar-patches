@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.2...v1.11.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for Diaro ([7216263](https://github.com/sofianeO1/euthopiar-patches/commit/72162631d857e3dee974523eeecd148d2ee62b39))
+
 ## [1.10.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.1...v1.10.2) (2026-12-12)
 
 ### 🐛 Bug Fixes
