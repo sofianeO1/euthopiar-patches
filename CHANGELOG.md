@@ -1,3 +1,9 @@
+## [1.12.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.0...v1.12.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor Gemini backgrounds, buttons and gradients with Material You ([036bbac](https://github.com/sofianeO1/euthopiar-patches/commit/036bbac76023f2f3d0c1c22a21f67e859af0fc62))
+
 ## [1.12.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.1...v1.12.0) (2026-12-12)
 
 ### ✨ New Features
