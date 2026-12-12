@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T21:03:35",
-  "description": "## [1.14.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.1...v1.14.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for Friend Shoulder ([27edbc3](https://github.com/sofianeO1/euthopiar-patches/commit/27edbc3a5ddc067b24ea5654fa8aa3b9d8c38a28))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.14.0/patches-1.14.0.mpp",
+  "created_at": "2026-12-12T21:24:12",
+  "description": "## [1.15.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.14.0...v1.15.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for Telegram ([930b62d](https://github.com/sofianeO1/euthopiar-patches/commit/930b62ddd62029e1c55def5476d49648ea1a77fe))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.15.0/patches-1.15.0.mpp",
   "signature_download_url": "",
-  "version": "1.14.0"
+  "version": "1.15.0"
 }
