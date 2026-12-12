@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.0...v1.5.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Read the WhatsApp colors from the APK before changing them ([800765e](https://github.com/sofianeO1/euthopiar-patches/commit/800765e002e60a596928fde5551ef2a6be32942a))
+
 ## [1.5.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.2...v1.5.0) (2026-12-12)
 
 ### ✨ New Features
