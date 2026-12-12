@@ -1,0 +1,52 @@
+package app.euthopiar.patches.whatsapp
+
+import app.morphe.patcher.patch.intOption
+import app.morphe.patcher.patch.listDecodableFiles
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceXml
+
+// Il titolo "WhatsApp" in alto nella schermata Chat è un layout con questo id come radice.
+private const val TITLE_ID = "@id/toolbar_logo_text"
+
+// Nome del layout in WhatsApp 2.26.47.82: si prova per primo, così non serve cercare.
+private const val KNOWN_TITLE_LAYOUT = "res/layout/layout_0x7f0e0b5b.xml"
+
+@Suppress("unused")
+val whatsAppLargeTitlePatch = patch(
+    name = "Large title",
+    description = "Titolo grande in alto nella schermata Chat, come su iPhone. " +
+        "Funziona anche con l'installazione montata (root).",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_WHATSAPP)
+
+    val titleSize by intOption(
+        key = "titleSize",
+        default = 32,
+        values = mapOf(
+            "Originale (23)" to 23,
+            "Grande (28)" to 28,
+            "Molto grande (32)" to 32,
+            "Come iPhone (34)" to 34,
+        ),
+        title = "Dimensione titolo",
+        description = "Dimensione del titolo in sp.",
+    ) { it == null || it in 12..48 }
+
+    execute {
+        val size = titleSize ?: 32
+
+        fun isTitleLayout(path: String) =
+            resourceXml(path).use { it.root.attribute("android:id")?.substringAfter("/") == TITLE_ID.substringAfter("/") }
+
+        // Prima il nome noto, poi (se WhatsApp è un'altra versione) tutti i layout.
+        val path = KNOWN_TITLE_LAYOUT.takeIf { it in listDecodableFiles(it) && isTitleLayout(it) }
+            ?: listDecodableFiles("res/layout/*.xml").firstOrNull { isTitleLayout(it) }
+            ?: throw IllegalStateException("Titolo della schermata Chat non trovato in questa versione di WhatsApp.")
+
+        resourceXml(path).use { layout ->
+            layout.root.setAttribute("android:textSize", "${size}sp")
+            layout.root.setAttribute("android:textStyle", "bold")
+        }
+    }
+}
