@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T16:09:39",
-  "description": "## [1.5.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.0...v1.5.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Read the WhatsApp colors from the APK before changing them ([800765e](https://github.com/sofianeO1/euthopiar-patches/commit/800765e002e60a596928fde5551ef2a6be32942a))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.5.1/patches-1.5.1.mpp",
+  "created_at": "2026-12-12T16:34:48",
+  "description": "## [1.6.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.1...v1.6.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Large title patch for WhatsApp ([e6bbf4f](https://github.com/sofianeO1/euthopiar-patches/commit/e6bbf4fc191c2f068e4c22206bdce261bbd4dce4))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.6.0/patches-1.6.0.mpp",
   "signature_download_url": "",
-  "version": "1.5.1"
+  "version": "1.6.0"
 }
