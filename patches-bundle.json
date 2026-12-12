@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T20:22:23",
-  "description": "## [1.13.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.3...v1.13.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for MiXplorer ([b721b41](https://github.com/sofianeO1/euthopiar-patches/commit/b721b41f43c08956fb85690e9c1cf6589b05c67a))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.13.0/patches-1.13.0.mpp",
+  "created_at": "2026-12-12T20:45:55",
+  "description": "## [1.13.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.0...v1.13.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Recolor MiXplorer backgrounds and bars prepared at startup ([00873ea](https://github.com/sofianeO1/euthopiar-patches/commit/00873ea256eca28fb4a6fb91929f2a833a981b9d))\n* Recolor MiXplorer backgrounds and bars prepared at startup (build fix) ([2be6d49](https://github.com/sofianeO1/euthopiar-patches/commit/2be6d49c85276ec013b54e974c26e27e6c62a45b))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.13.1/patches-1.13.1.mpp",
   "signature_download_url": "",
-  "version": "1.13.0"
+  "version": "1.13.1"
 }
