@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "patches": [
     {
       "name": "Custom branding",
@@ -208,10 +208,10 @@
         {
           "key": "tintBackgrounds",
           "title": "Colora anche sfondi e testi",
-          "description": "Anche bianco, nero e grigi prendono la tinta del tuo tema (come per WhatsApp). Spento: cambiano solo i colori dell'interfaccia.",
+          "description": "Anche bianco, nero e grigi prendono la tinta del tuo tema (come per WhatsApp). Spegnilo per cambiare solo i colori dell'interfaccia.",
           "required": false,
           "type": "kotlin.Boolean",
-          "default": false,
+          "default": true,
           "values": null
         }
       ]

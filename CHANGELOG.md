@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.0...v1.11.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor Diaro selectors and shapes and tint backgrounds by default ([624569c](https://github.com/sofianeO1/euthopiar-patches/commit/624569c991927c7fb8f851bddf4dd32d23184be8))
+
 ## [1.11.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.2...v1.11.0) (2026-12-12)
 
 ### ✨ New Features
