@@ -1,3 +1,9 @@
+## [1.10.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.9.1...v1.10.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for Play Store ([3525b36](https://github.com/sofianeO1/euthopiar-patches/commit/3525b36505c14cb7e1bda27eba3438e2d5cf9a11))
+
 ## [1.9.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.9.0...v1.9.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

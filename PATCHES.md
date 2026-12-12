@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.9.1** (`main`) · **6 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.10.0** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -12,6 +12,14 @@
 |---|---|
 | **Custom branding** | Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.<br><sub>Options: App name, Icona (immagine), Colore di sfondo icona, +1 more</sub> |
 | **Custom intro** | Sostituisce l'animazione di avvio con l'intro animata SF. |
+
+---
+
+## Google Play Store (com.android.vending)
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Sostituisce il verde e il blu del Play Store con i colori del tuo sfondo (Material You, Android 12+). Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 

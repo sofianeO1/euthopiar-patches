@@ -19,12 +19,13 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.9.1](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.9.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.10.0](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.10.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**7 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | [**Euthopiar**](PATCHES.md#euthopiar-comeuthopiar) | 2 | `1.8.1`, `1.8.0` | [`com.euthopiar`](https://play.google.com/store/apps/details?id=com.euthopiar) |
-| 2 | [**WhatsApp**](PATCHES.md#whatsapp-comwhatsapp) | 4 | — | [`com.whatsapp`](https://play.google.com/store/apps/details?id=com.whatsapp) |
+| 2 | [**Google Play Store**](PATCHES.md#google-play-store-comandroidvending) | 1 | — | [`com.android.vending`](https://play.google.com/store/apps/details?id=com.android.vending) |
+| 3 | [**WhatsApp**](PATCHES.md#whatsapp-comwhatsapp) | 4 | — | [`com.whatsapp`](https://play.google.com/store/apps/details?id=com.whatsapp) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
