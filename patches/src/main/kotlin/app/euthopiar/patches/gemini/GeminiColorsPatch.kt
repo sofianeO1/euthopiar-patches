@@ -11,6 +11,8 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 // Gemini disegna la chat dentro l'app Google: la patch va applicata all'app Google.
@@ -43,6 +45,22 @@ private fun Method.isColorToString() =
 /** Color.convert(colore, spazio colore): la funzione da cui passa ogni colore prima di essere disegnato. */
 private fun Method.isColorConvert() =
     isStatic() && returnType == "J" && params().let { it.size == 2 && it[0] == "J" && it[1].startsWith("L") }
+
+private fun Method.references() = implementation?.instructions
+    ?.mapNotNull { (it as? ReferenceInstruction)?.reference }
+    .orEmpty()
+
+/**
+ * Il colore Compose trasformato per il pennello di Android (Paint.setColor(long), Android 10+):
+ * da qui passano sfondi, forme e sfumature. Riconosciuta perché controlla la versione di Android
+ * e usa Color.convert.
+ */
+private fun Method.isPaintColor(converts: List<Pair<String, String>>): Boolean {
+    if (!isStatic() || returnType != "J" || params() != listOf("J")) return false
+    val refs = references()
+    return refs.any { it is FieldReference && it.definingClass == "Landroid/os/Build\$VERSION;" && it.name == "SDK_INT" } &&
+        refs.any { ref -> ref is MethodReference && converts.any { it.first == ref.definingClass && it.second == ref.name } }
+}
 
 @Suppress("unused")
 val geminiColorsPatch = patch(
@@ -77,7 +95,18 @@ val geminiColorsPatch = patch(
             throw IllegalStateException("Colori di Compose non trovati in questa versione dell'app Google.")
         }
 
-        val extension = if (tintBackgrounds != false) "colorAll" else "colorAccents"
+        val withNeutrals = tintBackgrounds != false
+        val extension = if (withNeutrals) "colorAll" else "colorAccents"
+        val paintExtension = if (withNeutrals) "paintAll" else "paintAccents"
+
+        // Sfondi, forme e sfumature non passano da Color.convert ma dal colore per il pennello.
+        val paints = mutableListOf<Pair<String, String>>()
+        classDefForEach { classDef ->
+            classDef.methods.filter { it.isPaintColor(converts) }.forEach { paints += classDef.type to it.name }
+        }
+        if (paints.isEmpty()) {
+            throw IllegalStateException("Colori degli sfondi di Compose non trovati in questa versione dell'app Google.")
+        }
 
         converts.forEach { (type, name) ->
             val method = mutableClassDefBy(type).methods.first { it.name == name && it.isColorConvert() }
@@ -88,6 +117,19 @@ val geminiColorsPatch = patch(
                 0,
                 """
                 invoke-static { p0, p1, p2 }, $EXTENSION_CLASS->$extension(JLjava/lang/Object;)J
+                move-result-wide p0
+                """,
+            )
+        }
+
+        paints.forEach { (type, name) ->
+            val method = mutableClassDefBy(type).methods.first { it.name == name && it.isPaintColor(converts) }
+
+            // p0-p1: il colore (long) che sta per finire sul pennello.
+            method.addInstructions(
+                0,
+                """
+                invoke-static { p0, p1 }, $EXTENSION_CLASS->$paintExtension(J)J
                 move-result-wide p0
                 """,
             )

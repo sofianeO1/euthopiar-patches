@@ -14,8 +14,9 @@ import java.util.Set;
 /**
  * Colori Material You per Gemini (e le altre schermate Compose dell'app Google).
  *
- * Ogni colore Compose, prima di essere disegnato, viene convertito in sRGB da una sola funzione
- * dell'app. La patch fa passare qui quel colore: il blu di Gemini diventa il colore di accento
+ * Ogni colore Compose, prima di essere disegnato, passa da due funzioni dell'app: la conversione
+ * in sRGB (testi) e quella per il pennello di Android (sfondi, forme, sfumature). La patch fa passare
+ * qui quei colori: il blu di Gemini diventa il colore di accento
  * del tuo sfondo, e (se l'opzione è attiva) anche grigi, bianco e nero prendono la tinta del tema.
  * Rossi e arancioni (errori, avvisi) restano com'erano.
  */
@@ -61,10 +62,25 @@ public final class GeminiColors {
         return convert(color, colorSpace, false);
     }
 
+    /** Colora tutto, per i colori passati direttamente al pennello (sfondi, forme, sfumature). */
+    public static long paintAll(long color) {
+        return recolorSrgb(color, true);
+    }
+
+    /** Solo i colori accesi, per i colori passati direttamente al pennello. */
+    public static long paintAccents(long color) {
+        return recolorSrgb(color, false);
+    }
+
     private static long convert(long color, Object colorSpace, boolean withNeutrals) {
-        // Solo colori sRGB (gli ultimi 6 bit sono l'id dello spazio colore, 0 = sRGB)
-        // convertiti verso sRGB, cioè quelli che stanno per essere disegnati.
-        if ((color & 63L) != 0 || colorSpace == null || !isSrgb(colorSpace)) return color;
+        // Solo colori convertiti verso sRGB, cioè quelli che stanno per essere disegnati.
+        if (colorSpace == null || !isSrgb(colorSpace)) return color;
+        return recolorSrgb(color, withNeutrals);
+    }
+
+    private static long recolorSrgb(long color, boolean withNeutrals) {
+        // Solo colori sRGB (gli ultimi 6 bit sono l'id dello spazio colore, 0 = sRGB).
+        if ((color & 63L) != 0) return color;
         try {
             synchronized (GeminiColors.class) {
                 if (!palettes()) return color;
