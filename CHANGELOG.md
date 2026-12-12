@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.8.0...v1.9.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add iOS header patch for WhatsApp with title row and new chat button ([b6017f6](https://github.com/sofianeO1/euthopiar-patches/commit/b6017f65f9aa4058f3bc563b003ee03b4ccf1286))
+
 ## [1.8.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.7.0...v1.8.0) (2026-12-12)
 
 ### ✨ New Features
