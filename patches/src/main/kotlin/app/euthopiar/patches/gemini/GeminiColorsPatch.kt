@@ -1,13 +1,19 @@
 package app.euthopiar.patches.gemini
 
+import app.euthopiar.patches.whatsapp.Argb
+import app.euthopiar.patches.whatsapp.folderVersion
+import app.euthopiar.patches.whatsapp.materialYouFolder
+import app.euthopiar.patches.whatsapp.systemColor
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceXml
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -26,6 +32,9 @@ internal val COMPATIBILITY_GOOGLE = Compatibility(
         AppTarget(version = null, isExperimental = true),
     ),
 )
+
+// Colori delle parti di Gemini fatte con le vecchie viste (barra di scrittura, luce dietro la chat, ...).
+private val GEMINI_COLOR_PREFIXES = listOf("assistant_", "og_consent_color_gemini")
 
 private const val EXTENSION_CLASS = "Lapp/euthopiar/extension/gemini/GeminiColors;"
 
@@ -163,6 +172,46 @@ val geminiColorsPatch = patch(
                 move-result-wide p0
                 """,
             )
+        }
+
+        // Le parti fatte con le vecchie viste prendono i colori dai file dei colori dell'app:
+        // i colori di Gemini e dell'Assistente diventano quelli Material You.
+        val colorFiles = listDecodableFiles("res/values*/colors.xml")
+            .sortedWith(compareBy({ "night" in it }, { folderVersion(it.split("/")[1]) }))
+        val targets = LinkedHashMap<String, LinkedHashMap<String, String>>()
+
+        colorFiles.forEach { path ->
+            val folder = path.split("/")[1]
+            val target = targets.getOrPut(materialYouFolder(folder)) { LinkedHashMap() }
+            resourceXml(path).use { colors ->
+                colors.root.children("color").forEach { element ->
+                    val colorName = element.attribute("name") ?: return@forEach
+                    if (GEMINI_COLOR_PREFIXES.none { colorName.startsWith(it) }) return@forEach
+                    val color = Argb.parse(element.text.trim()) ?: return@forEach
+                    // Solo i colori pieni: un colore di sistema non porterebbe con sé la trasparenza.
+                    if (color.a != 255) return@forEach
+                    val neutral = color.chroma < 0.06
+                    target[colorName] = when {
+                        neutral && withNeutrals -> systemColor("neutral2", color, noPureWhiteOrBlack = true)
+                        neutral -> return@forEach
+                        color.isWarning -> return@forEach
+                        else -> systemColor("accent1", color)
+                    }
+                }
+            }
+        }
+
+        targets.forEach { (folder, colors) ->
+            if (colors.isEmpty()) return@forEach
+            // copy = false: aggiunge o sostituisce i colori senza toccare gli altri.
+            resourceXml("res/$folder/colors.xml", copy = false).use { xml ->
+                colors.forEach { (colorName, value) ->
+                    xml.root.appendChild("color") {
+                        setAttribute("name", colorName)
+                        text = value
+                    }
+                }
+            }
         }
     }
 }
