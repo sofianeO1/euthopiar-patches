@@ -16,7 +16,7 @@ patches {
     // TODO: Update this section with your project details.
     about {
         name = "Euthopiar Branding Patches"
-        description = "Cambia nome e icona di Euthopiar"
+        description = "Cambia nome e icona di Euthopiar, colori Material You per WhatsApp"
         source = "na"
         author = "na"
         contact = "na"
