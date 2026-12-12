@@ -46,10 +46,10 @@ private fun Method.isThemeColor() =
 
 private fun Method.params() = parameterTypes.map(CharSequence::toString)
 
-private fun Method.calls(definingClass: String, name: String) = implementation?.instructions.orEmpty().any {
-    val ref = (it as? ReferenceInstruction)?.reference as? MethodReference
-    ref != null && ref.definingClass == definingClass && ref.name == name
-}
+private fun Method.calls(definingClass: String, name: String) = implementation?.instructions
+    ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+    .orEmpty()
+    .any { it.definingClass == definingClass && it.name == name }
 
 private fun Method.isStatic() = accessFlags and AccessFlags.STATIC.value != 0
 
@@ -67,7 +67,7 @@ private fun Method.isSkinText() =
  * Prima di ogni return il valore passa dall'estensione. L'istruzione return viene sostituita
  * (non spostata), così i salti che portano lì restano validi.
  */
-private fun MutableMethod.filterReturns(opcode: Opcode, call: String, moveResult: String) {
+private fun MutableMethod.filterReturns(opcode: Opcode, returnSmali: String, call: String, moveResult: String) {
     val returns = implementation!!.instructions.withIndex()
         .filter { it.value.opcode == opcode }
         .map { it.index to (it.value as OneRegisterInstruction).registerA }
@@ -80,7 +80,7 @@ private fun MutableMethod.filterReturns(opcode: Opcode, call: String, moveResult
             index + 1,
             """
             $moveResult v$register
-            ${opcode.name.lowercase().replace('_', '-')} v$register
+            $returnSmali v$register
             """,
         )
     }
@@ -123,11 +123,11 @@ val miXplorerColorsPatch = patch(
         val textCall = "$EXTENSION_CLASS->${if (withNeutrals) "textAll" else "textAccents"}(Ljava/lang/String;)Ljava/lang/String;"
 
         // 1. Il colore del tema già pronto (la maggior parte dell'interfaccia).
-        methods.first { it.isThemeColor() }.filterReturns(Opcode.RETURN, colorCall, "move-result")
+        methods.first { it.isThemeColor() }.filterReturns(Opcode.RETURN, "return", colorCall, "move-result")
 
         // 2. I colori letti come testo: sfondi, barre e icone vengono preparati all'avvio così.
         val textMethods = methods.filter { it.isThemeText() || it.isSkinText() }
         check(textMethods.isNotEmpty()) { "Tema di MiXplorer non trovato in questa versione." }
-        textMethods.forEach { it.filterReturns(Opcode.RETURN_OBJECT, textCall, "move-result-object") }
+        textMethods.forEach { it.filterReturns(Opcode.RETURN_OBJECT, "return-object", textCall, "move-result-object") }
     }
 }
