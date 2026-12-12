@@ -51,6 +51,35 @@ public final class MiXplorerColors {
         return convert(color, false);
     }
 
+    /** Un colore del tema letto come testo ("#rrggbb" o "#aarrggbb"): colora tutto. */
+    public static String textAll(String value) {
+        return convertText(value, true);
+    }
+
+    /** Un colore del tema letto come testo: solo i colori accesi. */
+    public static String textAccents(String value) {
+        return convertText(value, false);
+    }
+
+    private static String convertText(String value, boolean withNeutrals) {
+        if (value == null) return null;
+        String hex = value.trim();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        if (hex.length() != 6 && hex.length() != 8) return value;
+        for (int i = 0; i < hex.length(); i++) {
+            if (Character.digit(hex.charAt(i), 16) < 0) return value;
+        }
+        try {
+            long parsed = Long.parseLong(hex, 16);
+            int color = hex.length() == 6 ? (int) (0xFF000000L | parsed) : (int) parsed;
+            int result = convert(color, withNeutrals);
+            if (result == color) return value;
+            return String.format("#%08x", result);
+        } catch (Throwable t) {
+            return value;
+        }
+    }
+
     private static int convert(int color, boolean withNeutrals) {
         try {
             synchronized (MiXplorerColors.class) {
@@ -76,14 +105,13 @@ public final class MiXplorerColors {
             unavailable = true;
             return false;
         }
-        Context ctx = context();
-        if (ctx == null) return false;
+        Resources res = resources();
+        if (res == null) return false;
         long now = SystemClock.uptimeMillis();
         if (accent != null && now - lastCheck < 1500) return true;
         lastCheck = now;
 
-        Resources res = ctx.getResources();
-        int current = ctx.getColor(android.R.color.system_accent1_500);
+        int current = res.getColor(android.R.color.system_accent1_500, null);
         if (accent != null && current == checkColor) return true;
 
         int[] newAccent = palette(res, "accent1");
@@ -114,6 +142,33 @@ public final class MiXplorerColors {
             colors[i] = res.getColor(id, null);
         }
         return colors;
+    }
+
+    /**
+     * Le risorse dell'app. MiXplorer prepara i colori del tema già mentre si avvia, quando l'app
+     * non è ancora pronta: in quel caso le risorse vengono prese dal pacchetto dell'app già caricato.
+     */
+    private static Resources resources() {
+        Context ctx = context();
+        if (ctx != null) return ctx.getResources();
+        try {
+            Class<?> threadClass = Class.forName("android.app.ActivityThread");
+            Object thread = threadClass.getMethod("currentActivityThread").invoke(null);
+            if (thread == null) return null;
+            java.lang.reflect.Field bound = threadClass.getDeclaredField("mBoundApplication");
+            bound.setAccessible(true);
+            Object data = bound.get(thread);
+            if (data == null) return null;
+            java.lang.reflect.Field info = data.getClass().getDeclaredField("info");
+            info.setAccessible(true);
+            Object loadedApk = info.get(data);
+            if (loadedApk == null) return null;
+            Object res = loadedApk.getClass().getMethod("getResources").invoke(loadedApk);
+            return res instanceof Resources ? (Resources) res : null;
+        } catch (Throwable t) {
+            Log.e(TAG, "Risorse dell'app non trovate", t);
+            return null;
+        }
     }
 
     private static Context context() {
