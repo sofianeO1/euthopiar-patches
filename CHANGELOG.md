@@ -1,3 +1,9 @@
+## [1.12.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.2...v1.12.3) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor Gemini view colors (input bar and glow) with Material You ([a069d13](https://github.com/sofianeO1/euthopiar-patches/commit/a069d133959e03e3a7e4d1f834f9dc0ba5eabb89))
+
 ## [1.12.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.1...v1.12.2) (2026-12-12)
 
 ### 🐛 Bug Fixes
