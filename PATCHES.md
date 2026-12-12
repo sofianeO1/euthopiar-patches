@@ -1,15 +1,15 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
 
 ---
 
 ## Euthopiar (com.euthopiar)
 
-**Supported versions:** `1.8.0`
+**Supported versions:** `1.8.1` `1.8.0`
 
 | Patch | Details |
 |---|---|
-| **Custom branding** | Cambia il nome e l'icona dell'app.<br><sub>Options: Nome app, Cartella icona</sub> |
+| **Custom branding** | Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.<br><sub>Options: App name, Custom icon</sub> |
 
 ---

@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "patches": [
     {
       "name": "Custom branding",
-      "description": "Cambia il nome e l'icona dell'app.",
+      "description": "Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -17,6 +17,13 @@
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "1.8.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": "1.8.0",
               "versionCodes": null,
@@ -36,18 +43,18 @@
       ],
       "options": [
         {
-          "key": "appName",
-          "title": "Nome app",
-          "description": "Il nome mostrato sotto l'icona.",
+          "key": "customName",
+          "title": "App name",
+          "description": "Il nome dell'app mostrato sotto l'icona. Lascia vuoto per tenere quello originale.",
           "required": false,
           "type": "kotlin.String",
-          "default": "Euthopiar",
+          "default": null,
           "values": null
         },
         {
-          "key": "iconPath",
-          "title": "Cartella icona",
-          "description": "Cartella con le sottocartelle mipmap-mdpi … mipmap-xxxhdpi, ognuna con ic_launcher.png. Lascia vuoto per tenere l'icona originale.",
+          "key": "customIcon",
+          "title": "Custom icon",
+          "description": "            Cartella con l'icona personalizzata.\n            Il modo più semplice è il pulsante \"Crea icona adattiva\": scegli una foto e Morphe crea la cartella da solo.\n\n            Per prepararla a mano, la cartella deve contenere una o più di queste cartelle:\n            - mipmap-mdpi\n- mipmap-hdpi\n- mipmap-xhdpi\n- mipmap-xxhdpi\n- mipmap-xxxhdpi\n\n            Ognuna con:\n            morphe_adaptive_foreground_custom.png\n            morphe_adaptive_background_custom.png\n\n            Dimensioni:\n            - mipmap-mdpi: 108x108 px\n- mipmap-hdpi: 162x162 px\n- mipmap-xhdpi: 216x216 px\n- mipmap-xxhdpi: 324x324 px\n- mipmap-xxxhdpi: 432x432 px\n\n            Facoltativo: 'drawable/morphe_adaptive_monochrome_custom.xml' per l'icona a tema.\n            In alternativa basta un 'ic_launcher.png' in ogni cartella mipmap.",
           "required": false,
           "type": "kotlin.String",
           "default": null,
