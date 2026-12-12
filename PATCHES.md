@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.7.0** (`main`) · **5 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.8.0** (`main`) · **5 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -19,8 +19,8 @@
 
 | Patch | Details |
 |---|---|
-| **Large title** | Titolo grande in alto nella schermata Chat, come su iPhone. Funziona anche con l'installazione montata (root).<br><sub>Options: Dimensione titolo</sub> |
+| **Large title** | Titolo grande in alto nella schermata Chat, come su iPhone ("Chats" al posto di "WhatsApp"). Funziona anche con l'installazione montata (root).<br><sub>Options: Dimensione titolo, Testo del titolo</sub> |
 | **Material You colors** | Sostituisce il verde di WhatsApp con i colori del tuo sfondo (Material You, Android 12+) oppure con un colore a scelta. Funziona anche con l'installazione montata (root).<br><sub>Options: Material You, Colora tutto (anche bianco e nero), Colore personalizzato</sub> |
-| **Round buttons** | Pulsanti tondi nella barra in alto (fotocamera, tre puntini...), come su iPhone. Il cerchio prende il colore del tema (Material You su Android 12+). Funziona anche con l'installazione montata (root).<br><sub>Options: Dimensione cerchio</sub> |
+| **iOS icons** | Icone della barra in alto in stile iPhone: fotocamera a linee sottili e tre puntini dentro un cerchio. Le icone prendono il colore del tema. Funziona anche con l'installazione montata (root). |
 
 ---

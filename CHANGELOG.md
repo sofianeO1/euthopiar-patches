@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.7.0...v1.8.0) (2026-12-12)
+
+### ✨ New Features
+
+* Replace Round buttons with iOS icons and add Chats title for WhatsApp ([4f5cac9](https://github.com/sofianeO1/euthopiar-patches/commit/4f5cac9b75eef07d459eb7814df2b1a7956aa0be))
+
 ## [1.7.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.6.0...v1.7.0) (2026-12-12)
 
 ### ✨ New Features
