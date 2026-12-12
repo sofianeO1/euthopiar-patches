@@ -6,7 +6,8 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.colorOption
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceFile
+import app.morphe.patcher.patch.listDecodableFiles
+import app.morphe.patcher.patch.resourceXml
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -22,21 +23,31 @@ internal val COMPATIBILITY_WHATSAPP = Compatibility(
     targets = listOf(AppTarget(version = null, isExperimental = true)),
 )
 
-// Cartelle dei colori di WhatsApp -> cartella dove mettere i colori Material You.
-// "night" va gestito a parte: per Android values-night vince su values-v31.
-private val VALUE_FOLDERS = mapOf(
-    "values" to "values-v31",
-    "values-night" to "values-night-v31",
-)
-
 // Tono Material (luminosità L*) -> suffisso dei colori di sistema Android 12+.
 private val TONES = listOf(
     100 to "0", 99 to "10", 95 to "50", 90 to "100", 80 to "200", 70 to "300",
     60 to "400", 50 to "500", 40 to "600", 30 to "700", 20 to "800", 10 to "900", 0 to "1000",
 )
 
-private val COLOR_REGEX = Regex("""(<color\s+name="([^"]+)"[^>]*>)\s*([^<]*?)\s*(</color>)""")
 private val HEX_REGEX = Regex("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
+
+/**
+ * Cartella dove mettere i colori Material You per una cartella di colori dell'app:
+ * values -> values-v31, values-night -> values-night-v31, values-v27 -> values-v31,
+ * values-v34 -> values-v34. La versione resta sempre l'ultimo qualificatore.
+ * Così i colori nuovi valgono solo da Android 12 in su e vincono su quelli originali.
+ */
+private fun materialYouFolder(folder: String): String {
+    val parts = folder.split("-").toMutableList()
+    val version = parts.lastOrNull()?.takeIf { Regex("v\\d+").matches(it) }
+    val api = version?.drop(1)?.toInt() ?: 0
+    if (version != null) parts.removeAt(parts.lastIndex)
+    parts += "v${max(api, 31)}"
+    return parts.joinToString("-")
+}
+
+private fun folderVersion(folder: String) =
+    Regex("-v(\\d+)$").find(folder)?.groupValues?.get(1)?.toInt() ?: 0
 
 private class Argb(val a: Int, val r: Int, val g: Int, val b: Int) {
     private val rf = r / 255.0
@@ -166,48 +177,55 @@ val whatsAppColorsPatch = patch(
 
     execute {
         var changed = 0
+        val withNeutrals = tintBackgrounds != false
+
+        // Tutti i file dei colori dell'app (values, values-night, values-v27, ...), dal meno
+        // al più specifico, così una cartella più specifica vince su una meno specifica.
+        val colorFiles = listDecodableFiles("res/values*/colors.xml")
+            .sortedWith(compareBy({ "night" in it }, { folderVersion(it.split("/")[1]) }))
 
         if (materialYou != false) {
-            val withNeutrals = tintBackgrounds != false
+            // Cartella di destinazione -> (nome colore -> colore di sistema).
+            val targets = LinkedHashMap<String, LinkedHashMap<String, String>>()
 
-            VALUE_FOLDERS.forEach { (source, target) ->
-                val file = resourceFile("res/$source/colors.xml", false)
-                if (!file.isFile) return@forEach
+            colorFiles.forEach { path ->
+                val folder = path.split("/")[1]
+                val isNight = "night" in folder.split("-")
+                val target = targets.getOrPut(materialYouFolder(folder)) { LinkedHashMap() }
 
-                val entries = COLOR_REGEX.findAll(file.readText()).mapNotNull { match ->
-                    val name = match.groupValues[2]
-                    val color = Argb.parse(match.groupValues[3]) ?: return@mapNotNull null
-                    val ref = when {
-                        // Il verde di WhatsApp è molto luminoso: scurito di 15 toni per un colore più pieno
-                        // e per staccarsi dagli sfondi, che ora non sono più bianchi.
-                        color.isBrandGreen -> systemColor(
-                            "accent1", color,
-                            noPureWhiteOrBlack = withNeutrals,
-                            // Solo in tema chiaro: in tema scuro il verde resta luminoso.
-                            darken = if (withNeutrals && source == "values") 15.0 else 0.0,
-                        )
-                        // neutral2 ha più tinta di neutral1, così il bianco non sembra bianco.
-                        withNeutrals && color.isNeutral -> systemColor("neutral2", color, noPureWhiteOrBlack = true)
-                        withNeutrals && color.isOtherColor -> systemColor("accent2", color)
-                        else -> return@mapNotNull null
-                    }
-                    """    <color name="$name">$ref</color>"""
-                }.toList()
-
-                if (entries.isEmpty()) return@forEach
-
-                resourceFile("res/$target/euth_material_you_colors.xml", false).apply {
-                    parentFile.mkdirs()
-                    writeText(
-                        buildString {
-                            appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
-                            appendLine("<resources>")
-                            entries.forEach(::appendLine)
-                            appendLine("</resources>")
+                resourceXml(path).use { colors ->
+                    colors.root.children("color").forEach { element ->
+                        val name = element.attribute("name") ?: return@forEach
+                        val color = Argb.parse(element.text.trim()) ?: return@forEach
+                        target[name] = when {
+                            color.isBrandGreen -> systemColor(
+                                "accent1", color,
+                                noPureWhiteOrBlack = withNeutrals,
+                                // Solo in tema chiaro: in tema scuro il verde resta luminoso.
+                                darken = if (withNeutrals && !isNight) 15.0 else 0.0,
+                            )
+                            // neutral2 ha più tinta di neutral1, così il bianco non sembra bianco.
+                            withNeutrals && color.isNeutral ->
+                                systemColor("neutral2", color, noPureWhiteOrBlack = true)
+                            withNeutrals && color.isOtherColor -> systemColor("accent2", color)
+                            else -> return@forEach
                         }
-                    )
+                    }
                 }
-                changed += entries.size
+            }
+
+            targets.forEach { (folder, colors) ->
+                if (colors.isEmpty()) return@forEach
+                // copy = false: aggiunge o sostituisce i colori senza toccare gli altri.
+                resourceXml("res/$folder/colors.xml", copy = false).use { xml ->
+                    colors.forEach { (name, value) ->
+                        xml.root.appendChild("color") {
+                            setAttribute("name", name)
+                            text = value
+                        }
+                    }
+                }
+                changed += colors.size
             }
         } else {
             val target = customAccent?.trim()?.let(Argb::parse)
@@ -219,32 +237,29 @@ val whatsAppColorsPatch = patch(
                 if (target.chroma == 0.0) 0.0 else target.chroma / (1 - abs(2 * l - 1))
             }
 
-            VALUE_FOLDERS.keys.forEach { source ->
-                val file = resourceFile("res/$source/colors.xml", false)
-                if (!file.isFile) return@forEach
-
-                val withNeutrals = tintBackgrounds != false
-                val newText = COLOR_REGEX.replace(file.readText()) { match ->
-                    val color = Argb.parse(match.groupValues[3]) ?: return@replace match.value
-                    val recolored = when {
-                        color.isBrandGreen ->
-                            Argb.fromHsl(color.a, targetHue, targetSat, color.lightness)
-                        withNeutrals && color.isNeutral ->
-                            // Grigi, bianco e nero: tinta leggera del colore scelto, mai bianco/nero puro.
-                            Argb.fromHsl(color.a, targetHue, min(targetSat, 0.35), 0.06 + color.lightness * 0.89)
-                        withNeutrals && color.isOtherColor ->
-                            Argb.fromHsl(color.a, targetHue, targetSat * 0.6, color.lightness)
-                        else -> return@replace match.value
+            colorFiles.forEach { path ->
+                resourceXml(path).use { colors ->
+                    colors.root.children("color").forEach { element ->
+                        val color = Argb.parse(element.text.trim()) ?: return@forEach
+                        val recolored = when {
+                            color.isBrandGreen ->
+                                Argb.fromHsl(color.a, targetHue, targetSat, color.lightness)
+                            withNeutrals && color.isNeutral ->
+                                // Grigi, bianco e nero: tinta leggera del colore scelto, mai bianco/nero puro.
+                                Argb.fromHsl(color.a, targetHue, min(targetSat, 0.35), 0.06 + color.lightness * 0.89)
+                            withNeutrals && color.isOtherColor ->
+                                Argb.fromHsl(color.a, targetHue, targetSat * 0.6, color.lightness)
+                            else -> return@forEach
+                        }
+                        element.text = recolored.toHex()
+                        changed++
                     }
-                    changed++
-                    "${match.groupValues[1]}${recolored.toHex()}${match.groupValues[4]}"
                 }
-                file.writeText(newText)
             }
         }
 
         require(changed > 0) {
-            "Nessun colore di WhatsApp trovato da cambiare: la struttura delle risorse potrebbe essere diversa in questa versione."
+            "Nessun colore di WhatsApp trovato da cambiare (file dei colori trovati: ${colorFiles.size})."
         }
     }
 }
