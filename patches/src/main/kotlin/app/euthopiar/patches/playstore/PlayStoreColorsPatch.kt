@@ -4,11 +4,14 @@ import app.euthopiar.patches.whatsapp.Argb
 import app.euthopiar.patches.whatsapp.folderVersion
 import app.euthopiar.patches.whatsapp.materialYouFolder
 import app.euthopiar.patches.whatsapp.systemColor
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.booleanOption
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.listDecodableFiles
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 
@@ -21,10 +24,22 @@ internal val COMPATIBILITY_PLAY_STORE = Compatibility(
     targets = listOf(AppTarget(version = null, isExperimental = true)),
 )
 
+private const val EXTENSION_CLASS = "Lapp/euthopiar/extension/playstore/DynamicColors;"
+
+// Play Store 54.9.11: i colori Material You già presenti nel Play Store (chiaro e scuro)...
+private const val DYNAMIC_CLASS = "Lbsxq;"
+private const val DYNAMIC_LIGHT = "ct"
+private const val DYNAMIC_DARK = "cs"
+
+// ...e le funzioni che creano i colori del tema principale (chiaro e scuro).
+private const val THEME_CLASS = "Lbfpz;"
+private const val THEME_LIGHT = "ac"
+private const val THEME_DARK = "ab"
+
 @Suppress("unused")
 val playStoreColorsPatch = patch(
     name = "Material You colors",
-    description = "Sostituisce il verde e il blu del Play Store con i colori del tuo sfondo (Material You, Android 12+). " +
+    description = "Il Play Store usa i colori del tuo sfondo (Material You, Android 12+) al posto del verde e del blu. " +
         "Funziona anche con l'installazione montata (root).",
     default = true,
 ) {
@@ -38,7 +53,42 @@ val playStoreColorsPatch = patch(
             "Restano solo i rossi e gli arancioni (errori, avvisi). Disattiva per cambiare solo verde e blu.",
     )
 
+    extendWith("extensions/extension.mpe")
+
     execute {
+        // 1. Il tema principale (fatto in Compose) usa i colori Material You del Play Store stesso.
+        val dynamic = classDefByOrNull(DYNAMIC_CLASS)
+        fun dynamicMethod(name: String) = dynamic?.methods?.firstOrNull {
+            it.name == name && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Context;")
+        }
+        val dynamicLight = dynamicMethod(DYNAMIC_LIGHT)
+        val dynamicDark = dynamicMethod(DYNAMIC_DARK)
+        checkNotNull(dynamicLight) { "Colori Material You del Play Store non trovati: serve il Play Store 54.9.11." }
+        checkNotNull(dynamicDark) { "Colori Material You del Play Store non trovati: serve il Play Store 54.9.11." }
+
+        val theme = mutableClassDefBy(THEME_CLASS)
+        listOf(THEME_LIGHT to dynamicLight, THEME_DARK to dynamicDark).forEach { (name, source) ->
+            val method = theme.methods.firstOrNull {
+                it.name == name && it.parameterTypes.size == 2 && it.returnType == source.returnType
+            } ?: throw IllegalStateException("Tema del Play Store non trovato: serve il Play Store 54.9.11.")
+
+            // Se c'è Android 12+ restituisce i colori Material You, altrimenti va avanti come prima.
+            method.addInstructions(
+                0,
+                """
+                invoke-static {}, $EXTENSION_CLASS->context()Landroid/content/Context;
+                move-result-object t0
+                if-eqz t0, :sf_original
+                invoke-static { t0 }, $DYNAMIC_CLASS->${source.name}(Landroid/content/Context;)${source.returnType}
+                move-result-object t0
+                return-object t0
+                :sf_original
+                nop
+                """,
+            )
+        }
+
+        // 2. Le parti fatte con le vecchie viste prendono i colori dai file dei colori.
         val withNeutrals = tintBackgrounds != false
 
         // Tutti i file dei colori, dal meno al più specifico, così una cartella più specifica vince.
@@ -88,8 +138,5 @@ val playStoreColorsPatch = patch(
             changed += colors.size
         }
 
-        require(changed > 0) {
-            "Nessun colore del Play Store trovato da cambiare (file dei colori trovati: ${colorFiles.size})."
-        }
     }
 }
