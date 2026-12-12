@@ -62,6 +62,13 @@ private fun Method.isPaintColor(converts: List<Pair<String, String>>): Boolean {
         refs.any { ref -> ref is MethodReference && converts.any { it.first == ref.definingClass && it.second == ref.name } }
 }
 
+/** Le classi dei colori del tema di Gemini ("Lumi"), create da una mappa nome -> colore. */
+private fun <T : Method> lumiConstructor(methods: Iterable<T>): T? {
+    val isLumi = methods.any { m -> m.name == "toString" && m.strings().any { it.startsWith("LumiSysColor") } }
+    if (!isLumi) return null
+    return methods.singleOrNull { it.name == "<init>" && it.params() == listOf("Ljava/util/Map;") }
+}
+
 @Suppress("unused")
 val geminiColorsPatch = patch(
     name = "Material You colors",
@@ -99,6 +106,16 @@ val geminiColorsPatch = patch(
         val extension = if (withNeutrals) "colorAll" else "colorAccents"
         val paintExtension = if (withNeutrals) "paintAll" else "paintAccents"
 
+        // I colori del tema di Gemini: anche le animazioni (la luce dietro la chat) li usano.
+        val lumiClasses = mutableListOf<String>()
+        classDefForEach { classDef ->
+            if (lumiConstructor(classDef.methods) != null) lumiClasses += classDef.type
+        }
+        if (lumiClasses.isEmpty()) {
+            throw IllegalStateException("Colori del tema di Gemini non trovati in questa versione dell'app Google.")
+        }
+        val lumiExtension = if (withNeutrals) "lumiAll" else "lumiAccents"
+
         // Sfondi, forme e sfumature non passano da Color.convert ma dal colore per il pennello.
         val paints = mutableListOf<Pair<String, String>>()
         classDefForEach { classDef ->
@@ -118,6 +135,19 @@ val geminiColorsPatch = patch(
                 """
                 invoke-static { p0, p1, p2 }, $EXTENSION_CLASS->$extension(JLjava/lang/Object;)J
                 move-result-wide p0
+                """,
+            )
+        }
+
+        lumiClasses.forEach { type ->
+            val constructor = lumiConstructor(mutableClassDefBy(type).methods)!!
+
+            // p1: la mappa nome -> colore, cambiata prima che la classe la salvi.
+            constructor.addInstructions(
+                0,
+                """
+                invoke-static { p1 }, $EXTENSION_CLASS->$lumiExtension(Ljava/util/Map;)Ljava/util/Map;
+                move-result-object p1
                 """,
             )
         }

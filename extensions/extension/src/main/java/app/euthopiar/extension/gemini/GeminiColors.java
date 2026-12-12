@@ -6,9 +6,12 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.util.Log;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -70,6 +73,61 @@ public final class GeminiColors {
     /** Solo i colori accesi, per i colori passati direttamente al pennello. */
     public static long paintAccents(long color) {
         return recolorSrgb(color, false);
+    }
+
+    /**
+     * Colori del tema di Gemini ("Lumi": accento, superfici, ...), cambiati appena vengono creati.
+     * Servono anche alle animazioni (la luce blu dietro la chat), che li leggono come numeri.
+     */
+    public static Map<?, ?> lumiAll(Map<?, ?> colors) {
+        return recolorMap(colors, true);
+    }
+
+    public static Map<?, ?> lumiAccents(Map<?, ?> colors) {
+        return recolorMap(colors, false);
+    }
+
+    private static Map<?, ?> recolorMap(Map<?, ?> colors, boolean withNeutrals) {
+        if (colors == null || colors.isEmpty()) return colors;
+        try {
+            LinkedHashMap<Object, Object> result = new LinkedHashMap<>();
+            boolean changed = false;
+            for (Map.Entry<?, ?> entry : colors.entrySet()) {
+                Object value = entry.getValue();
+                Object recolored = recolorBox(value, withNeutrals);
+                if (recolored != value) changed = true;
+                result.put(entry.getKey(), recolored);
+            }
+            return changed ? result : colors;
+        } catch (Throwable t) {
+            Log.e(TAG, "Colori di Gemini non cambiati", t);
+            return colors;
+        }
+    }
+
+    /** Un colore Compose "in scatola" (un oggetto con dentro il colore come long). */
+    private static Object recolorBox(Object box, boolean withNeutrals) throws Exception {
+        if (box == null) return null;
+        Class<?> c = box.getClass();
+        Field field = null;
+        for (Field f : c.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers())) continue;
+            if (f.getType() != long.class || field != null) return box;
+            field = f;
+        }
+        if (field == null) return box;
+        Constructor<?> constructor;
+        try {
+            constructor = c.getDeclaredConstructor(long.class);
+        } catch (NoSuchMethodException e) {
+            return box;
+        }
+        field.setAccessible(true);
+        long color = field.getLong(box);
+        long recolored = recolorSrgb(color, withNeutrals);
+        if (recolored == color) return box;
+        constructor.setAccessible(true);
+        return constructor.newInstance(recolored);
     }
 
     private static long convert(long color, Object colorSpace, boolean withNeutrals) {
