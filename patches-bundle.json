@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T19:37:43",
-  "description": "## [1.12.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.1...v1.12.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for Gemini (Google app) ([c88c0c6](https://github.com/sofianeO1/euthopiar-patches/commit/c88c0c6dc5858d9146ec7248f5162feb119970a4))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.12.0/patches-1.12.0.mpp",
+  "created_at": "2026-12-12T19:51:04",
+  "description": "## [1.12.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.0...v1.12.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Recolor Gemini backgrounds, buttons and gradients with Material You ([036bbac](https://github.com/sofianeO1/euthopiar-patches/commit/036bbac76023f2f3d0c1c22a21f67e859af0fc62))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.12.1/patches-1.12.1.mpp",
   "signature_download_url": "",
-  "version": "1.12.0"
+  "version": "1.12.1"
 }
