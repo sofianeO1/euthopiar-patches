@@ -10,14 +10,14 @@ import com.android.tools.smali.dexlib2.Opcode
 
 private const val MAIN_ACTIVITY = "Lcom/euthopiar/MainActivity;"
 private const val EXTENSION_CLASS = "Lapp/euthopiar/extension/SplashVideo;"
-private const val VIDEO_RESOURCE = "/euthopiar/euth_splash_video.mp4"
+private const val VIDEO_RESOURCE = "/euthopiar/euth_splash_anim.webp"
 
 private val introVideoResourcePatch = resourcePatch {
     execute {
         val video = object {}.javaClass.getResourceAsStream(VIDEO_RESOURCE)
             ?: throw IllegalStateException("Video dell'intro non trovato nelle patch")
 
-        val target = resourceFile("res/raw/euth_splash_video.mp4", false)
+        val target = resourceFile("res/raw/euth_splash_anim.webp", false)
         target.parentFile.mkdirs()
         video.use { input -> target.outputStream().use { input.copyTo(it) } }
     }
