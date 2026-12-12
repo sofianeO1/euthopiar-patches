@@ -131,20 +131,59 @@ val telegramColorsPatch = patch(
 
         getColor.single().filterReturns(colorCall)
 
-        val (providerType, providerMethod) = provider ?: return@execute
+        // 4. Lo sfondo a sfumatura delle chat (anche sotto lo sfondo con i disegnini): Telegram lo
+        //    disegna con 4 colori suoi, che non passano dal tema. Riconosciuto perché usa il
+        //    generatore di sfumature di Telegram e riceve i 4 colori (anche nel costruttore).
+        var motionBackground: String? = null
+        classDefForEach { classDef ->
+            if (motionBackground != null || classDef.superclass != "Landroid/graphics/drawable/Drawable;") return@classDefForEach
+            val usesGradient = classDef.methods.any { m ->
+                m.methodRefs().any { it.name == "generateGradient" && it.definingClass.endsWith("/Utilities;") }
+            }
+            if (usesGradient && classDef.methods.any { it.isFourColors() && it.name == "<init>" }) {
+                motionBackground = classDef.type
+            }
+        }
+        motionBackground?.let { bgType ->
+            mutableClassDefBy(bgType).methods.filter { it.isFourColors() }.forEach { method ->
+                // p1 = animazione/opzione, p2-p5 = i 4 colori della sfumatura.
+                method.addInstructions(
+                    0,
+                    (2..5).joinToString("\n") { reg ->
+                        "invoke-static/range { p$reg .. p$reg }, $colorCall\nmove-result p$reg"
+                    },
+                )
+            }
+        }
+
+        // 5. I fornitori di colori: tutte le loro funzioni (chiave) -> colore. Nelle chat con un tema
+        //    la bolla e gli altri elementi usano anche quella che legge il colore "attuale" del tema.
+        val (providerType, _) = provider ?: return@execute
+        val providerColorMethods = mutableSetOf<String>()
+        classDefForEach { classDef ->
+            if (classDef.type != providerType) return@classDefForEach
+            classDef.methods.filter { it.returnType == "I" && it.params() == listOf("I") }
+                .forEach { providerColorMethods += it.name }
+        }
         val implementations = mutableListOf<String>()
         classDefForEach { classDef ->
             if (providerType !in classDef.interfaces) return@classDefForEach
-            val implemented = classDef.methods.any {
-                it.name == providerMethod && it.returnType == "I" && it.params() == listOf("I") &&
-                    it.implementation != null
-            }
+            val implemented = classDef.methods.any { it.isProviderColor(providerColorMethods) }
             if (implemented) implementations += classDef.type
         }
         implementations.forEach { implType ->
             mutableClassDefBy(implType).methods
-                .first { it.name == providerMethod && it.returnType == "I" && it.params() == listOf("I") && it.implementation != null }
-                .filterReturns(colorCall)
+                .filter { it.isProviderColor(providerColorMethods) }
+                .forEach { it.filterReturns(colorCall) }
         }
     }
 }
+
+/** Funzione (chiave) -> colore di un fornitore di colori, con il suo codice. */
+private fun Method.isProviderColor(names: Set<String>) =
+    name in names && returnType == "I" && params() == listOf("I") && implementation != null &&
+        accessFlags and AccessFlags.ABSTRACT.value == 0
+
+/** (opzione, colore1, colore2, colore3, colore4) senza risultato: i colori della sfumatura. */
+private fun Method.isFourColors() =
+    !isStatic() && returnType == "V" && params() == listOf("Z", "I", "I", "I", "I")
