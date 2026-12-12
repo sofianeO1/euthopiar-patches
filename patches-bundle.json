@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T20:45:55",
-  "description": "## [1.13.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.0...v1.13.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Recolor MiXplorer backgrounds and bars prepared at startup ([00873ea](https://github.com/sofianeO1/euthopiar-patches/commit/00873ea256eca28fb4a6fb91929f2a833a981b9d))\n* Recolor MiXplorer backgrounds and bars prepared at startup (build fix) ([2be6d49](https://github.com/sofianeO1/euthopiar-patches/commit/2be6d49c85276ec013b54e974c26e27e6c62a45b))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.13.1/patches-1.13.1.mpp",
+  "created_at": "2026-12-12T21:03:35",
+  "description": "## [1.14.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.1...v1.14.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for Friend Shoulder ([27edbc3](https://github.com/sofianeO1/euthopiar-patches/commit/27edbc3a5ddc067b24ea5654fa8aa3b9d8c38a28))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.14.0/patches-1.14.0.mpp",
   "signature_download_url": "",
-  "version": "1.13.1"
+  "version": "1.14.0"
 }
