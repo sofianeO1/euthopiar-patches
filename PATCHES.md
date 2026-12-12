@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.4.2** (`main`) · **2 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.5.0** (`main`) · **3 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -12,5 +12,13 @@
 |---|---|
 | **Custom branding** | Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.<br><sub>Options: App name, Icona (immagine), Colore di sfondo icona, +1 more</sub> |
 | **Custom intro** | Sostituisce l'animazione di avvio con l'intro animata SF. |
+
+---
+
+## WhatsApp (com.whatsapp)
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Sostituisce il verde di WhatsApp con i colori del tuo sfondo (Material You, Android 12+) oppure con un colore a scelta. Funziona anche con l'installazione montata (root).<br><sub>Options: Material You, Colora tutto (anche bianco e nero), Colore personalizzato</sub> |
 
 ---

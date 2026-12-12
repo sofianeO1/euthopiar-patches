@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.2...v1.5.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for WhatsApp ([2cd7bf2](https://github.com/sofianeO1/euthopiar-patches/commit/2cd7bf230f2cd7a46a054b2c0559c4341c484f8e))
+
 ## [1.4.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.1...v1.4.2) (2026-12-12)
 
 ### 🐛 Bug Fixes
