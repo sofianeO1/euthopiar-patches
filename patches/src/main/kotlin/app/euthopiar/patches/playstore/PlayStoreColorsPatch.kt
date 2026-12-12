@@ -33,8 +33,9 @@ private const val DYNAMIC_DARK = "cs"
 
 // ...e le funzioni che creano i colori del tema principale (chiaro e scuro).
 private const val THEME_CLASS = "Lbfpz;"
-private const val THEME_LIGHT = "ac"
-private const val THEME_DARK = "ab"
+// ac/ab: tema calcolato da una tavolozza; aa/Z: tema di base del Play Store (il blu di Google).
+private val THEME_LIGHT = listOf("ac", "aa")
+private val THEME_DARK = listOf("ab", "Z")
 
 @Suppress("unused")
 val playStoreColorsPatch = patch(
@@ -67,9 +68,11 @@ val playStoreColorsPatch = patch(
         checkNotNull(dynamicDark) { "Colori Material You del Play Store non trovati: serve il Play Store 54.9.11." }
 
         val theme = mutableClassDefBy(THEME_CLASS)
-        listOf(THEME_LIGHT to dynamicLight, THEME_DARK to dynamicDark).forEach { (name, source) ->
+        val hooks = THEME_LIGHT.map { it to dynamicLight } + THEME_DARK.map { it to dynamicDark }
+        hooks.forEach { (name, source) ->
             val method = theme.methods.firstOrNull {
-                it.name == name && it.parameterTypes.size == 2 && it.returnType == source.returnType
+                it.name == name && it.returnType == source.returnType &&
+                    it.accessFlags and com.android.tools.smali.dexlib2.AccessFlags.STATIC.value != 0
             } ?: throw IllegalStateException("Tema del Play Store non trovato: serve il Play Store 54.9.11.")
 
             // Se c'è Android 12+ restituisce i colori Material You, altrimenti va avanti come prima.
