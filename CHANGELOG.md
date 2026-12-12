@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.3.0...v1.4.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Custom intro patch with SF intro video ([a468d98](https://github.com/sofianeO1/euthopiar-patches/commit/a468d9897d5385f7b5d3ebcf4a4b9710233d7c5b))
+
 ## [1.3.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.2.0...v1.3.0) (2026-12-12)
 
 ### ✨ New Features

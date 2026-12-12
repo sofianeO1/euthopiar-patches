@@ -19,11 +19,11 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.3.0](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.3.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1 patch** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.4.0](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.4.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Euthopiar**](PATCHES.md#euthopiar-comeuthopiar) | 1 | `1.8.1`, `1.8.0` | [`com.euthopiar`](https://play.google.com/store/apps/details?id=com.euthopiar) |
+| 1 | [**Euthopiar**](PATCHES.md#euthopiar-comeuthopiar) | 2 | `1.8.1`, `1.8.0` | [`com.euthopiar`](https://play.google.com/store/apps/details?id=com.euthopiar) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
