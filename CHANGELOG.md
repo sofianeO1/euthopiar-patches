@@ -1,3 +1,9 @@
+## [1.15.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.15.0...v1.15.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor Telegram chat bubbles, themed chats and gradient chat backgrounds ([f271010](https://github.com/sofianeO1/euthopiar-patches/commit/f271010ecdc8287d24cb2a25297afde0f151414b))
+
 ## [1.15.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.14.0...v1.15.0) (2026-12-12)
 
 ### ✨ New Features
