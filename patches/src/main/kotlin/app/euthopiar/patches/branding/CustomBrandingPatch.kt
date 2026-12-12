@@ -8,9 +8,15 @@ import app.morphe.patcher.patch.colorOption
 import app.morphe.patcher.patch.imageOption
 import app.morphe.patcher.patch.folderOption
 import app.morphe.patcher.patch.resourceFile
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.replaceStrings
+import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.string
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.patcher.patch.stringOption
-import org.w3c.dom.Element
 import java.io.File
 
 private val COMPATIBILITY_EUTHOPIAR = Compatibility(
@@ -61,7 +67,7 @@ private fun isValidIconFolder(path: String): Boolean {
 }
 
 @Suppress("unused")
-val customBrandingPatch = resourcePatch(
+val customBrandingPatch = patch(
     name = "Custom branding",
     description = "Cambia il nome e l'icona dell'app. " +
         "Non funziona con le installazioni montate (root): usa l'installazione normale.",
@@ -215,10 +221,10 @@ val customBrandingPatch = resourcePatch(
 
         if (newName == null && !iconSet) return@execute
 
-        document("AndroidManifest.xml").use { document ->
-            val application = document.getElementsByTagName("application").item(0) as Element
+        resourceXml("AndroidManifest.xml").use { manifest ->
+            val application = manifest.elements("application").first()
 
-            fun Element.applyBranding() {
+            fun app.morphe.patcher.xml.XmlElement.applyBranding() {
                 if (newName != null) setAttribute("android:label", newName)
                 if (iconSet) {
                     setAttribute("android:icon", "@mipmap/$ICON")
@@ -228,22 +234,34 @@ val customBrandingPatch = resourcePatch(
 
             application.applyBranding()
 
-            listOf("activity", "activity-alias").forEach { tag ->
-                val nodes = application.getElementsByTagName(tag)
-                for (i in 0 until nodes.length) {
-                    val activity = nodes.item(i) as Element
-                    if (activity.isLauncher()) activity.applyBranding()
+            (application.elements("activity") + application.elements("activity-alias"))
+                .filter { activity ->
+                    activity.elements("category").any {
+                        it.attribute("android:name") == "android.intent.category.LAUNCHER"
+                    }
                 }
+                .forEach { it.applyBranding() }
+        }
+
+        // Nome mostrato dentro l'app (intestazione in alto e pagina Info).
+        if (newName != null) {
+            // "EUTHOPIAR" in alto nella Home. L'animazione di avvio usa la stessa parola
+            // tagliandola lettera per lettera, quindi quella non viene toccata.
+            replaceStrings(string("EUTHOPIAR")) { method, _, _ ->
+                if (method.callsMethod("getTextPath") || method.callsMethod("measureText")) null
+                else newName.uppercase()
+            }
+            // "Euthopiar" nella pagina Impostazioni > Info. La stessa parola serve anche per
+            // link, backup e aggiornamenti, quindi si cambia solo in quella pagina.
+            replaceStrings(string("Euthopiar")) { method, _, _ ->
+                val sourceFile = runCatching { classDefBy(method.definingClass).sourceFile }.getOrNull()
+                if (sourceFile == "AboutSettingsPage.kt") newName else null
             }
         }
     }
 }
 
-private fun Element.isLauncher(): Boolean {
-    val categories = getElementsByTagName("category")
-    for (i in 0 until categories.length) {
-        val name = (categories.item(i) as Element).getAttribute("android:name")
-        if (name == "android.intent.category.LAUNCHER") return true
-    }
-    return false
-}
+private fun Method.callsMethod(name: String): Boolean =
+    implementation?.instructions?.any { instruction ->
+        ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.name == name
+    } == true
