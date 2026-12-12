@@ -1,3 +1,9 @@
+## [1.10.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.1...v1.10.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Also recolor the Play Store base theme with Material You ([4e2240d](https://github.com/sofianeO1/euthopiar-patches/commit/4e2240d0bfa4d3064a2dec3f774138c22d9e00b7))
+
 ## [1.10.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.0...v1.10.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
