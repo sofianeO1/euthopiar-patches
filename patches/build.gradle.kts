@@ -10,15 +10,15 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.euthopiar"
 
 patches {
     // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "Euthopiar Branding Patches"
+        description = "Cambia nome e icona di Euthopiar"
+        source = "na"
+        author = "na"
         contact = "na"
         website = "na"
         license = "GPLv3"
