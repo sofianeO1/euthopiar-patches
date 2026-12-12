@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.12.3** (`main`) · **9 patches** across **5 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.13.0** (`main`) · **10 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -40,6 +40,16 @@
 | Patch | Details |
 |---|---|
 | **Material You colors** | Il Play Store usa i colori del tuo sfondo (Material You, Android 12+) al posto del verde e del blu. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
+
+---
+
+## MiXplorer (com.mixplorer)
+
+**Supported versions:** `6.71.14`
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | MiXplorer usa i colori del tuo sfondo (Material You, Android 12+) al posto di quelli del tema, mantenendo chiari e scuri come sono. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 

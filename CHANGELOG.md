@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.3...v1.13.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for MiXplorer ([b721b41](https://github.com/sofianeO1/euthopiar-patches/commit/b721b41f43c08956fb85690e9c1cf6589b05c67a))
+
 ## [1.12.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.2...v1.12.3) (2026-12-12)
 
 ### 🐛 Bug Fixes
