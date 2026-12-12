@@ -39,7 +39,7 @@ val whatsAppIosIconsPatch = patch(
             """
             <?xml version="1.0" encoding="utf-8"?>
             <vector xmlns:android="http://schemas.android.com/apk/res/android"
-                android:width="24dp" android:height="24dp"
+                android:width="28dp" android:height="28dp"
                 android:viewportWidth="24" android:viewportHeight="24">
                 <path
                     android:fillColor="#00000000"
@@ -62,7 +62,7 @@ val whatsAppIosIconsPatch = patch(
             """
             <?xml version="1.0" encoding="utf-8"?>
             <vector xmlns:android="http://schemas.android.com/apk/res/android"
-                android:width="24dp" android:height="24dp"
+                android:width="28dp" android:height="28dp"
                 android:viewportWidth="24" android:viewportHeight="24"
                 android:tint="?android:attr/colorControlNormal">
                 <path

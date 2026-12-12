@@ -43,7 +43,7 @@ val whatsAppLargeTitlePatch = patch(
 
     execute {
         val size = titleSize ?: 32
-        val text = titleText?.trim().orEmpty()
+        val titleValue = titleText?.trim().orEmpty()
 
         fun isTitleLayout(path: String) =
             resourceXml(path).use { it.root.attribute("android:id")?.substringAfter("/") == TITLE_ID.substringAfter("/") }
@@ -56,7 +56,17 @@ val whatsAppLargeTitlePatch = patch(
         resourceXml(path).use { layout ->
             layout.root.setAttribute("android:textSize", "${size}sp")
             layout.root.setAttribute("android:textStyle", "bold")
-            if (text.isNotEmpty()) layout.root.setAttribute("android:text", text)
+            if (titleValue.isNotEmpty()) layout.root.setAttribute("android:text", titleValue)
+        }
+
+        // Anche come risorsa: la patch "iOS header" lo rimette sul titolo dopo che WhatsApp lo ha creato.
+        if (titleValue.isNotEmpty()) {
+            resourceXml("res/values/strings.xml", copy = false).use { strings ->
+                strings.root.appendChild("string") {
+                    setAttribute("name", "sf_title_text")
+                    text = titleValue
+                }
+            }
         }
     }
 }
