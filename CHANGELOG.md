@@ -1,3 +1,9 @@
+## [1.12.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.1...v1.12.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor Gemini theme colors used by the background animation ([c462d6f](https://github.com/sofianeO1/euthopiar-patches/commit/c462d6f2d312f6dff08c3208fbff83891380dcf4))
+
 ## [1.12.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.0...v1.12.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
