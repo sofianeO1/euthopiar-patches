@@ -24,12 +24,12 @@ internal val COMPATIBILITY_WHATSAPP = Compatibility(
 )
 
 // Tono Material (luminosità L*) -> suffisso dei colori di sistema Android 12+.
-private val TONES = listOf(
+internal val TONES = listOf(
     100 to "0", 99 to "10", 95 to "50", 90 to "100", 80 to "200", 70 to "300",
     60 to "400", 50 to "500", 40 to "600", 30 to "700", 20 to "800", 10 to "900", 0 to "1000",
 )
 
-private val HEX_REGEX = Regex("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
+internal val HEX_REGEX = Regex("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 
 /**
  * Cartella dove mettere i colori Material You per una cartella di colori dell'app:
@@ -37,7 +37,7 @@ private val HEX_REGEX = Regex("#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0
  * values-v34 -> values-v34. La versione resta sempre l'ultimo qualificatore.
  * Così i colori nuovi valgono solo da Android 12 in su e vincono su quelli originali.
  */
-private fun materialYouFolder(folder: String): String {
+internal fun materialYouFolder(folder: String): String {
     val parts = folder.split("-").toMutableList()
     val version = parts.lastOrNull()?.takeIf { Regex("v\\d+").matches(it) }
     val api = version?.drop(1)?.toInt() ?: 0
@@ -46,10 +46,10 @@ private fun materialYouFolder(folder: String): String {
     return parts.joinToString("-")
 }
 
-private fun folderVersion(folder: String) =
+internal fun folderVersion(folder: String) =
     Regex("-v(\\d+)$").find(folder)?.groupValues?.get(1)?.toInt() ?: 0
 
-private class Argb(val a: Int, val r: Int, val g: Int, val b: Int) {
+internal class Argb(val a: Int, val r: Int, val g: Int, val b: Int) {
     private val rf = r / 255.0
     private val gf = g / 255.0
     private val bf = b / 255.0
@@ -127,7 +127,7 @@ private class Argb(val a: Int, val r: Int, val g: Int, val b: Int) {
     }
 }
 
-private fun systemColor(
+internal fun systemColor(
     palette: String,
     color: Argb,
     noPureWhiteOrBlack: Boolean = false,
