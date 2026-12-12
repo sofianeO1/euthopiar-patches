@@ -1,3 +1,9 @@
+## [1.4.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.1...v1.4.2) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Play the intro as an animated image instead of a video ([4d5aa47](https://github.com/sofianeO1/euthopiar-patches/commit/4d5aa479c244c0f8549fc27c79d3700120b28ddd))
+
 ## [1.4.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.0...v1.4.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
