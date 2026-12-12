@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.14.0** (`main`) · **11 patches** across **7 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.15.0** (`main`) · **12 patches** across **8 apps** · back to [README](README.md)
 
 ---
 
@@ -60,6 +60,16 @@
 | Patch | Details |
 |---|---|
 | **Material You colors** | MiXplorer usa i colori del tuo sfondo (Material You, Android 12+) al posto di quelli del tema, mantenendo chiari e scuri come sono. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
+
+---
+
+## Telegram (org.telegram.messenger)
+
+**Supported versions:** `13.4.4`
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Telegram usa i colori del tuo sfondo (Material You, Android 12+) al posto del blu e dei colori del tema, mantenendo chiari e scuri come sono, anche nelle chat con un tema. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 

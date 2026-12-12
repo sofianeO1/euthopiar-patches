@@ -1,3 +1,9 @@
+## [1.15.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.14.0...v1.15.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for Telegram ([930b62d](https://github.com/sofianeO1/euthopiar-patches/commit/930b62ddd62029e1c55def5476d49648ea1a77fe))
+
 ## [1.14.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.1...v1.14.0) (2026-12-12)
 
 ### ✨ New Features
