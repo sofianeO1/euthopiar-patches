@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.1...v1.12.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for Gemini (Google app) ([c88c0c6](https://github.com/sofianeO1/euthopiar-patches/commit/c88c0c6dc5858d9146ec7248f5162feb119970a4))
+
 ## [1.11.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.0...v1.11.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

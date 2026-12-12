@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.11.1** (`main`) · **8 patches** across **4 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.12.0** (`main`) · **9 patches** across **5 apps** · back to [README](README.md)
 
 ---
 
@@ -22,6 +22,16 @@
 |---|---|
 | **Custom branding** | Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.<br><sub>Options: App name, Icona (immagine), Colore di sfondo icona, +1 more</sub> |
 | **Custom intro** | Sostituisce l'animazione di avvio con l'intro animata SF. |
+
+---
+
+## Google (com.google.android.googlequicksearchbox)
+
+**Supported versions:** `17.80.14.sa.arm64`
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Gemini (e le altre schermate dell'app Google fatte in Compose) usa i colori del tuo sfondo (Material You, Android 12+) al posto del blu. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 
