@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.4.0...v1.4.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Show the intro video above the app ([4d56048](https://github.com/sofianeO1/euthopiar-patches/commit/4d560484ded415fb715444a8b03e632a912f3332))
+
 ## [1.4.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.3.0...v1.4.0) (2026-12-12)
 
 ### ✨ New Features
