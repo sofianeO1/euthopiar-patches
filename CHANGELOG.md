@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.6.0...v1.7.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Round buttons patch for WhatsApp ([96aed14](https://github.com/sofianeO1/euthopiar-patches/commit/96aed144ff7950776ce0de313ca5a829332cd608))
+
 ## [1.6.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.1...v1.6.0) (2026-12-12)
 
 ### ✨ New Features
