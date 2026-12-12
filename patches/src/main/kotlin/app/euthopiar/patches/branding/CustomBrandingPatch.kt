@@ -3,6 +3,9 @@ package app.euthopiar.patches.branding
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.ImageSize
+import app.morphe.patcher.patch.colorOption
+import app.morphe.patcher.patch.imageOption
 import app.morphe.patcher.patch.folderOption
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourcePatch
@@ -33,6 +36,9 @@ private const val ICON = "euth_custom_icon"
 private const val ICON_BACKGROUND = "euth_custom_icon_background"
 private const val ICON_FOREGROUND = "euth_custom_icon_foreground"
 private const val ICON_MONOCHROME = "euth_custom_icon_monochrome"
+private const val ICON_IMAGE = "euth_custom_icon_image"
+private const val ICON_IMAGE_INSET = "euth_custom_icon_image_inset"
+private const val ICON_BG_COLOR = "euth_custom_icon_bg"
 
 private val MIPMAP_DENSITIES = mapOf(
     "mipmap-mdpi" to "108x108 px",
@@ -69,12 +75,30 @@ val customBrandingPatch = resourcePatch(
         description = "Il nome dell'app mostrato sotto l'icona. Lascia vuoto per tenere quello originale.",
     )
 
+    val iconImage by imageOption(
+        key = "iconImage",
+        title = "Icona (immagine)",
+        description = "Scegli un'immagine (PNG, JPG o WEBP) da usare come icona. " +
+            "Meglio quadrata, almeno 512x512. Un PNG con sfondo trasparente viene messo " +
+            "sopra il colore di sfondo scelto qui sotto.",
+        recommendedSize = ImageSize(512, 512),
+    ) {
+        it == null || it.isBlank() || File(it.trim()).isFile
+    }
+
+    val iconBackground by colorOption(
+        key = "iconBackground",
+        default = "#140C24",
+        title = "Colore di sfondo icona",
+        description = "Il colore dietro l'immagine dell'icona.",
+    )
+
     val customIcon by folderOption(
         key = "customIcon",
-        title = "Custom icon",
+        title = "Cartella icona (avanzato)",
         description = """
-            Cartella con l'icona personalizzata.
-            Il modo più semplice è il pulsante "Crea icona adattiva": scegli una foto e Morphe crea la cartella da solo.
+            Alternativa all'immagine singola: una cartella con l'icona già preparata.
+            Se scegli un'immagine qui sopra, questa cartella viene ignorata.
 
             Per prepararla a mano, la cartella deve contenere una o più di queste cartelle:
             ${MIPMAP_DENSITIES.keys.joinToString("\n") { "- $it" }}
@@ -103,8 +127,55 @@ val customBrandingPatch = resourcePatch(
             source.copyTo(file, overwrite = true)
         }
 
+        val imageFile = iconImage?.trim()?.takeIf { it.isNotEmpty() }?.let(::File)
+
         var iconSet = false
-        if (iconFolder != null) {
+        if (imageFile != null) {
+            require(imageFile.isFile) { "Immagine non trovata: $imageFile" }
+            val ext = imageFile.extension.lowercase().let { if (it == "jpeg") "jpg" else it }
+            require(ext in setOf("png", "jpg", "webp")) { "Formato non supportato: $ext" }
+
+            copy(imageFile, "drawable-nodpi/$ICON_IMAGE.$ext")
+
+            val color = iconBackground?.trim()?.takeIf { Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?").matches(it) }
+                ?: "#140C24"
+
+            resourceFile("res/drawable/$ICON_IMAGE_INSET.xml", false).apply {
+                parentFile.mkdirs()
+                writeText(
+                    """
+                    <?xml version="1.0" encoding="utf-8"?>
+                    <inset xmlns:android="http://schemas.android.com/apk/res/android"
+                        android:drawable="@drawable/$ICON_IMAGE"
+                        android:inset="17%" />
+                    """.trimIndent()
+                )
+            }
+            resourceFile("res/drawable/$ICON_BG_COLOR.xml", false).apply {
+                parentFile.mkdirs()
+                writeText(
+                    """
+                    <?xml version="1.0" encoding="utf-8"?>
+                    <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+                        <solid android:color="$color" />
+                    </shape>
+                    """.trimIndent()
+                )
+            }
+            resourceFile("res/mipmap-anydpi-v26/$ICON.xml", false).apply {
+                parentFile.mkdirs()
+                writeText(
+                    """
+                    <?xml version="1.0" encoding="utf-8"?>
+                    <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+                        <background android:drawable="@drawable/$ICON_BG_COLOR" />
+                        <foreground android:drawable="@drawable/$ICON_IMAGE_INSET" />
+                    </adaptive-icon>
+                    """.trimIndent()
+                )
+            }
+            iconSet = true
+        } else if (iconFolder != null) {
             val adaptive = MIPMAP_DENSITIES.keys.filter { iconFolder.hasAdaptiveIcon(it) }
 
             if (adaptive.isNotEmpty()) {
