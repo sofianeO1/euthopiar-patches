@@ -19,7 +19,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.patcher.patch.stringOption
 import java.io.File
 
-private val COMPATIBILITY_EUTHOPIAR = Compatibility(
+internal val COMPATIBILITY_EUTHOPIAR = Compatibility(
     name = "Euthopiar",
     packageName = "com.euthopiar",
     apkFileType = ApkFileType.APK,
