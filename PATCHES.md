@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.10.0** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.10.1** (`main`) · **7 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Patch | Details |
 |---|---|
-| **Material You colors** | Sostituisce il verde e il blu del Play Store con i colori del tuo sfondo (Material You, Android 12+). Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
+| **Material You colors** | Il Play Store usa i colori del tuo sfondo (Material You, Android 12+) al posto del verde e del blu. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 

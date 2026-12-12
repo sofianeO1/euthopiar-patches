@@ -1,3 +1,9 @@
+## [1.10.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.0...v1.10.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Use the Play Store's own Material You colors for its main theme ([ff6540c](https://github.com/sofianeO1/euthopiar-patches/commit/ff6540c710555a0b4a64a36ddcf73eb011b67022))
+
 ## [1.10.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.9.1...v1.10.0) (2026-12-12)
 
 ### ✨ New Features
