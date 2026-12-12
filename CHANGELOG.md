@@ -1,3 +1,9 @@
+## [1.14.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.1...v1.14.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Material You colors patch for Friend Shoulder ([27edbc3](https://github.com/sofianeO1/euthopiar-patches/commit/27edbc3a5ddc067b24ea5654fa8aa3b9d8c38a28))
+
 ## [1.13.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.0...v1.13.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

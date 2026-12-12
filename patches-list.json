@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.13.1",
+  "version": "1.14.0",
   "patches": [
     {
       "name": "Custom branding",
@@ -209,6 +209,50 @@
           "key": "tintBackgrounds",
           "title": "Colora anche sfondi e testi",
           "description": "Anche bianco, nero e grigi prendono la tinta del tuo tema (come per WhatsApp). Spegnilo per cambiare solo i colori dell'interfaccia.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Material You colors",
+      "description": "Friend Shoulder (Ombro Amigo) usa i colori del tuo sfondo (Material You, Android 12+) al posto del verde acqua del tema predefinito. Gli altri temi dell'app restano sceglibili. Funziona anche con l'installazione montata (root).",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.twocatsapp.ombroamigo",
+          "name": "Friend Shoulder",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#009688",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.5.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "tintBackgrounds",
+          "title": "Colora tutto (anche bianco e nero)",
+          "description": "Anche sfondi, bolle della chat, testi, bianco e nero prendono la tinta del tuo tema. Restano solo i rossi e gli arancioni (errori, avvisi). Disattiva per cambiare solo il verde e gli altri colori accesi.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.1** (`main`) · **10 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.14.0** (`main`) · **11 patches** across **7 apps** · back to [README](README.md)
 
 ---
 
@@ -22,6 +22,16 @@
 |---|---|
 | **Custom branding** | Cambia il nome e l'icona dell'app. Non funziona con le installazioni montate (root): usa l'installazione normale.<br><sub>Options: App name, Icona (immagine), Colore di sfondo icona, +1 more</sub> |
 | **Custom intro** | Sostituisce l'animazione di avvio con l'intro animata SF. |
+
+---
+
+## Friend Shoulder (com.twocatsapp.ombroamigo)
+
+**Supported versions:** `2.5.0`
+
+| Patch | Details |
+|---|---|
+| **Material You colors** | Friend Shoulder (Ombro Amigo) usa i colori del tuo sfondo (Material You, Android 12+) al posto del verde acqua del tema predefinito. Gli altri temi dell'app restano sceglibili. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
 
 ---
 
