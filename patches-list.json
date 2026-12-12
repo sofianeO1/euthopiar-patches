@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "patches": [
     {
       "name": "Custom branding",
@@ -52,9 +52,27 @@
           "values": null
         },
         {
+          "key": "iconImage",
+          "title": "Icona (immagine)",
+          "description": "Scegli un'immagine (PNG, JPG o WEBP) da usare come icona. Meglio quadrata, almeno 512x512. Un PNG con sfondo trasparente viene messo sopra il colore di sfondo scelto qui sotto.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": null,
+          "values": null
+        },
+        {
+          "key": "iconBackground",
+          "title": "Colore di sfondo icona",
+          "description": "Il colore dietro l'immagine dell'icona.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "#140C24",
+          "values": null
+        },
+        {
           "key": "customIcon",
-          "title": "Custom icon",
-          "description": "            Cartella con l'icona personalizzata.\n            Il modo più semplice è il pulsante \"Crea icona adattiva\": scegli una foto e Morphe crea la cartella da solo.\n\n            Per prepararla a mano, la cartella deve contenere una o più di queste cartelle:\n            - mipmap-mdpi\n- mipmap-hdpi\n- mipmap-xhdpi\n- mipmap-xxhdpi\n- mipmap-xxxhdpi\n\n            Ognuna con:\n            morphe_adaptive_foreground_custom.png\n            morphe_adaptive_background_custom.png\n\n            Dimensioni:\n            - mipmap-mdpi: 108x108 px\n- mipmap-hdpi: 162x162 px\n- mipmap-xhdpi: 216x216 px\n- mipmap-xxhdpi: 324x324 px\n- mipmap-xxxhdpi: 432x432 px\n\n            Facoltativo: 'drawable/morphe_adaptive_monochrome_custom.xml' per l'icona a tema.\n            In alternativa basta un 'ic_launcher.png' in ogni cartella mipmap.",
+          "title": "Cartella icona (avanzato)",
+          "description": "            Alternativa all'immagine singola: una cartella con l'icona già preparata.\n            Se scegli un'immagine qui sopra, questa cartella viene ignorata.\n\n            Per prepararla a mano, la cartella deve contenere una o più di queste cartelle:\n            - mipmap-mdpi\n- mipmap-hdpi\n- mipmap-xhdpi\n- mipmap-xxhdpi\n- mipmap-xxxhdpi\n\n            Ognuna con:\n            morphe_adaptive_foreground_custom.png\n            morphe_adaptive_background_custom.png\n\n            Dimensioni:\n            - mipmap-mdpi: 108x108 px\n- mipmap-hdpi: 162x162 px\n- mipmap-xhdpi: 216x216 px\n- mipmap-xxhdpi: 324x324 px\n- mipmap-xxxhdpi: 432x432 px\n\n            Facoltativo: 'drawable/morphe_adaptive_monochrome_custom.xml' per l'icona a tema.\n            In alternativa basta un 'ic_launcher.png' in ogni cartella mipmap.",
           "required": false,
           "type": "kotlin.String",
           "default": null,

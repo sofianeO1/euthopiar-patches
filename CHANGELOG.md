@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.1.0...v1.2.0) (2026-12-12)
+
+### ✨ New Features
+
+* Pick the app icon from a single image ([cb612e4](https://github.com/sofianeO1/euthopiar-patches/commit/cb612e4ca77057dfbea01720f45b8854e1ddd4ea))
+
 ## [1.1.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 ### ✨ New Features
