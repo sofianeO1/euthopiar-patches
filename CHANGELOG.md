@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.1...v1.6.0) (2026-12-12)
+
+### ✨ New Features
+
+* Add Large title patch for WhatsApp ([e6bbf4f](https://github.com/sofianeO1/euthopiar-patches/commit/e6bbf4fc191c2f068e4c22206bdce261bbd4dce4))
+
 ## [1.5.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.5.0...v1.5.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.1** (`main`) · **3 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.6.0** (`main`) · **4 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -19,6 +19,7 @@
 
 | Patch | Details |
 |---|---|
+| **Large title** | Titolo grande in alto nella schermata Chat, come su iPhone. Funziona anche con l'installazione montata (root).<br><sub>Options: Dimensione titolo</sub> |
 | **Material You colors** | Sostituisce il verde di WhatsApp con i colori del tuo sfondo (Material You, Android 12+) oppure con un colore a scelta. Funziona anche con l'installazione montata (root).<br><sub>Options: Material You, Colora tutto (anche bianco e nero), Colore personalizzato</sub> |
 
 ---

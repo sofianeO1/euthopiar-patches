@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "patches": [
     {
       "name": "Custom branding",
@@ -120,6 +120,48 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Large title",
+      "description": "Titolo grande in alto nella schermata Chat, come su iPhone. Funziona anche con l'installazione montata (root).",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.whatsapp",
+          "name": "WhatsApp",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#25D366",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "titleSize",
+          "title": "Dimensione titolo",
+          "description": "Dimensione del titolo in sp.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 32,
+          "values": {
+            "Originale (23)": 23,
+            "Grande (28)": 28,
+            "Molto grande (32)": 32,
+            "Come iPhone (34)": 34
+          }
+        }
+      ]
     },
     {
       "name": "Material You colors",
