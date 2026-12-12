@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T18:33:58",
-  "description": "## [1.10.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.0...v1.10.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Use the Play Store's own Material You colors for its main theme ([ff6540c](https://github.com/sofianeO1/euthopiar-patches/commit/ff6540c710555a0b4a64a36ddcf73eb011b67022))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.10.1/patches-1.10.1.mpp",
+  "created_at": "2026-12-12T18:49:01",
+  "description": "## [1.10.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.1...v1.10.2) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Also recolor the Play Store base theme with Material You ([4e2240d](https://github.com/sofianeO1/euthopiar-patches/commit/4e2240d0bfa4d3064a2dec3f774138c22d9e00b7))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.10.2/patches-1.10.2.mpp",
   "signature_download_url": "",
-  "version": "1.10.1"
+  "version": "1.10.2"
 }
