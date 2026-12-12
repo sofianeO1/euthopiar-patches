@@ -1,3 +1,10 @@
+## [1.13.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.13.0...v1.13.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Recolor MiXplorer backgrounds and bars prepared at startup ([00873ea](https://github.com/sofianeO1/euthopiar-patches/commit/00873ea256eca28fb4a6fb91929f2a833a981b9d))
+* Recolor MiXplorer backgrounds and bars prepared at startup (build fix) ([2be6d49](https://github.com/sofianeO1/euthopiar-patches/commit/2be6d49c85276ec013b54e974c26e27e6c62a45b))
+
 ## [1.13.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.12.3...v1.13.0) (2026-12-12)
 
 ### ✨ New Features
