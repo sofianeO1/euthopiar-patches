@@ -4,6 +4,7 @@ import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.patch.stringOption
 
 // Il titolo "WhatsApp" in alto nella schermata Chat è un layout con questo id come radice.
 private const val TITLE_ID = "@id/toolbar_logo_text"
@@ -14,7 +15,7 @@ private const val KNOWN_TITLE_LAYOUT = "res/layout/layout_0x7f0e0b5b.xml"
 @Suppress("unused")
 val whatsAppLargeTitlePatch = patch(
     name = "Large title",
-    description = "Titolo grande in alto nella schermata Chat, come su iPhone. " +
+    description = "Titolo grande in alto nella schermata Chat, come su iPhone (\"Chats\" al posto di \"WhatsApp\"). " +
         "Funziona anche con l'installazione montata (root).",
     default = true,
 ) {
@@ -33,8 +34,16 @@ val whatsAppLargeTitlePatch = patch(
         description = "Dimensione del titolo in sp.",
     ) { it == null || it in 12..48 }
 
+    val titleText by stringOption(
+        key = "titleText",
+        default = "Chats",
+        title = "Testo del titolo",
+        description = "Il testo al posto di \"WhatsApp\" in alto, come su iPhone. Lascia vuoto per tenere \"WhatsApp\".",
+    )
+
     execute {
         val size = titleSize ?: 32
+        val text = titleText?.trim().orEmpty()
 
         fun isTitleLayout(path: String) =
             resourceXml(path).use { it.root.attribute("android:id")?.substringAfter("/") == TITLE_ID.substringAfter("/") }
@@ -47,6 +56,7 @@ val whatsAppLargeTitlePatch = patch(
         resourceXml(path).use { layout ->
             layout.root.setAttribute("android:textSize", "${size}sp")
             layout.root.setAttribute("android:textStyle", "bold")
+            if (text.isNotEmpty()) layout.root.setAttribute("android:text", text)
         }
     }
 }
