@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T18:58:41",
-  "description": "## [1.11.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.10.2...v1.11.0) (2026-12-12)\n\n### ✨ New Features\n\n* Add Material You colors patch for Diaro ([7216263](https://github.com/sofianeO1/euthopiar-patches/commit/72162631d857e3dee974523eeecd148d2ee62b39))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.11.0/patches-1.11.0.mpp",
+  "created_at": "2026-12-12T19:06:28",
+  "description": "## [1.11.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.11.0...v1.11.1) (2026-12-12)\n\n### 🐛 Bug Fixes\n\n* Recolor Diaro selectors and shapes and tint backgrounds by default ([624569c](https://github.com/sofianeO1/euthopiar-patches/commit/624569c991927c7fb8f851bddf4dd32d23184be8))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.11.1/patches-1.11.1.mpp",
   "signature_download_url": "",
-  "version": "1.11.0"
+  "version": "1.11.1"
 }
