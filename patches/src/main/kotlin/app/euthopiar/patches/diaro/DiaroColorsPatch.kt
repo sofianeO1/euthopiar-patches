@@ -13,7 +13,9 @@ import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.xml.XmlElement
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -47,6 +49,43 @@ private fun Method.isColorGetter(key: String) =
         returnType == "Ljava/lang/String;" &&
         key in strings()
 
+// Attributi con un colore scritto direttamente nei file grafici (selettori, forme, ...).
+private val COLOR_ATTRIBUTES = setOf(
+    "android:color", "android:startColor", "android:centerColor", "android:endColor", "android:tint",
+)
+
+// Solo file "semplici": le icone e le illustrazioni (vector) restano com'erano.
+private val RECOLORED_ROOTS = setOf("selector", "shape", "layer-list", "ripple", "inset")
+
+private fun escape(value: String) = value
+    .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+/** Il file come testo XML, con i colori accesi cambiati in quelli Material You. */
+private fun XmlElement.toXml(recolor: (Argb) -> String?, out: StringBuilder, root: Boolean, changed: BooleanArray) {
+    out.append('<').append(tag)
+    if (root) {
+        out.append(" xmlns:android=\"http://schemas.android.com/apk/res/android\"")
+        out.append(" xmlns:app=\"http://schemas.android.com/apk/res-auto\"")
+    }
+    attributeNames.filterNot { it.startsWith("xmlns") }.forEach { name ->
+        var value = attribute(name) ?: return@forEach
+        if (name in COLOR_ATTRIBUTES) {
+            Argb.parse(value.trim())?.let(recolor)?.let {
+                value = it
+                changed[0] = true
+            }
+        }
+        out.append(' ').append(name).append("=\"").append(escape(value)).append('"')
+    }
+    if (children.isEmpty()) {
+        out.append(" />")
+    } else {
+        out.append('>')
+        children.forEach { it.toXml(recolor, out, false, changed) }
+        out.append("</").append(tag).append('>')
+    }
+}
+
 @Suppress("unused")
 val diaroColorsPatch = patch(
     name = "Material You colors",
@@ -58,10 +97,10 @@ val diaroColorsPatch = patch(
 
     val tintBackgrounds by booleanOption(
         key = "tintBackgrounds",
-        default = false,
+        default = true,
         title = "Colora anche sfondi e testi",
         description = "Anche bianco, nero e grigi prendono la tinta del tuo tema (come per WhatsApp). " +
-            "Spento: cambiano solo i colori dell'interfaccia.",
+            "Spegnilo per cambiare solo i colori dell'interfaccia.",
     )
 
     extendWith("extensions/extension.mpe")
@@ -132,6 +171,41 @@ val diaroColorsPatch = patch(
                         text = value
                     }
                 }
+            }
+        }
+
+        // 3. I colori scritti direttamente nei file grafici (es. le icone della barra in basso):
+        //    copia per Android 12+ (cartella -v31) con i colori Material You. Sotto Android 12 resta l'originale.
+        val existing = listDecodableFiles("res/**").toSet()
+        val graphicFiles = listDecodableFiles("res/color*/*.xml") + listDecodableFiles("res/drawable/*.xml") +
+            listDecodableFiles("res/drawable-night/*.xml")
+        graphicFiles.forEach { path ->
+            val parts = path.split("/")
+            val folder = parts[1]
+            if (Regex("-v\\d+$").containsMatchIn(folder)) return@forEach
+            val target = "res/$folder-v31/${parts[2]}"
+            if (target in existing) return@forEach
+
+            val text = runCatching {
+                resourceXml(path).use { xml ->
+                    if (xml.root.tag !in RECOLORED_ROOTS) return@use null
+                    val changed = BooleanArray(1)
+                    val out = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
+                    xml.root.toXml({ color ->
+                        when {
+                            color.isBrandGreen || color.isOtherColor -> systemColor("accent1", color)
+                            withNeutrals && color.isNeutral ->
+                                systemColor("neutral2", color, noPureWhiteOrBlack = true)
+                            else -> null
+                        }
+                    }, out, true, changed)
+                    out.takeIf { changed[0] }?.toString()
+                }
+            }.getOrNull() ?: return@forEach
+
+            resourceFile(target, false).apply {
+                parentFile.mkdirs()
+                writeText(text)
             }
         }
     }
