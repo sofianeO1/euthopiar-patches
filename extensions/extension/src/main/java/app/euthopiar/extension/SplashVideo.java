@@ -2,16 +2,17 @@ package app.euthopiar.extension;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.media.AudioManager;
+import android.graphics.SurfaceTexture;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.View;
+import android.view.Surface;
+import android.view.TextureView;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.VideoView;
 
 /**
  * Plays the custom intro video on top of the app at a cold start.
@@ -46,14 +47,13 @@ public final class SplashVideo {
             overlay.setBackgroundColor(Color.BLACK);
             overlay.setClickable(true); // Blocks touches while the intro plays.
 
-            VideoView video = new VideoView(activity);
-            video.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE);
-            FrameLayout.LayoutParams videoParams = new FrameLayout.LayoutParams(
+            final TextureView video = new TextureView(activity);
+            video.setOpaque(false);
+            overlay.addView(video, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
                     Gravity.CENTER
-            );
-            overlay.addView(video, videoParams);
+            ));
 
             decor.addView(overlay, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -75,20 +75,79 @@ public final class SplashVideo {
                         .start();
             };
 
-            video.setOnPreparedListener(mp -> mp.setVolume(0f, 0f));
-            video.setOnCompletionListener(mp -> dismiss.run());
-            video.setOnErrorListener((mp, what, extra) -> {
+            final MediaPlayer[] player = {null};
+            final Runnable release = () -> {
+                MediaPlayer mp = player[0];
+                player[0] = null;
+                if (mp != null) {
+                    try { mp.release(); } catch (Throwable ignored) { }
+                }
+            };
+            final Runnable finish = () -> {
                 dismiss.run();
-                return true;
+                handler.postDelayed(release, FADE_MS + 50);
+            };
+
+            final Uri uri = Uri.parse("android.resource://" + activity.getPackageName() + "/" + id);
+
+            video.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+                @Override
+                public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
+                    try {
+                        MediaPlayer mp = new MediaPlayer();
+                        player[0] = mp;
+                        mp.setDataSource(activity, uri);
+                        mp.setSurface(new Surface(texture));
+                        mp.setVolume(0f, 0f);
+                        mp.setOnPreparedListener(prepared -> {
+                            fitCenter(video, prepared.getVideoWidth(), prepared.getVideoHeight());
+                            prepared.start();
+                        });
+                        mp.setOnCompletionListener(done -> finish.run());
+                        mp.setOnErrorListener((failed, what, extra) -> {
+                            finish.run();
+                            return true;
+                        });
+                        mp.prepareAsync();
+                    } catch (Throwable t) {
+                        finish.run();
+                    }
+                }
+
+                @Override
+                public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {
+                }
+
+                @Override
+                public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+                    release.run();
+                    return true;
+                }
+
+                @Override
+                public void onSurfaceTextureUpdated(SurfaceTexture texture) {
+                }
             });
 
-            video.setVideoURI(Uri.parse("android.resource://" + activity.getPackageName() + "/" + id));
-            video.start();
-
             // Never keep the app covered if the video stalls.
-            handler.postDelayed(dismiss, SAFETY_TIMEOUT_MS);
+            handler.postDelayed(finish, SAFETY_TIMEOUT_MS);
         } catch (Throwable ignored) {
             // Never break the app start because of the intro.
         }
+    }
+
+    /** Scales the video to fit the screen without stretching it. */
+    private static void fitCenter(TextureView view, int videoWidth, int videoHeight) {
+        int viewWidth = view.getWidth();
+        int viewHeight = view.getHeight();
+        if (videoWidth <= 0 || videoHeight <= 0 || viewWidth <= 0 || viewHeight <= 0) return;
+
+        float scale = Math.min((float) viewWidth / videoWidth, (float) viewHeight / videoHeight);
+        float scaleX = videoWidth * scale / viewWidth;
+        float scaleY = videoHeight * scale / viewHeight;
+
+        android.graphics.Matrix matrix = new android.graphics.Matrix();
+        matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f);
+        view.setTransform(matrix);
     }
 }
