@@ -1,3 +1,9 @@
+## [1.9.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.9.0...v1.9.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* Find the WhatsApp title and buttons reliably for the iOS header ([43f25d0](https://github.com/sofianeO1/euthopiar-patches/commit/43f25d069ec2d6e75bae2f49eebc8770f4551382))
+
 ## [1.9.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.8.0...v1.9.0) (2026-12-12)
 
 ### ✨ New Features
