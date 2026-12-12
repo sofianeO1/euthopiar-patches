@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.2.0...v1.3.0) (2026-12-12)
+
+### ✨ New Features
+
+* Change the app name shown inside the app ([8a6a690](https://github.com/sofianeO1/euthopiar-patches/commit/8a6a6907ed6f4334e291e6bfd3db0aec6171e48a))
+
 ## [1.2.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 ### ✨ New Features
