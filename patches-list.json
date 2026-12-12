@@ -1,5 +1,59 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.0.0",
-  "patches": []
+  "version": "1.0.0",
+  "patches": [
+    {
+      "name": "Custom branding",
+      "description": "Cambia il nome e l'icona dell'app.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.euthopiar",
+          "name": "Euthopiar",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E50914",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.8.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "appName",
+          "title": "Nome app",
+          "description": "Il nome mostrato sotto l'icona.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "Euthopiar",
+          "values": null
+        },
+        {
+          "key": "iconPath",
+          "title": "Cartella icona",
+          "description": "Cartella con le sottocartelle mipmap-mdpi … mipmap-xxxhdpi, ognuna con ic_launcher.png. Lascia vuoto per tenere l'icona originale.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": null,
+          "values": null
+        }
+      ]
+    }
+  ]
 }
