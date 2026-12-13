@@ -1,3 +1,9 @@
+## [1.18.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.17.0...v1.18.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Skip Aion check patch ([#3](https://github.com/sofianeO1/euthopiar-patches/issues/3)) ([6c1001f](https://github.com/sofianeO1/euthopiar-patches/commit/6c1001fae67ae2cad15d624bf9fb2c8ff268c5d8))
+
 ## [1.17.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.16.0...v1.17.0) (2026-12-13)
 
 ### ✨ New Features

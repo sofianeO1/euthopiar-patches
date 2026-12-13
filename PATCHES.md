@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.17.0** (`main`) · **16 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.18.0** (`main`) · **18 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -71,6 +71,7 @@
 |---|---|
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
+| **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 
 ---
 
@@ -82,6 +83,7 @@
 |---|---|
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
+| **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 
 ---
 
