@@ -1,3 +1,9 @@
+## [1.37.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.0...v1.37.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** smoother viewfinder and no Photos reload during AI ([#29](https://github.com/sofianeO1/euthopiar-patches/issues/29)) ([80b4031](https://github.com/sofianeO1/euthopiar-patches/commit/80b4031d31a7d79c07ca702eb9beb97991f3429f))
+
 ## [1.37.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.36.0...v1.37.0) (2026-12-13)
 
 ### ✨ New Features
