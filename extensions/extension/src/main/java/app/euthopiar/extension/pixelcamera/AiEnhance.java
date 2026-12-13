@@ -48,10 +48,18 @@ public final class AiEnhance {
     private AiEnhance() {}
 
     private static final String TAG = "EuthopiarAI";
-    private static final String MODEL_ASSET = "euthopiar/enhance.tflite";
-    private static final int TILE_IN = 192;       // lato del tassello in ingresso (metà risoluzione)
+    /** Modalità: modello, lato del tassello in ingresso e fattore (ingresso = foto / fattore, uscita = foto). */
+    private static final class Mode {
+        final String asset; final int tile; final int scale;
+        Interpreter interpreter;
+        Mode(String asset, int tile, int scale) { this.asset = asset; this.tile = tile; this.scale = scale; }
+    }
+    // Normale: metà risoluzione -> x4 -> /2 (dentro il modello) = risoluzione piena.
+    private static final Mode ENHANCE = new Mode("euthopiar/enhance.tflite", 192, 2);
+    // Zoom digitale forte: un quarto di risoluzione -> x4 = risoluzione piena, con i dettagli ricostruiti dall'AI.
+    private static final Mode ZOOM = new Mode("euthopiar/zoom.tflite", 128, 4);
+    private static final double ZOOM_THRESHOLD = 3.0;
     private static final int PAD = 8;             // bordo di sovrapposizione in ingresso
-    private static final int CORE_IN = TILE_IN - 2 * PAD;
     private static final long RECENT_MS = 30_000;
     private static final long TILE_PAUSE_MS = 6;
 
@@ -61,8 +69,6 @@ public final class AiEnhance {
     private static Handler worker;
     private static ContentObserver observer;
     private static Context context;
-    private static Interpreter interpreter;
-    private static GpuDelegate gpu;
     private static boolean broken;
     private static long sessionStartMs;
 
@@ -158,38 +164,39 @@ public final class AiEnhance {
 
     private static void warmUp() {
         try {
-            interpreter();
+            interpreter(ENHANCE);
         } catch (Throwable t) {
             broken = true;
             Log.e(TAG, "modello non disponibile: " + t);
         }
     }
 
-    private static Interpreter interpreter() throws Exception {
-        if (interpreter != null) return interpreter;
+    private static Interpreter interpreter(Mode mode) throws Exception {
+        if (mode.interpreter != null) return mode.interpreter;
         ByteBuffer model;
-        try (InputStream in = context.getAssets().open(MODEL_ASSET)) {
+        try (InputStream in = context.getAssets().open(mode.asset)) {
             byte[] bytes = readAll(in);
             model = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder());
             model.put(bytes).rewind();
         }
-        Interpreter.Options options = new Interpreter.Options();
+        GpuDelegate delegate = null;
         try {
             GpuDelegate.Options g = new GpuDelegate.Options();
             g.setPrecisionLossAllowed(true);
             g.setInferencePreference(GpuDelegate.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED);
-            gpu = new GpuDelegate(g);
-            options.addDelegate(gpu);
-            interpreter = new Interpreter(model, options);
-            Log.i(TAG, "modello caricato sulla GPU");
+            delegate = new GpuDelegate(g);
+            Interpreter.Options options = new Interpreter.Options();
+            options.addDelegate(delegate);
+            mode.interpreter = new Interpreter(model, options);
+            Log.i(TAG, "modello " + mode.asset + " caricato sulla GPU");
         } catch (Throwable t) {
-            Log.e(TAG, "GPU non disponibile, uso la CPU: " + t);
-            if (gpu != null) { try { gpu.close(); } catch (Throwable ignored) {} gpu = null; }
+            Log.e(TAG, "GPU non disponibile per " + mode.asset + ", uso la CPU: " + t);
+            if (delegate != null) { try { delegate.close(); } catch (Throwable ignored) {} }
             Interpreter.Options cpu = new Interpreter.Options();
             cpu.setNumThreads(Math.max(2, Runtime.getRuntime().availableProcessors() - 2));
-            interpreter = new Interpreter(model, cpu);
+            mode.interpreter = new Interpreter(model, cpu);
         }
-        return interpreter;
+        return mode.interpreter;
     }
 
     private static void process(long id) {
@@ -208,7 +215,13 @@ public final class AiEnhance {
             Bitmap src = BitmapFactory.decodeByteArray(original, 0, original.length, o);
             if (src == null) throw new IllegalStateException("decodifica JPEG non riuscita");
 
-            Bitmap out = enhance(src, strength() / 100f);
+            double zoom = digitalZoom(original);
+            boolean zoomMode = zoom >= ZOOM_THRESHOLD;
+            float s = strength() / 100f;
+            // Con lo zoom digitale l'originale è solo un ritaglio ingrandito: il risultato AI vale di più.
+            if (zoomMode) s = Math.max(s, 0.8f);
+            Bitmap out = enhance(src, s, zoomMode ? ZOOM : ENHANCE);
+            Log.i(TAG, "zoom digitale " + zoom + "x, modalità " + (zoomMode ? "zoom AI" : "miglioramento"));
             src.recycle();
 
             ByteArrayOutputStream jpeg = new ByteArrayOutputStream(original.length);
@@ -255,33 +268,34 @@ public final class AiEnhance {
         }
     }
 
-    private static Bitmap enhance(Bitmap src, float strength) throws Exception {
+    private static Bitmap enhance(Bitmap src, float strength, Mode mode) throws Exception {
         int w = src.getWidth(), h = src.getHeight();
-        int hw = w / 2, hh = h / 2;
-        Bitmap half = Bitmap.createScaledBitmap(src, hw, hh, true);
-        int[] halfPx = new int[hw * hh];
-        half.getPixels(halfPx, 0, hw, 0, 0, hw, hh);
-        half.recycle();
+        int S = mode.scale;
+        int hw = w / S, hh = h / S;
+        Bitmap small = Bitmap.createScaledBitmap(src, hw, hh, true);
+        int[] smallPx = new int[hw * hh];
+        small.getPixels(smallPx, 0, hw, 0, 0, hw, hh);
+        small.recycle();
 
         int[] full = new int[w * h];
         src.getPixels(full, 0, w, 0, 0, w, h);
 
-        Interpreter it = interpreter();
-        FloatBuffer in = ByteBuffer.allocateDirect(TILE_IN * TILE_IN * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        int outSide = TILE_IN * 2;
+        Interpreter it = interpreter(mode);
+        int tile = mode.tile, core = tile - 2 * PAD;
+        FloatBuffer in = ByteBuffer.allocateDirect(tile * tile * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        int outSide = tile * S;
         FloatBuffer outBuf = ByteBuffer.allocateDirect(outSide * outSide * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         float s = Math.max(0f, Math.min(1f, strength));
         float k = 1f - s;
 
-        for (int ty = 0; ty < hh; ty += CORE_IN) {
-            for (int tx = 0; tx < hw; tx += CORE_IN) {
-                // Ingresso: tassello con bordo, coordinate limitate all'immagine.
+        for (int ty = 0; ty < hh; ty += core) {
+            for (int tx = 0; tx < hw; tx += core) {
                 in.rewind();
-                for (int y = 0; y < TILE_IN; y++) {
+                for (int y = 0; y < tile; y++) {
                     int sy = clamp(ty - PAD + y, 0, hh - 1);
                     int row = sy * hw;
-                    for (int x = 0; x < TILE_IN; x++) {
-                        int p = halfPx[row + clamp(tx - PAD + x, 0, hw - 1)];
+                    for (int x = 0; x < tile; x++) {
+                        int p = smallPx[row + clamp(tx - PAD + x, 0, hw - 1)];
                         in.put(((p >> 16) & 0xff) / 255f);
                         in.put(((p >> 8) & 0xff) / 255f);
                         in.put((p & 0xff) / 255f);
@@ -293,16 +307,19 @@ public final class AiEnhance {
                 // Pausa tra un tassello e l'altro: lascia la GPU al mirino (evita scatti e scie nell'anteprima).
                 Thread.sleep(TILE_PAUSE_MS);
                 // Uscita a risoluzione piena: si copia solo il centro, mescolato con l'originale.
-                int coreW = Math.min(CORE_IN, hw - tx) * 2, coreH = Math.min(CORE_IN, hh - ty) * 2;
+                int coreW = Math.min(core, hw - tx) * S, coreH = Math.min(core, hh - ty) * S;
+                // Ultima colonna/riga: copre anche i pixel rimasti per l'arrotondamento di w/S e h/S.
+                if (tx + core >= hw) coreW = w - tx * S;
+                if (ty + core >= hh) coreH = h - ty * S;
                 for (int y = 0; y < coreH; y++) {
-                    int fy = ty * 2 + y;
+                    int fy = ty * S + y;
                     if (fy >= h) break;
-                    int ob = ((PAD * 2 + y) * outSide + PAD * 2) * 3;
+                    int oy = Math.min(PAD * S + y, outSide - 1);
                     int frow = fy * w;
                     for (int x = 0; x < coreW; x++) {
-                        int fx = tx * 2 + x;
+                        int fx = tx * S + x;
                         if (fx >= w) break;
-                        int o = ob + x * 3;
+                        int o = (oy * outSide + Math.min(PAD * S + x, outSide - 1)) * 3;
                         int p = full[frow + fx];
                         int r = Math.round(((p >> 16) & 0xff) * k + clamp01(outBuf.get(o)) * 255f * s);
                         int g = Math.round(((p >> 8) & 0xff) * k + clamp01(outBuf.get(o + 1)) * 255f * s);
@@ -336,6 +353,16 @@ public final class AiEnhance {
             dst.saveAttributes();
         } catch (Throwable t) {
             Log.e(TAG, "copia EXIF non riuscita: " + t);
+        }
+    }
+
+    private static double digitalZoom(byte[] jpeg) {
+        try {
+            ExifInterface e = new ExifInterface(new java.io.ByteArrayInputStream(jpeg));
+            double z = e.getAttributeDouble(ExifInterface.TAG_DIGITAL_ZOOM_RATIO, 1.0);
+            return z > 0 ? z : 1.0;
+        } catch (Throwable t) {
+            return 1.0;
         }
     }
 

@@ -24,6 +24,7 @@ private val aiFilesPatch = rawResourcePatch {
             file.writeBytes(bytes)
         }
         copy("enhance.tflite", "assets/euthopiar/enhance.tflite")
+        copy("zoom.tflite", "assets/euthopiar/zoom.tflite")
         copy("libtensorflowlite_jni.so", "lib/arm64-v8a/libtensorflowlite_jni.so")
         copy("libtensorflowlite_gpu_jni.so", "lib/arm64-v8a/libtensorflowlite_gpu_jni.so")
     }
@@ -33,7 +34,8 @@ private val aiFilesPatch = rawResourcePatch {
 val pixelCameraAiEnhancePatch = patch(
     name = "AI enhance",
     description = "Dopo HDR+ passa la foto a una rete neurale (Real-ESRGAN compatta, BSD-3) sulla GPU, che toglie il " +
-        "rumore residuo e rende più netti i bordi; poi la mescola con l'originale e sovrascrive la foto. Allunga " +
+        "rumore residuo e rende più netti i bordi; poi la mescola con l'originale e sovrascrive la foto. Con lo zoom " +
+        "digitale da 3x in su ricostruisce i dettagli del ritaglio (zoom AI). Allunga " +
         "l'elaborazione di qualche secondo (l'anello di \"Processing animation\" aspetta anche l'AI). Le foto " +
         "migliorate perdono Ultra HDR e Motion Photo. Serve l'installazione normale.",
     default = true,
