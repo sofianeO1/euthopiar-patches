@@ -1,3 +1,9 @@
+## [1.37.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.1...v1.37.2) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** open Google Photos without the bouncing shared transition ([#30](https://github.com/sofianeO1/euthopiar-patches/issues/30)) ([610d0c4](https://github.com/sofianeO1/euthopiar-patches/commit/610d0c40efd29057b1f7e647359cf04cd550ff0c))
+
 ## [1.37.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.0...v1.37.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
