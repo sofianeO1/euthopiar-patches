@@ -1,3 +1,9 @@
+## [1.27.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.27.0...v1.27.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** skip request keys the phone does not know ([#15](https://github.com/sofianeO1/euthopiar-patches/issues/15)) ([b0a53c9](https://github.com/sofianeO1/euthopiar-patches/commit/b0a53c96340f8fa43d2d522c1d0e8483c3121ff3))
+
 ## [1.27.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.26.0...v1.27.0) (2026-12-13)
 
 ### ✨ New Features
