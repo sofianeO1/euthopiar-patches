@@ -53,6 +53,7 @@ public final class AiEnhance {
     private static final int PAD = 8;             // bordo di sovrapposizione in ingresso
     private static final int CORE_IN = TILE_IN - 2 * PAD;
     private static final long RECENT_MS = 30_000;
+    private static final long TILE_PAUSE_MS = 6;
 
     private static final Object LOCK = new Object();
     private static final Set<Long> done = Collections.synchronizedSet(new HashSet<>());
@@ -74,6 +75,11 @@ public final class AiEnhance {
         return strength() > 0 && !broken;
     }
 
+    /** C'è almeno una foto recente ancora da migliorare o in elaborazione. */
+    public static boolean anyPending() {
+        return enabled() && !busy.isEmpty();
+    }
+
     /** La foto con questo id è in coda o in elaborazione AI (ProcessingWait aspetta). */
     public static boolean pending(long id, long modifiedMs) {
         if (!enabled()) return false;
@@ -92,7 +98,8 @@ public final class AiEnhance {
                 if (observer != null) return;
                 context = currentApplication();
                 if (context == null) return;
-                HandlerThread t = new HandlerThread("EuthopiarAI");
+                // Priorità bassa: il mirino deve restare fluido mentre l'AI lavora.
+                HandlerThread t = new HandlerThread("EuthopiarAI", android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 t.start();
                 worker = new Handler(t.getLooper());
                 sessionStartMs = System.currentTimeMillis();
@@ -283,6 +290,8 @@ public final class AiEnhance {
                 in.rewind();
                 outBuf.rewind();
                 it.run(in, outBuf);
+                // Pausa tra un tassello e l'altro: lascia la GPU al mirino (evita scatti e scie nell'anteprima).
+                Thread.sleep(TILE_PAUSE_MS);
                 // Uscita a risoluzione piena: si copia solo il centro, mescolato con l'originale.
                 int coreW = Math.min(CORE_IN, hw - tx) * 2, coreH = Math.min(CORE_IN, hh - ty) * 2;
                 for (int y = 0; y < coreH; y++) {

@@ -54,6 +54,24 @@ val pixelCameraProcessingReviewPatch = patch(
             "invoke-static { p0, p1 }, $WAIT->start(Landroid/app/Activity;Landroid/content/Intent;)V",
         )
 
+        // 1b. Ogni "return true" finale (const/4 vX, 1 / return vX): chiede a ProcessingWait se aprire subito.
+        val list = prepare.implementation!!.instructions.toList()
+        val trueReturns = list.indices.filter { i ->
+            val c = list[i]
+            c.opcode == Opcode.CONST_4 && (c as com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction).narrowLiteral == 1 &&
+                list.getOrNull(i + 1)?.opcode == Opcode.RETURN &&
+                (list[i + 1] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA ==
+                (c as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+        }
+        trueReturns.reversed().forEach { i ->
+            val r = (list[i] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+            prepare.replaceInstruction(
+                i,
+                "invoke-static { p0, p1 }, $WAIT->allowOpen(Landroid/app/Activity;Landroid/content/Intent;)Z",
+            )
+            prepare.addInstruction(i + 1, "move-result v$r")
+        }
+
         // 2. All'apertura dell'anteprima ricordiamo la vista della miniatura (parametro View).
         callers.forEach { type ->
             mutableClassDefBy(type).methods.filter { it.callsPrepareReview() }.forEach { method ->

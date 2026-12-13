@@ -60,6 +60,20 @@ public final class ProcessingWait {
         }
     }
 
+    /**
+     * Chiamato al posto del "return true" di prepareReview (foto già salvata): se l'AI sta ancora lavorando sulla foto,
+     * Google Foto la mostrerebbe e poi la ricaricherebbe a metà visione. Allora si aspetta con l'anello.
+     */
+    public static boolean allowOpen(Activity activity, Intent intent) {
+        try {
+            if (!AiEnhance.anyPending()) return true;
+            start(activity, intent);
+            return false;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     private static final class Waiter implements Runnable {
         private final WeakReference<Activity> activity;
         private final Uri exact; // URI della foto se l'intent la contiene già
