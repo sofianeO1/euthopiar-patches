@@ -1,3 +1,9 @@
+## [1.23.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.0...v1.23.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** never rewrite calls inside extension classes ([#9](https://github.com/sofianeO1/euthopiar-patches/issues/9)) ([a168de2](https://github.com/sofianeO1/euthopiar-patches/commit/a168de23dc64c13f7e2def7a121157148e14be7c))
+
 ## [1.23.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.22.0...v1.23.0) (2026-12-13)
 
 ### ✨ New Features
