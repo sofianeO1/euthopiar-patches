@@ -112,6 +112,8 @@ val pixelCameraCpuOnlyPatch = patch(
             appendLine(const(K_CPU))
             appendLine(invoke("execute_finish_on", "I"))
             appendLine(invoke("execute_postview_on", "I"))
+            // Il registro vale 1 (= true): se l'unione dei fotogrammi sulla GPU fallisce, HDR+ la rifà sulla CPU.
+            appendLine(invoke("spatial_merge_processor_error_fallback", "Z"))
             // Fasi AI spente.
             appendLine(const(0))
             ALWAYS_OFF.forEach { appendLine(invoke(it, "Z")) }
