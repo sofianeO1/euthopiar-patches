@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T16:38:37",
-  "description": "## [1.32.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.31.0...v1.32.0) (2026-12-13)\n\n### ✨ New Features\n\n* **pixel-camera:** add Device white balance patch ([#21](https://github.com/sofianeO1/euthopiar-patches/issues/21)) ([55bb1d9](https://github.com/sofianeO1/euthopiar-patches/commit/55bb1d997085933b22a734bd595235e35e1f8a24))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.32.0/patches-1.32.0.mpp",
+  "created_at": "2026-12-13T17:49:20",
+  "description": "## [1.32.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.0...v1.32.1) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** merge HDR+ frames on the CPU ([#22](https://github.com/sofianeO1/euthopiar-patches/issues/22)) ([9e8b586](https://github.com/sofianeO1/euthopiar-patches/commit/9e8b58612d1879312ae6e70a457fdaccfa27e511))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.32.1/patches-1.32.1.mpp",
   "signature_download_url": "",
-  "version": "1.32.0"
+  "version": "1.32.1"
 }
