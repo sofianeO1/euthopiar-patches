@@ -1,0 +1,348 @@
+package app.euthopiar.extension.pixelcamera;
+
+import android.app.Application;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.Context;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.ExifInterface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.SystemClock;
+import android.provider.MediaStore;
+import android.util.Log;
+
+import org.tensorflow.lite.Interpreter;
+import org.tensorflow.lite.gpu.GpuDelegate;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Miglioramento AI delle foto: dopo HDR+, la foto viene passata a una rete neurale (Real-ESRGAN compatta,
+ * licenza BSD-3) sulla GPU Adreno, che pulisce il rumore residuo e rende più netti i bordi. Il risultato
+ * viene mescolato con l'originale (forza regolabile) e sovrascrive la foto nella galleria.
+ *
+ * Il modello lavora a metà risoluzione e restituisce l'immagine a risoluzione piena (x4 poi /2), a tasselli.
+ */
+@SuppressWarnings("unused")
+public final class AiEnhance {
+    private AiEnhance() {}
+
+    private static final String TAG = "EuthopiarAI";
+    private static final String MODEL_ASSET = "euthopiar/enhance.tflite";
+    private static final int TILE_IN = 192;       // lato del tassello in ingresso (metà risoluzione)
+    private static final int PAD = 8;             // bordo di sovrapposizione in ingresso
+    private static final int CORE_IN = TILE_IN - 2 * PAD;
+    private static final long RECENT_MS = 30_000;
+
+    private static final Object LOCK = new Object();
+    private static final Set<Long> done = Collections.synchronizedSet(new HashSet<>());
+    private static final Set<Long> busy = Collections.synchronizedSet(new HashSet<>());
+    private static Handler worker;
+    private static ContentObserver observer;
+    private static Context context;
+    private static Interpreter interpreter;
+    private static GpuDelegate gpu;
+    private static boolean broken;
+    private static long sessionStartMs;
+
+    /** Forza 0-100. La patch sostituisce il valore. 0 = spento. */
+    static int strength() {
+        return 50;
+    }
+
+    public static boolean enabled() {
+        return strength() > 0 && !broken;
+    }
+
+    /** La foto con questo id è in coda o in elaborazione AI (ProcessingWait aspetta). */
+    public static boolean pending(long id, long modifiedMs) {
+        if (!enabled()) return false;
+        if (busy.contains(id)) return true;
+        if (done.contains(id)) return false;
+        // Foto appena salvata non ancora presa in carico: aspetta solo se è recente e c'è l'osservatore.
+        return observer != null && modifiedMs >= sessionStartMs - 5_000
+                && System.currentTimeMillis() - modifiedMs < RECENT_MS;
+    }
+
+    /** Chiamato a ogni scatto (prima di Gcam_StartShotCapture): prepara l'osservatore della galleria. */
+    public static void onShot() {
+        if (!enabled()) return;
+        try {
+            synchronized (LOCK) {
+                if (observer != null) return;
+                context = currentApplication();
+                if (context == null) return;
+                HandlerThread t = new HandlerThread("EuthopiarAI");
+                t.start();
+                worker = new Handler(t.getLooper());
+                sessionStartMs = System.currentTimeMillis();
+                observer = new ContentObserver(worker) {
+                    @Override
+                    public void onChange(boolean selfChange) {
+                        scan();
+                    }
+                };
+                context.getContentResolver().registerContentObserver(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer);
+                worker.post(AiEnhance::warmUp);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "avvio non riuscito: " + t);
+        }
+    }
+
+    private static Context currentApplication() throws Exception {
+        Class<?> at = Class.forName("android.app.ActivityThread");
+        return (Application) at.getMethod("currentApplication").invoke(null);
+    }
+
+    /** Cerca le foto di questa app pubblicate da poco e non ancora migliorate. */
+    private static void scan() {
+        try {
+            ContentResolver cr = context.getContentResolver();
+            Uri images = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+            Bundle args = new Bundle();
+            args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION,
+                    MediaStore.MediaColumns.OWNER_PACKAGE_NAME + "=? AND " + MediaStore.MediaColumns.MIME_TYPE + "=?");
+            args.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                    new String[]{context.getPackageName(), "image/jpeg"});
+            args.putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, new String[]{MediaStore.MediaColumns.DATE_MODIFIED});
+            args.putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING);
+            args.putInt(ContentResolver.QUERY_ARG_LIMIT, 5);
+            List<long[]> todo = new ArrayList<>();
+            try (Cursor c = cr.query(images, new String[]{MediaStore.MediaColumns._ID,
+                    MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.SIZE}, args, null)) {
+                while (c != null && c.moveToNext()) {
+                    long id = c.getLong(0);
+                    long addedMs = c.getLong(1) * 1000L;
+                    if (c.getLong(2) <= 0 || addedMs < sessionStartMs - 5_000) continue;
+                    if (done.contains(id) || busy.contains(id)) continue;
+                    todo.add(new long[]{id});
+                }
+            }
+            for (long[] t : todo) {
+                busy.add(t[0]);
+                worker.post(() -> process(t[0]));
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "scansione non riuscita: " + t);
+        }
+    }
+
+    private static void warmUp() {
+        try {
+            interpreter();
+        } catch (Throwable t) {
+            broken = true;
+            Log.e(TAG, "modello non disponibile: " + t);
+        }
+    }
+
+    private static Interpreter interpreter() throws Exception {
+        if (interpreter != null) return interpreter;
+        ByteBuffer model;
+        try (InputStream in = context.getAssets().open(MODEL_ASSET)) {
+            byte[] bytes = readAll(in);
+            model = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder());
+            model.put(bytes).rewind();
+        }
+        Interpreter.Options options = new Interpreter.Options();
+        try {
+            GpuDelegate.Options g = new GpuDelegate.Options();
+            g.setPrecisionLossAllowed(true);
+            g.setInferencePreference(GpuDelegate.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED);
+            gpu = new GpuDelegate(g);
+            options.addDelegate(gpu);
+            interpreter = new Interpreter(model, options);
+            Log.i(TAG, "modello caricato sulla GPU");
+        } catch (Throwable t) {
+            Log.e(TAG, "GPU non disponibile, uso la CPU: " + t);
+            if (gpu != null) { try { gpu.close(); } catch (Throwable ignored) {} gpu = null; }
+            Interpreter.Options cpu = new Interpreter.Options();
+            cpu.setNumThreads(Math.max(2, Runtime.getRuntime().availableProcessors() - 2));
+            interpreter = new Interpreter(model, cpu);
+        }
+        return interpreter;
+    }
+
+    private static void process(long id) {
+        long t0 = SystemClock.uptimeMillis();
+        Uri uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+        File tmp = null;
+        try {
+            waitUntilStable(uri);
+            ContentResolver cr = context.getContentResolver();
+            byte[] original;
+            try (InputStream in = cr.openInputStream(uri)) {
+                original = readAll(in);
+            }
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            Bitmap src = BitmapFactory.decodeByteArray(original, 0, original.length, o);
+            if (src == null) throw new IllegalStateException("decodifica JPEG non riuscita");
+
+            Bitmap out = enhance(src, strength() / 100f);
+            src.recycle();
+
+            ByteArrayOutputStream jpeg = new ByteArrayOutputStream(original.length);
+            out.compress(Bitmap.CompressFormat.JPEG, 95, jpeg);
+            out.recycle();
+
+            // EXIF dell'originale sulla nuova foto.
+            tmp = File.createTempFile("ai", ".jpg", context.getCacheDir());
+            try (FileOutputStream fo = new FileOutputStream(tmp)) {
+                jpeg.writeTo(fo);
+            }
+            copyExif(original, tmp);
+
+            try (OutputStream os = cr.openOutputStream(uri, "wt"); InputStream in = new java.io.FileInputStream(tmp)) {
+                if (os == null) throw new IllegalStateException("impossibile scrivere la foto");
+                byte[] buf = new byte[1 << 16];
+                int n;
+                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            }
+            Log.i(TAG, "foto " + id + " migliorata in " + (SystemClock.uptimeMillis() - t0) + " ms");
+        } catch (Throwable t) {
+            Log.e(TAG, "miglioramento della foto " + id + " non riuscito: " + t);
+            if (t instanceof OutOfMemoryError || t instanceof UnsatisfiedLinkError) broken = true;
+        } finally {
+            if (tmp != null) //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            done.add(id);
+            busy.remove(id);
+        }
+    }
+
+    /** La fotocamera può scrivere la foto in più passaggi: aspetta che la dimensione non cambi più. */
+    private static void waitUntilStable(Uri uri) throws InterruptedException {
+        long last = -1;
+        for (int i = 0; i < 20; i++) {
+            long size = -1;
+            try (Cursor c = context.getContentResolver().query(uri,
+                    new String[]{MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.IS_PENDING}, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getInt(1) == 0) size = c.getLong(0);
+            }
+            if (size > 0 && size == last) return;
+            last = size;
+            Thread.sleep(250);
+        }
+    }
+
+    private static Bitmap enhance(Bitmap src, float strength) throws Exception {
+        int w = src.getWidth(), h = src.getHeight();
+        int hw = w / 2, hh = h / 2;
+        Bitmap half = Bitmap.createScaledBitmap(src, hw, hh, true);
+        int[] halfPx = new int[hw * hh];
+        half.getPixels(halfPx, 0, hw, 0, 0, hw, hh);
+        half.recycle();
+
+        int[] full = new int[w * h];
+        src.getPixels(full, 0, w, 0, 0, w, h);
+
+        Interpreter it = interpreter();
+        FloatBuffer in = ByteBuffer.allocateDirect(TILE_IN * TILE_IN * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        int outSide = TILE_IN * 2;
+        FloatBuffer outBuf = ByteBuffer.allocateDirect(outSide * outSide * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        float s = Math.max(0f, Math.min(1f, strength));
+        float k = 1f - s;
+
+        for (int ty = 0; ty < hh; ty += CORE_IN) {
+            for (int tx = 0; tx < hw; tx += CORE_IN) {
+                // Ingresso: tassello con bordo, coordinate limitate all'immagine.
+                in.rewind();
+                for (int y = 0; y < TILE_IN; y++) {
+                    int sy = clamp(ty - PAD + y, 0, hh - 1);
+                    int row = sy * hw;
+                    for (int x = 0; x < TILE_IN; x++) {
+                        int p = halfPx[row + clamp(tx - PAD + x, 0, hw - 1)];
+                        in.put(((p >> 16) & 0xff) / 255f);
+                        in.put(((p >> 8) & 0xff) / 255f);
+                        in.put((p & 0xff) / 255f);
+                    }
+                }
+                in.rewind();
+                outBuf.rewind();
+                it.run(in, outBuf);
+                // Uscita a risoluzione piena: si copia solo il centro, mescolato con l'originale.
+                int coreW = Math.min(CORE_IN, hw - tx) * 2, coreH = Math.min(CORE_IN, hh - ty) * 2;
+                for (int y = 0; y < coreH; y++) {
+                    int fy = ty * 2 + y;
+                    if (fy >= h) break;
+                    int ob = ((PAD * 2 + y) * outSide + PAD * 2) * 3;
+                    int frow = fy * w;
+                    for (int x = 0; x < coreW; x++) {
+                        int fx = tx * 2 + x;
+                        if (fx >= w) break;
+                        int o = ob + x * 3;
+                        int p = full[frow + fx];
+                        int r = Math.round(((p >> 16) & 0xff) * k + clamp01(outBuf.get(o)) * 255f * s);
+                        int g = Math.round(((p >> 8) & 0xff) * k + clamp01(outBuf.get(o + 1)) * 255f * s);
+                        int b = Math.round((p & 0xff) * k + clamp01(outBuf.get(o + 2)) * 255f * s);
+                        full[frow + fx] = (p & 0xff000000) | (r << 16) | (g << 8) | b;
+                    }
+                }
+            }
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(full, 0, w, 0, 0, w, h);
+        return out;
+    }
+
+    private static final Set<String> SKIP = new HashSet<>(java.util.Arrays.asList(
+            "ThumbnailImageLength", "ThumbnailImageWidth", "JPEGInterchangeFormat", "JPEGInterchangeFormatLength",
+            "PixelXDimension", "PixelYDimension", "ImageWidth", "ImageLength"));
+
+    private static void copyExif(byte[] original, File target) {
+        try {
+            ExifInterface src = new ExifInterface(new java.io.ByteArrayInputStream(original));
+            ExifInterface dst = new ExifInterface(target.getAbsolutePath());
+            for (Field f : ExifInterface.class.getFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) || f.getType() != String.class || !f.getName().startsWith("TAG_")) continue;
+                String tag = (String) f.get(null);
+                if (tag == null || SKIP.contains(tag)) continue;
+                String v = src.getAttribute(tag);
+                if (v != null) dst.setAttribute(tag, v);
+            }
+            dst.setAttribute(ExifInterface.TAG_SOFTWARE, "HDR+ + Euthopiar AI");
+            dst.saveAttributes();
+        } catch (Throwable t) {
+            Log.e(TAG, "copia EXIF non riuscita: " + t);
+        }
+    }
+
+    private static byte[] readAll(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+        return bos.toByteArray();
+    }
+
+    private static int clamp(int v, int lo, int hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    private static float clamp01(float v) {
+        return v < 0f ? 0f : (v > 1f ? 1f : v);
+    }
+}
