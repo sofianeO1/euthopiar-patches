@@ -1,3 +1,9 @@
+## [1.20.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.19.0...v1.20.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add OpenCL fallback patch ([#5](https://github.com/sofianeO1/euthopiar-patches/issues/5)) ([d282dd4](https://github.com/sofianeO1/euthopiar-patches/commit/d282dd467d1fea83359022e4ff18f2f92796d934))
+
 ## [1.19.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.18.0...v1.19.0) (2026-12-13)
 
 ### ✨ New Features
