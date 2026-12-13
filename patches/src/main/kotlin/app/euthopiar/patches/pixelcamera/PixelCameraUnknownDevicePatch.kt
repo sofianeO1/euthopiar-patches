@@ -25,9 +25,12 @@ internal val COMPATIBILITY_PIXEL_CAMERA = Compatibility(
 )
 
 // Clone installato accanto alla fotocamera originale (pacchetto rinominato dalle patch di Akshayykadam).
-internal val COMPATIBILITY_PIXEL_CAMERA_CLONE = COMPATIBILITY_PIXEL_CAMERA.copy(
+internal val COMPATIBILITY_PIXEL_CAMERA_CLONE = Compatibility(
     name = "Pixel Camera (clone)",
     packageName = "com.google.android.GoogleCameraEng",
+    apkFileType = ApkFileType.APK,
+    appIconColor = 0x4285F4,
+    targets = COMPATIBILITY_PIXEL_CAMERA.targets,
 )
 
 private const val GCAM_JNI = "Lcom/google/googlex/gcam/GcamModuleJNI;"
