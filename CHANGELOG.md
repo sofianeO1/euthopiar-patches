@@ -1,3 +1,9 @@
+## [1.29.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.1...v1.29.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** declare libOpenCL.so with uses-native-library ([#18](https://github.com/sofianeO1/euthopiar-patches/issues/18)) ([e8b4954](https://github.com/sofianeO1/euthopiar-patches/commit/e8b4954482cbcee18eff5fe5f59c0e3bae138a0d))
+
 ## [1.28.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.0...v1.28.1) (2026-12-13)
 
 ### 🐛 Bug Fixes

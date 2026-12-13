@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.28.1** (`main`) · **32 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.29.0** (`main`) · **34 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -69,6 +69,7 @@
 
 | Patch | Details |
 |---|---|
+| **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
@@ -88,6 +89,7 @@
 
 | Patch | Details |
 |---|---|
+| **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
