@@ -1,3 +1,9 @@
+## [1.30.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.29.0...v1.30.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** skip clImportMemoryARM on non-Mali GPUs ([#19](https://github.com/sofianeO1/euthopiar-patches/issues/19)) ([e031f1e](https://github.com/sofianeO1/euthopiar-patches/commit/e031f1eea7136b85021eb47f5e5863e14e0ffc79))
+
 ## [1.29.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.1...v1.29.0) (2026-12-13)
 
 ### ✨ New Features
