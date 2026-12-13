@@ -72,6 +72,23 @@ val pixelCameraProcessingReviewPatch = patch(
             prepare.addInstruction(i + 1, "move-result v$r")
         }
 
+        // 1c. Apertura di Google Foto senza la transizione condivisa (sui telefoni non Pixel "rimbalza"):
+        //     il controllo della versione di Foto ("6.12") diventa falso e si usa la dissolvenza semplice.
+        callers.forEach { type ->
+            mutableClassDefBy(type).methods.filter { it.callsPrepareReview() }.forEach { method ->
+                val ins = method.implementation!!.instructions.toList()
+                val constIdx = ins.indexOfFirst {
+                    (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                        ((it as ReferenceInstruction).reference as com.android.tools.smali.dexlib2.iface.reference.StringReference).string == "6.12"
+                }
+                if (constIdx < 0) return@forEach
+                val moveIdx = (constIdx + 1 until minOf(ins.size, constIdx + 4)).firstOrNull { ins[it].opcode == Opcode.MOVE_RESULT }
+                    ?: return@forEach
+                val r = (ins[moveIdx] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+                method.addInstruction(moveIdx + 1, if (r <= 15) "const/4 v$r, 0x0" else "const/16 v$r, 0x0")
+            }
+        }
+
         // 2. All'apertura dell'anteprima ricordiamo la vista della miniatura (parametro View).
         callers.forEach { type ->
             mutableClassDefBy(type).methods.filter { it.callsPrepareReview() }.forEach { method ->

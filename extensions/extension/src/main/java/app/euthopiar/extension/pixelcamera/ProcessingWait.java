@@ -109,7 +109,7 @@ public final class ProcessingWait {
                 view.getOverlay().remove(ring);
             }
             Activity a = activity.get();
-            if (ready != null && a != null && !a.isFinishing()) open(a, ready);
+            if (ready != null && a != null && !a.isFinishing()) open(a, ready, view);
         }
 
         @Override
@@ -173,15 +173,20 @@ public final class ProcessingWait {
         }
     }
 
-    private static void open(Activity a, Uri uri) {
+    private static void open(Activity a, Uri uri, View from) {
         Intent view = new Intent(Intent.ACTION_VIEW);
         view.setDataAndType(uri, "image/jpeg");
         view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         String pkg = chosenViewer(a);
         if (pkg == null && installed(a, "com.google.android.apps.photos")) pkg = "com.google.android.apps.photos";
         if (pkg != null) view.setPackage(pkg);
+        android.os.Bundle anim = null;
+        if (from != null && from.isAttachedToWindow() && from.getWidth() > 0) {
+            // La foto si apre "crescendo" dalla miniatura, senza la transizione condivisa che rimbalza.
+            anim = android.app.ActivityOptions.makeScaleUpAnimation(from, 0, 0, from.getWidth(), from.getHeight()).toBundle();
+        }
         try {
-            a.startActivity(view);
+            a.startActivity(view, anim);
         } catch (Throwable t) {
             view.setPackage(null);
             try { a.startActivity(view); } catch (Throwable t2) { Log.e(TAG, "impossibile aprire la foto: " + t2); }
