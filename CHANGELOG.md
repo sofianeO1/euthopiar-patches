@@ -1,3 +1,9 @@
+## [1.33.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.2...v1.33.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** shift device white balance towards neutral ([#24](https://github.com/sofianeO1/euthopiar-patches/issues/24)) ([926c497](https://github.com/sofianeO1/euthopiar-patches/commit/926c4979b419d3663dfdf76740913fb2816bdb08))
+
 ## [1.32.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.1...v1.32.2) (2026-12-13)
 
 ### 🐛 Bug Fixes

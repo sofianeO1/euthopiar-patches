@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.32.2",
+  "version": "1.33.0",
   "patches": [
     {
       "name": "Allow OpenCL library",
@@ -365,7 +365,22 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "neutral",
+          "title": "Correzione verso il neutro",
+          "description": "Quanto togliere la dominante calda (giallo-arancio) del bianco del driver, da 0 a 100. Con valori più alti le foto diventano più fredde, come quelle della fotocamera OnePlus.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 60,
+          "values": {
+            "Spenta (bianco del driver)": 0,
+            "Leggera": 30,
+            "Media": 60,
+            "Forte": 100
+          }
+        }
+      ]
     },
     {
       "name": "Exposure diagnostics",
