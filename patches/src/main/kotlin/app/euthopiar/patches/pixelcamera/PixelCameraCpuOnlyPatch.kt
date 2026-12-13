@@ -18,6 +18,9 @@ private const val INIT_PARAMS = "Lcom/google/googlex/gcam/InitParams;"
 // Valore SWIG di kCpu nell'enum delle unità di calcolo (kInvalid=0, kCpu=1, kHexagon, kGxp, kGpu, kGpuGxp).
 private const val K_CPU = 1
 
+// Valore SWIG di kSpatialMergeCpu (kSabre=1, kSpatialMerge=2, kSpatialMergeCpu=3).
+private const val K_SPATIAL_MERGE_CPU = 3
+
 /** Fasi AI della pipeline HDR+ che sui Pixel girano sugli acceleratori Google (TPU/GXP). */
 private val ML_STAGES = listOf(
     "almond_enabled",
@@ -112,6 +115,11 @@ val pixelCameraCpuOnlyPatch = patch(
             appendLine(const(K_CPU))
             appendLine(invoke("execute_finish_on", "I"))
             appendLine(invoke("execute_postview_on", "I"))
+            // Unione dei fotogrammi sulla CPU: quella su GPU (OpenCL) fallisce sui buffer ion di Qualcomm
+            // ("Failed to create a Buffer View of ion buffer") e HDR+ ripiega su un solo fotogramma.
+            appendLine(const(K_SPATIAL_MERGE_CPU))
+            appendLine(invoke("spatial_merge_processor_type", "I"))
+            appendLine(const(1))
             // Il registro vale 1 (= true): se l'unione dei fotogrammi sulla GPU fallisce, HDR+ la rifà sulla CPU.
             appendLine(invoke("spatial_merge_processor_error_fallback", "Z"))
             // Fasi AI spente.
