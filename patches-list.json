@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "patches": [
     {
       "name": "Allow unknown devices",
@@ -899,7 +899,7 @@
     },
     {
       "name": "Use logical camera results",
-      "description": "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. Invece di chiudersi con \"Physical camera with matching ID not found: 0\", la fotocamera usa i dati della fotocamera logica.",
+      "description": "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto.",
       "default": true,
       "category": null,
       "compatiblePackages": [

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.24.1** (`main`) · **28 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.25.0** (`main`) · **28 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -76,7 +76,7 @@
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
-| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. Invece di chiudersi con "Physical camera with matching ID not found: 0", la fotocamera usa i dati della fotocamera logica. |
+| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
 
 ---
 
@@ -93,7 +93,7 @@
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
-| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. Invece di chiudersi con "Physical camera with matching ID not found: 0", la fotocamera usa i dati della fotocamera logica. |
+| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
 
 ---
 

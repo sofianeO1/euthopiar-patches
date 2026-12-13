@@ -1,3 +1,9 @@
+## [1.25.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.24.1...v1.25.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** map logical camera results to the main physical lens ([#12](https://github.com/sofianeO1/euthopiar-patches/issues/12)) ([236729d](https://github.com/sofianeO1/euthopiar-patches/commit/236729d21e143f400aba566e01a2e16e63848559))
+
 ## [1.24.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.24.0...v1.24.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
