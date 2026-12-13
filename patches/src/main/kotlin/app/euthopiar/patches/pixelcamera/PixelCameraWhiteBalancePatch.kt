@@ -1,6 +1,8 @@
 package app.euthopiar.patches.pixelcamera
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -38,7 +40,21 @@ val pixelCameraWhiteBalancePatch = patch(
 
     extendWith("extensions/extension.mpe")
 
+    val neutral by intOption(
+        key = "neutral",
+        default = 60,
+        values = mapOf("Spenta (bianco del driver)" to 0, "Leggera" to 30, "Media" to 60, "Forte" to 100),
+        title = "Correzione verso il neutro",
+        description = "Quanto togliere la dominante calda (giallo-arancio) del bianco del driver, da 0 a 100. " +
+            "Con valori più alti le foto diventano più fredde, come quelle della fotocamera OnePlus.",
+    )
+
     execute {
+        // 0. Forza della correzione verso il neutro, scritta nel metodo strength() dell'estensione.
+        val strength = (neutral ?: 60).coerceIn(0, 100)
+        mutableClassDefBy(WB).methods.single { it.name == "strength" }
+            .replaceInstruction(0, "const/16 v0, $strength")
+
         var awbOwner: String? = null
         val shotOwners = mutableListOf<String>()
         classDefForEach { classDef ->

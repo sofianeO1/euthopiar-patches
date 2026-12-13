@@ -36,6 +36,7 @@ public final class WhiteBalance {
                 ctor.setAccessible(true);
                 Object old = latest;
                 latest = ctor.newInstance(copy, true);
+                neutralize(latest);
                 if (old != null) {
                     jni.getMethod("delete_AwbInfo", long.class).invoke(null, pointer(old));
                     markReleased(old);
@@ -60,6 +61,35 @@ public final class WhiteBalance {
             broken = true;
             Log.e(TAG, "impossibile forzare il bilanciamento del bianco: " + t);
         }
+    }
+
+    /** Forza della correzione verso il neutro, 0-100. La patch sostituisce il valore con quello scelto. */
+    private static int strength() {
+        return 60;
+    }
+
+    /**
+     * Il bilanciamento del driver lascia le foto calde (giallo-arancio) rispetto alla fotocamera OnePlus,
+     * che corregge ancora dopo il driver. Qui spostiamo i guadagni verso il neutro: più blu, un po' meno rosso.
+     */
+    private static void neutralize(Object awbInfo) throws Exception {
+        float s = Math.max(0, Math.min(100, strength())) / 100f;
+        if (s == 0f) return;
+        Class<?> awbClass = awbInfo.getClass();
+        long gainsPtr = (long) jni.getMethod("AwbInfo_rggb_gains_get", long.class, awbClass)
+                .invoke(null, pointer(awbInfo), awbInfo);
+        if (gainsPtr == 0) return;
+        Class<?> fa4 = Class.forName("com.google.googlex.gcam.FloatArray4", false, awbClass.getClassLoader());
+        Constructor<?> c = fa4.getDeclaredConstructor(long.class, boolean.class);
+        c.setAccessible(true);
+        Object gains = c.newInstance(gainsPtr, false);
+        Method get = jni.getMethod("FloatArray4_get", long.class, fa4, int.class);
+        Method set = jni.getMethod("FloatArray4_set", long.class, fa4, int.class, float.class);
+        float r = (float) get.invoke(null, gainsPtr, gains, 0);
+        float b = (float) get.invoke(null, gainsPtr, gains, 3);
+        if (r <= 0f || b <= 0f) return;
+        set.invoke(null, gainsPtr, gains, 0, r * (1f - 0.10f * s));
+        set.invoke(null, gainsPtr, gains, 3, b * (1f + 0.40f * s));
     }
 
     private static void init(Class<?> anyGcamClass) throws ClassNotFoundException {
