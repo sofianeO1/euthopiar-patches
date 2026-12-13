@@ -1,3 +1,9 @@
+## [1.24.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.1...v1.24.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** fall back to logical camera when physical ID is unknown ([#10](https://github.com/sofianeO1/euthopiar-patches/issues/10)) ([2c31fa7](https://github.com/sofianeO1/euthopiar-patches/commit/2c31fa7dad3e1a23277d2ab9a1a60d6e00b9b6ce))
+
 ## [1.23.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.0...v1.23.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
