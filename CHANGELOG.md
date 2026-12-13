@@ -1,3 +1,9 @@
+## [1.32.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.0...v1.32.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** merge HDR+ frames on the CPU ([#22](https://github.com/sofianeO1/euthopiar-patches/issues/22)) ([9e8b586](https://github.com/sofianeO1/euthopiar-patches/commit/9e8b58612d1879312ae6e70a457fdaccfa27e511))
+
 ## [1.32.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.31.0...v1.32.0) (2026-12-13)
 
 ### ✨ New Features
