@@ -1,3 +1,9 @@
+## [1.27.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.26.0...v1.27.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Interface size patch ([#14](https://github.com/sofianeO1/euthopiar-patches/issues/14)) ([a271e9e](https://github.com/sofianeO1/euthopiar-patches/commit/a271e9eb873e20754e1fc17b63d20633f112b41d))
+
 ## [1.26.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.25.0...v1.26.0) (2026-12-13)
 
 ### ✨ New Features

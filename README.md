@@ -19,7 +19,7 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.26.0](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.26.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**28 patches** across **10 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.27.0](https://github.com/sofianeO1/euthopiar-patches/releases/tag/v1.27.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**30 patches** across **10 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -29,8 +29,8 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 | 4 | [**Google**](PATCHES.md#google-comgoogleandroidgooglequicksearchbox) | 1 | `17.80.14.sa.arm64` | [`com.google.android.googlequicksearchbox`](https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox) |
 | 5 | [**Google Play Store**](PATCHES.md#google-play-store-comandroidvending) | 1 | — | [`com.android.vending`](https://play.google.com/store/apps/details?id=com.android.vending) |
 | 6 | [**MiXplorer**](PATCHES.md#mixplorer-commixplorer) | 1 | `6.71.14` | [`com.mixplorer`](https://play.google.com/store/apps/details?id=com.mixplorer) |
-| 7 | [**Pixel Camera**](PATCHES.md#pixel-camera-comgoogleandroidgooglecamera) | 8 | `11.3.038.1025013078.20` | [`com.google.android.GoogleCamera`](https://play.google.com/store/apps/details?id=com.google.android.GoogleCamera) |
-| 8 | [**Pixel Camera (clone)**](PATCHES.md#pixel-camera-clone-comgoogleandroidgooglecameraeng) | 8 | `11.3.038.1025013078.20` | [`com.google.android.GoogleCameraEng`](https://play.google.com/store/apps/details?id=com.google.android.GoogleCameraEng) |
+| 7 | [**Pixel Camera**](PATCHES.md#pixel-camera-comgoogleandroidgooglecamera) | 9 | `11.3.038.1025013078.20` | [`com.google.android.GoogleCamera`](https://play.google.com/store/apps/details?id=com.google.android.GoogleCamera) |
+| 8 | [**Pixel Camera (clone)**](PATCHES.md#pixel-camera-clone-comgoogleandroidgooglecameraeng) | 9 | `11.3.038.1025013078.20` | [`com.google.android.GoogleCameraEng`](https://play.google.com/store/apps/details?id=com.google.android.GoogleCameraEng) |
 | 9 | [**Telegram**](PATCHES.md#telegram-orgtelegrammessenger) | 1 | `13.4.4` | [`org.telegram.messenger`](https://play.google.com/store/apps/details?id=org.telegram.messenger) |
 | 10 | [**WhatsApp**](PATCHES.md#whatsapp-comwhatsapp) | 4 | — | [`com.whatsapp`](https://play.google.com/store/apps/details?id=com.whatsapp) |
 <!-- PATCHES_END -->
