@@ -21,8 +21,9 @@ private fun Method.callsPrepareReview() = implementation?.instructions?.any {
 @Suppress("unused")
 val pixelCameraProcessingReviewPatch = patch(
     name = "Processing animation",
-    description = "Toccando l'anteprima mentre la foto è ancora in elaborazione, mostra un anello animato attorno " +
-        "alla miniatura (come sui Pixel) e apre la foto appena è pronta, invece del toast \"Elaborazione in corso\". " +
+    description = "Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile " +
+        "Google Foto con un luccichio e la scritta \"Elaborazione…\"; quando è pronta compare la versione finale con " +
+        "una dissolvenza. Sostituisce il toast \"Elaborazione in corso\". " +
         "Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam.",
     default = true,
 ) {
@@ -92,9 +93,15 @@ val pixelCameraProcessingReviewPatch = patch(
         // 2. All'apertura dell'anteprima ricordiamo la vista della miniatura (parametro View).
         callers.forEach { type ->
             mutableClassDefBy(type).methods.filter { it.callsPrepareReview() }.forEach { method ->
+                val base = if (method.accessFlags and 0x8 != 0) 0 else 1
+                val bitmapIndex = method.parameterTypes.indexOfFirst { it.toString() == "Landroid/graphics/Bitmap;" }
+                if (bitmapIndex >= 0) {
+                    val b = bitmapIndex + base
+                    method.addInstruction(0, "invoke-static/range { p$b .. p$b }, $WAIT->setPreview(Landroid/graphics/Bitmap;)V")
+                }
                 val viewIndex = method.parameterTypes.indexOfFirst { it.toString() == "Landroid/view/View;" }
                 if (viewIndex < 0) return@forEach
-                val p = viewIndex + if (method.accessFlags and 0x8 != 0) 0 else 1
+                val p = viewIndex + base
                 method.addInstruction(0, "invoke-static/range { p$p .. p$p }, $WAIT->setThumbnail(Landroid/view/View;)V")
             }
         }
