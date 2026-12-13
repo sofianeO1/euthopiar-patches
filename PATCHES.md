@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.20.0** (`main`) · **22 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.21.0** (`main`) · **24 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -73,6 +73,7 @@
 | **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
 | **OpenCL fallback** | Se OpenCL (GPU) non è disponibile per le app, la fotocamera continua senza invece di chiudersi con un crash nativo (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
+| **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
 
 ---
@@ -87,6 +88,7 @@
 | **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
 | **OpenCL fallback** | Se OpenCL (GPU) non è disponibile per le app, la fotocamera continua senza invece di chiudersi con un crash nativo (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
+| **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
 
 ---

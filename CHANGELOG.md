@@ -1,3 +1,9 @@
+## [1.21.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.20.0...v1.21.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** skip missing Pixel request keys ([#6](https://github.com/sofianeO1/euthopiar-patches/issues/6)) ([0187289](https://github.com/sofianeO1/euthopiar-patches/commit/0187289bd3d84e2cd32b68309ab493089358e68a))
+
 ## [1.20.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.19.0...v1.20.0) (2026-12-13)
 
 ### ✨ New Features
