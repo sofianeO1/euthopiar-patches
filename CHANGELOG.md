@@ -1,3 +1,9 @@
+## [1.32.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.31.0...v1.32.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Device white balance patch ([#21](https://github.com/sofianeO1/euthopiar-patches/issues/21)) ([55bb1d9](https://github.com/sofianeO1/euthopiar-patches/commit/55bb1d997085933b22a734bd595235e35e1f8a24))
+
 ## [1.31.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.30.0...v1.31.0) (2026-12-13)
 
 ### ✨ New Features
