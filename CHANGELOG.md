@@ -1,3 +1,9 @@
+## [1.28.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.0...v1.28.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** also run the OpenCL probe from the request path ([#17](https://github.com/sofianeO1/euthopiar-patches/issues/17)) ([8f0691a](https://github.com/sofianeO1/euthopiar-patches/commit/8f0691a874db9f62b9c90187d71d2a81af6a658e))
+
 ## [1.28.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.27.1...v1.28.0) (2026-12-13)
 
 ### ✨ New Features
