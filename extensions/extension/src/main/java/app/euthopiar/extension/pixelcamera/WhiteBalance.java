@@ -78,6 +78,15 @@ public final class WhiteBalance {
                 return (long) m.invoke(null, swigObject);
             }
         }
+        // Alcune classi SWIG (es. ShotParams) non hanno getCPtr: il puntatore è nel campo long "a".
+        for (Class<?> c = swigObject.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) && f.getType() == long.class) {
+                    f.setAccessible(true);
+                    return f.getLong(swigObject);
+                }
+            }
+        }
         throw new IllegalStateException("puntatore non trovato per " + swigObject.getClass().getName());
     }
 
