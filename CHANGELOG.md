@@ -1,3 +1,9 @@
+## [1.16.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.15.1...v1.16.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Allow unknown devices patch ([#1](https://github.com/sofianeO1/euthopiar-patches/issues/1)) ([4b7a874](https://github.com/sofianeO1/euthopiar-patches/commit/4b7a87498466f5a22be9ece2e1c5415711934641))
+
 ## [1.15.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.15.0...v1.15.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.15.1** (`main`) · **12 patches** across **8 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.16.0** (`main`) · **14 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -60,6 +60,26 @@
 | Patch | Details |
 |---|---|
 | **Material You colors** | MiXplorer usa i colori del tuo sfondo (Material You, Android 12+) al posto di quelli del tema, mantenendo chiari e scuri come sono. Funziona anche con l'installazione montata (root).<br><sub>Options: Colora tutto (anche bianco e nero)</sub> |
+
+---
+
+## Pixel Camera (com.google.android.GoogleCamera)
+
+**Supported versions:** `11.3.038.1025013078.20`
+
+| Patch | Details |
+|---|---|
+| **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
+
+---
+
+## Pixel Camera (clone) (com.google.android.GoogleCameraEng)
+
+**Supported versions:** `11.3.038.1025013078.20`
+
+| Patch | Details |
+|---|---|
+| **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 
 ---
 
