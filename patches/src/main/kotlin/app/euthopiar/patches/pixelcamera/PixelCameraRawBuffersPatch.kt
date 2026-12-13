@@ -42,7 +42,8 @@ val pixelCameraRawBuffersPatch = patch(
     execute {
         val owners = mutableListOf<String>()
         classDefForEach { classDef ->
-            if (classDef.type == HELPER) return@classDefForEach
+            // Mai riscrivere le chiamate dentro le estensioni (comprese le classi sintetiche generate da R8).
+            if (classDef.type.startsWith("Lapp/euthopiar/extension/")) return@classDefForEach
             if (classDef.methods.any { it.builderCalls().isNotEmpty() }) owners += classDef.type
         }
         check(owners.isNotEmpty()) { "Creazione degli ImageReader non trovata in questa versione." }
