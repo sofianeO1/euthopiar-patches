@@ -1,3 +1,9 @@
+## [1.26.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.25.0...v1.26.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** per-lens calibration and optional AI stages ([#13](https://github.com/sofianeO1/euthopiar-patches/issues/13)) ([0bc59e2](https://github.com/sofianeO1/euthopiar-patches/commit/0bc59e244d56fec370582149d60b956da843ba84))
+
 ## [1.25.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.24.1...v1.25.0) (2026-12-13)
 
 ### ✨ New Features

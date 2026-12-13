@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.25.0** (`main`) · **28 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.26.0** (`main`) · **28 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -70,13 +70,13 @@
 | Patch | Details |
 |---|---|
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
-| **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
+| **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
-| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
+| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo che sta scattando (o, se non è indicato, quello principale), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
 
 ---
 
@@ -87,13 +87,13 @@
 | Patch | Details |
 |---|---|
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
-| **CPU-only HDR+** | Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio "aion_context ... Check failed: valid_". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI. |
+| **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
 | **Tolerate missing Pixel camera keys** | Le impostazioni fotocamera riservate ai Pixel ("experimental keys", es. bilanciamento del bianco manuale) sugli altri telefoni non esistono e restano vuote: invece di chiudersi con "Failed to start OneCamera" l'app le considera semplicemente non disponibili. |
-| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
+| **Use logical camera results** | Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo che sta scattando (o, se non è indicato, quello principale), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto. |
 
 ---
 

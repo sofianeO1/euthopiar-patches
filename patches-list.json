@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "patches": [
     {
       "name": "Allow unknown devices",
@@ -63,7 +63,7 @@
     },
     {
       "name": "CPU-only HDR+",
-      "description": "Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google (TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio \"aion_context ... Check failed: valid_\". Le foto saranno più lente da elaborare e senza alcuni ritocchi AI.",
+      "description": "Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione \"Fasi AI\" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -118,7 +118,17 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "aiStages",
+          "title": "Fasi AI (sperimentale)",
+          "description": "Lascia attive le fasi AI di HDR+ (riduzione rumore, nitidezza, grana, contrasto), che provano a girare sulla GPU invece che sulla TPU dei Pixel. Disattiva se la fotocamera si blocca durante lo scatto.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Custom branding",
@@ -899,7 +909,7 @@
     },
     {
       "name": "Use logical camera results",
-      "description": "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto.",
+      "description": "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo che sta scattando (o, se non è indicato, quello principale), così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto.",
       "default": true,
       "category": null,
       "compatiblePackages": [
