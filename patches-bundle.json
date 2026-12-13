@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T09:09:04",
-  "description": "## [1.17.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.16.0...v1.17.0) (2026-12-13)\n\n### ✨ New Features\n\n* **pixel-camera:** add CPU-only HDR+ patch ([#2](https://github.com/sofianeO1/euthopiar-patches/issues/2)) ([c6eb9d4](https://github.com/sofianeO1/euthopiar-patches/commit/c6eb9d4e5d5086798e6091011254f7324f73c6ac))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.17.0/patches-1.17.0.mpp",
+  "created_at": "2026-12-13T09:27:11",
+  "description": "## [1.18.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.17.0...v1.18.0) (2026-12-13)\n\n### ✨ New Features\n\n* **pixel-camera:** add Skip Aion check patch ([#3](https://github.com/sofianeO1/euthopiar-patches/issues/3)) ([6c1001f](https://github.com/sofianeO1/euthopiar-patches/commit/6c1001fae67ae2cad15d624bf9fb2c8ff268c5d8))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.18.0/patches-1.18.0.mpp",
   "signature_download_url": "",
-  "version": "1.17.0"
+  "version": "1.18.0"
 }
