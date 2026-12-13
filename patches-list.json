@@ -1,7 +1,66 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "patches": [
+    {
+      "name": "AI frame alignment (Almond)",
+      "description": "Attiva Almond, l'allineamento AI dei fotogrammi di HDR+, con il modello per CPU/GPU invece di quello per la TPU dei Pixel. Aiuta a unire più fotogrammi quando c'è movimento (più dettaglio, meno fantasmi). È l'unica fase AI di Google per le foto che non richiede la TPU. Può allungare l'elaborazione.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.GoogleCamera",
+          "name": "Pixel Camera",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.google.android.GoogleCameraEng",
+          "name": "Pixel Camera (clone)",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Allow OpenCL library",
       "description": "Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce.",

@@ -1,3 +1,9 @@
+## [1.36.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.35.0...v1.36.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** enable Almond ML frame alignment on CPU/GPU ([#27](https://github.com/sofianeO1/euthopiar-patches/issues/27)) ([d66bb71](https://github.com/sofianeO1/euthopiar-patches/commit/d66bb71b95017d84c57bd4f15e6223bc6f7e7e01))
+
 ## [1.35.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.34.0...v1.35.0) (2026-12-13)
 
 ### ✨ New Features
