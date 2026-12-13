@@ -1,3 +1,9 @@
+## [1.17.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.16.0...v1.17.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add CPU-only HDR+ patch ([#2](https://github.com/sofianeO1/euthopiar-patches/issues/2)) ([c6eb9d4](https://github.com/sofianeO1/euthopiar-patches/commit/c6eb9d4e5d5086798e6091011254f7324f73c6ac))
+
 ## [1.16.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.15.1...v1.16.0) (2026-12-13)
 
 ### ✨ New Features
