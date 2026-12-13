@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T11:24:47",
-  "description": "## [1.23.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.0...v1.23.1) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** never rewrite calls inside extension classes ([#9](https://github.com/sofianeO1/euthopiar-patches/issues/9)) ([a168de2](https://github.com/sofianeO1/euthopiar-patches/commit/a168de23dc64c13f7e2def7a121157148e14be7c))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.23.1/patches-1.23.1.mpp",
+  "created_at": "2026-12-13T11:32:30",
+  "description": "## [1.24.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.1...v1.24.0) (2026-12-13)\n\n### ✨ New Features\n\n* **pixel-camera:** fall back to logical camera when physical ID is unknown ([#10](https://github.com/sofianeO1/euthopiar-patches/issues/10)) ([2c31fa7](https://github.com/sofianeO1/euthopiar-patches/commit/2c31fa7dad3e1a23277d2ab9a1a60d6e00b9b6ce))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.24.0/patches-1.24.0.mpp",
   "signature_download_url": "",
-  "version": "1.23.1"
+  "version": "1.24.0"
 }
