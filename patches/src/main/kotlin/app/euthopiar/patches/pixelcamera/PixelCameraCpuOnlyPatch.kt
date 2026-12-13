@@ -1,6 +1,7 @@
 package app.euthopiar.patches.pixelcamera
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -20,7 +21,6 @@ private const val K_CPU = 1
 /** Fasi AI della pipeline HDR+ che sui Pixel girano sugli acceleratori Google (TPU/GXP). */
 private val ML_STAGES = listOf(
     "almond_enabled",
-    "almond_use_tpu",
     "finish_chess_enabled",
     "finish_edamame_enabled",
     "finish_kepler_gan_enabled",
@@ -33,8 +33,10 @@ private val ML_STAGES = listOf(
     "finish_pecan_v2_enabled",
     "finish_tomte_grain_enabled",
     "portrait_brightening_enabled",
-    "simultaneous_merge_and_finish",
 )
+
+/** Sempre spente: richiedono la TPU o un'esecuzione in parallelo pensata per i chip Google. */
+private val ALWAYS_OFF = listOf("almond_use_tpu", "simultaneous_merge_and_finish")
 
 private fun Instruction.initParamsSetter(): MethodReference? {
     val ref = (this as? ReferenceInstruction)?.reference as? MethodReference ?: return null
@@ -60,12 +62,19 @@ private fun Instruction.setterRegisters(): Triple<Int, Int, Int> = when (this) {
 @Suppress("unused")
 val pixelCameraCpuOnlyPatch = patch(
     name = "CPU-only HDR+",
-    description = "Fa elaborare HDR+ solo sulla CPU e spegne le fasi AI che sui Pixel girano sui chip Google " +
-        "(TPU/GXP), assenti sugli altri telefoni. Risolve il blocco all'avvio \"aion_context ... Check failed: valid_\". " +
-        "Le foto saranno più lente da elaborare e senza alcuni ritocchi AI.",
+    description = "Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. " +
+        "Con l'opzione \"Fasi AI\" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_PIXEL_CAMERA, COMPATIBILITY_PIXEL_CAMERA_CLONE)
+
+    val aiStages by booleanOption(
+        key = "aiStages",
+        default = true,
+        title = "Fasi AI (sperimentale)",
+        description = "Lascia attive le fasi AI di HDR+ (riduzione rumore, nitidezza, grana, contrasto), che provano a girare sulla GPU " +
+            "invece che sulla TPU dei Pixel. Disattiva se la fotocamera si blocca durante lo scatto.",
+    )
 
     execute {
         // 1. Il costruttore che prepara gli InitParams di HDR+ (lo stesso di "Allow unknown devices").
@@ -105,7 +114,8 @@ val pixelCameraCpuOnlyPatch = patch(
             appendLine(invoke("execute_postview_on", "I"))
             // Fasi AI spente.
             appendLine(const(0))
-            ML_STAGES.forEach { appendLine(invoke(it, "Z")) }
+            ALWAYS_OFF.forEach { appendLine(invoke(it, "Z")) }
+            if (aiStages == false) ML_STAGES.forEach { appendLine(invoke(it, "Z")) }
         }
         method.addInstructions(lastIndex + 1, smali)
     }
