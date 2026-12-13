@@ -4,6 +4,9 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CaptureResult;
+
+import java.lang.reflect.Method;
 import android.util.SizeF;
 
 import java.util.Map;
@@ -59,6 +62,46 @@ public final class LogicalCamera {
         }
         PHYSICAL.put(id, result);
         return result;
+    }
+
+    /**
+     * Come physicalId(id), ma prima prova a leggere dal risultato dello scatto quale obiettivo fisico
+     * stava scattando davvero (LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID), così grandangolo e tele
+     * usano i propri dati di calibrazione.
+     */
+    public static String physicalId(Object result, String id) {
+        String fallback = physicalId(id);
+        if (fallback == null || fallback.equals(id) || result == null) return fallback;
+        try {
+            Object active = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID);
+            if (active instanceof String) {
+                CameraManager manager = cameraManager();
+                if (manager != null && manager.getCameraCharacteristics(id).getPhysicalCameraIds().contains(active)) {
+                    return (String) active;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return fallback;
+    }
+
+    private static final Map<Class<?>, Method> READERS = new ConcurrentHashMap<>();
+
+    /** Il risultato dell'app ha un metodo (CaptureResult.Key) -> Object: lo cerchiamo per tipo. */
+    private static Object readResultKey(Object result, CaptureResult.Key<?> key) throws Exception {
+        Method reader = READERS.get(result.getClass());
+        if (reader == null) {
+            for (Method m : result.getClass().getMethods()) {
+                Class<?>[] params = m.getParameterTypes();
+                if (params.length == 1 && params[0] == CaptureResult.Key.class && m.getReturnType() == Object.class) {
+                    reader = m;
+                    break;
+                }
+            }
+            if (reader == null) return null;
+            READERS.put(result.getClass(), reader);
+        }
+        return reader.invoke(result, key);
     }
 
     @SuppressLint("PrivateApi")

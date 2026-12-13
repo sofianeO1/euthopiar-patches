@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -25,7 +26,8 @@ private fun Method.notFoundString(): Int? = implementation?.instructions?.indexO
 val pixelCameraLogicalCameraPatch = patch(
     name = "Use logical camera results",
     description = "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello " +
-        "dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), " +
+        "dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo che sta scattando (o, se non è indicato, " +
+        "quello principale), " +
         "così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto.",
     default = true,
 ) {
@@ -73,11 +75,19 @@ val pixelCameraLogicalCameraPatch = patch(
                 .map { it.index }
                 .reversed()
                 .forEach { i ->
+                    val call = method.implementation!!.instructions.elementAt(i)
                     val r = (method.implementation!!.instructions.elementAt(i + 1) as OneRegisterInstruction).registerA
+                    // Registro che contiene ancora il risultato dello scatto (se non è stato sovrascritto).
+                    val src = (call as? FiveRegisterInstruction)?.takeIf { it.registerCount == 1 }?.registerC
+                    val smali = if (src != null && src != r && src <= 15 && r <= 15) {
+                        "invoke-static { v$src, v$r }, $EXTENSION->physicalId(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;"
+                    } else {
+                        "invoke-static/range { v$r .. v$r }, $EXTENSION->physicalId(Ljava/lang/String;)Ljava/lang/String;"
+                    }
                     method.addInstructions(
                         i + 2,
                         """
-                        invoke-static/range { v$r .. v$r }, $EXTENSION->physicalId(Ljava/lang/String;)Ljava/lang/String;
+                        $smali
                         move-result-object v$r
                         """,
                     )
