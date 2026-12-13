@@ -1,3 +1,9 @@
+## [1.24.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.24.0...v1.24.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** return the saved logical camera, not p0 ([#11](https://github.com/sofianeO1/euthopiar-patches/issues/11)) ([9ace8c6](https://github.com/sofianeO1/euthopiar-patches/commit/9ace8c69bc0c7fdd9a0f85e5742b9d3f161bca43))
+
 ## [1.24.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.23.1...v1.24.0) (2026-12-13)
 
 ### ✨ New Features
