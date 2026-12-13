@@ -1,3 +1,9 @@
+## [1.28.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.27.1...v1.28.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add OpenCL diagnostics patch ([#16](https://github.com/sofianeO1/euthopiar-patches/issues/16)) ([92ba0bf](https://github.com/sofianeO1/euthopiar-patches/commit/92ba0bfcf286db62706d3d04a92554d292238e0d))
+
 ## [1.27.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.27.0...v1.27.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
