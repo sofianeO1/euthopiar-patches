@@ -1,3 +1,9 @@
+## [1.22.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.21.0...v1.22.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** load OpenCL lazily before the platform query ([#7](https://github.com/sofianeO1/euthopiar-patches/issues/7)) ([3386f64](https://github.com/sofianeO1/euthopiar-patches/commit/3386f64f36e919d72f47faba575e6eff9938753a))
+
 ## [1.21.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.20.0...v1.21.0) (2026-12-13)
 
 ### ✨ New Features
