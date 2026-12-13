@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T15:11:29",
-  "description": "## [1.28.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.0...v1.28.1) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** also run the OpenCL probe from the request path ([#17](https://github.com/sofianeO1/euthopiar-patches/issues/17)) ([8f0691a](https://github.com/sofianeO1/euthopiar-patches/commit/8f0691a874db9f62b9c90187d71d2a81af6a658e))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.28.1/patches-1.28.1.mpp",
+  "created_at": "2026-12-13T15:32:41",
+  "description": "## [1.29.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.28.1...v1.29.0) (2026-12-13)\n\n### ✨ New Features\n\n* **pixel-camera:** declare libOpenCL.so with uses-native-library ([#18](https://github.com/sofianeO1/euthopiar-patches/issues/18)) ([e8b4954](https://github.com/sofianeO1/euthopiar-patches/commit/e8b4954482cbcee18eff5fe5f59c0e3bae138a0d))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.29.0/patches-1.29.0.mpp",
   "signature_download_url": "",
-  "version": "1.28.1"
+  "version": "1.29.0"
 }
