@@ -1,3 +1,9 @@
+## [1.23.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.22.0...v1.23.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Fix RAW buffers patch ([#8](https://github.com/sofianeO1/euthopiar-patches/issues/8)) ([c327b16](https://github.com/sofianeO1/euthopiar-patches/commit/c327b162897bb6fe81e0600563afd3ef5dfc231d))
+
 ## [1.22.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.21.0...v1.22.0) (2026-12-13)
 
 ### ✨ New Features
