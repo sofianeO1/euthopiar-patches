@@ -1,3 +1,9 @@
+## [1.34.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.33.0...v1.34.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** open Google Photos while a shot is processing ([#25](https://github.com/sofianeO1/euthopiar-patches/issues/25)) ([edf639f](https://github.com/sofianeO1/euthopiar-patches/commit/edf639f0211339e80edeccc274842639818cca20))
+
 ## [1.33.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.2...v1.33.0) (2026-12-13)
 
 ### ✨ New Features
