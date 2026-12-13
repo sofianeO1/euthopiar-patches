@@ -32,6 +32,8 @@ public final class MissingKeys {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void set(CaptureRequest.Builder builder, CaptureRequest.Key key, Object value) {
+        // Diagnostica OpenCL: questo metodo gira sempre quando la fotocamera è attiva, quindi parte da qui.
+        OpenClProbe.probe();
         if (key == null || key == MISSING) return;
         String name = key.getName();
         if (UNSUPPORTED.contains(name)) return;
