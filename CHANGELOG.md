@@ -1,3 +1,9 @@
+## [1.19.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.18.0...v1.19.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** tolerate missing Pixel camera keys ([#4](https://github.com/sofianeO1/euthopiar-patches/issues/4)) ([f849ed5](https://github.com/sofianeO1/euthopiar-patches/commit/f849ed581fadaadc4055af284c12107fb60fa857))
+
 ## [1.18.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.17.0...v1.18.0) (2026-12-13)
 
 ### ✨ New Features
