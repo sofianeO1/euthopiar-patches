@@ -36,7 +36,7 @@ public final class ProcessingWait {
 
     private static final String TAG = "EuthopiarReview";
     private static final long POLL_MS = 250;
-    private static final long TIMEOUT_MS = 30_000;
+    private static final long TIMEOUT_MS = 60_000;
     private static final long RECENT_MS = 20_000;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -105,6 +105,10 @@ public final class ProcessingWait {
             Uri ready = null;
             try {
                 ready = exact != null ? (published(a.getContentResolver(), exact) ? exact : null) : newestReady(a);
+                // Miglioramento AI ancora in corso su questa foto: l'anello continua a girare.
+                if (ready != null && AiEnhance.pending(ContentUris.parseId(ready), modifiedMs(a.getContentResolver(), ready))) {
+                    ready = null;
+                }
             } catch (Throwable t) {
                 Log.e(TAG, "controllo della foto non riuscito: " + t);
             }
@@ -135,6 +139,14 @@ public final class ProcessingWait {
                 if (tapWallMs - modifiedMs > RECENT_MS) return null;
                 return ContentUris.withAppendedId(images, c.getLong(0));
             }
+        }
+    }
+
+    private static long modifiedMs(ContentResolver cr, Uri uri) {
+        try (Cursor c = cr.query(uri, new String[]{MediaStore.MediaColumns.DATE_MODIFIED}, null, null, null)) {
+            return c != null && c.moveToFirst() ? c.getLong(0) * 1000L : 0L;
+        } catch (RuntimeException e) {
+            return 0L;
         }
     }
 
