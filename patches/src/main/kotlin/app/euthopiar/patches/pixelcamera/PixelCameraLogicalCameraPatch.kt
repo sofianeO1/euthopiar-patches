@@ -1,5 +1,7 @@
 package app.euthopiar.patches.pixelcamera
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -7,9 +9,11 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
+private const val EXTENSION = "Lapp/euthopiar/extension/pixelcamera/LogicalCamera;"
 private const val NOT_FOUND = "Physical camera with matching ID not found: "
 
 private fun Method.notFoundString(): Int? = implementation?.instructions?.indexOfFirst {
@@ -26,6 +30,8 @@ val pixelCameraLogicalCameraPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_PIXEL_CAMERA, COMPATIBILITY_PIXEL_CAMERA_CLONE)
 
+    extendWith("extensions/extension.mpe")
+
     execute {
         var owner: String? = null
         classDefForEach { classDef ->
@@ -39,8 +45,22 @@ val pixelCameraLogicalCameraPatch = patch(
             val instructions = method.implementation!!.instructions.toList()
             val start = method.notFoundString()!!
             val throwIndex = (start until instructions.size).first { instructions[it].opcode == Opcode.THROW }
-            // throw -> return del primo parametro (le caratteristiche della fotocamera logica), stessa dimensione.
-            method.replaceInstruction(throwIndex, "return-object p0")
+            val reg = (instructions[throwIndex] as OneRegisterInstruction).registerA
+            val type0 = method.parameterTypes.first().toString()
+
+            // throw -> restituisce le caratteristiche della fotocamera logica salvate all'inizio del metodo.
+            // L'istruzione throw viene sostituita (non spostata), così i salti che portano lì restano validi.
+            method.replaceInstruction(throwIndex, "invoke-static { }, $EXTENSION->recall()Ljava/lang/Object;")
+            method.addInstructions(
+                throwIndex + 1,
+                """
+                move-result-object v$reg
+                check-cast v$reg, $type0
+                return-object v$reg
+                """,
+            )
+            // Il registro del primo parametro può essere riusato più avanti: lo salviamo subito.
+            method.addInstruction(0, "invoke-static/range { p0 .. p0 }, $EXTENSION->remember(Ljava/lang/Object;)V")
         }
     }
 }
