@@ -27,8 +27,8 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 
 /**
- * Al posto del toast "Elaborazione in corso": un anello animato attorno all'anteprima finché la foto è pronta,
- * poi la foto appena scattata si apre da sola.
+ * Al posto del toast "Elaborazione in corso": un visualizzatore stile Google Foto con luccichio finché la foto
+ * è pronta (o, se non si può, un anello attorno alla miniatura), poi la foto finale compare con una dissolvenza.
  */
 @SuppressWarnings("unused")
 public final class ProcessingWait {
@@ -41,11 +41,25 @@ public final class ProcessingWait {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static WeakReference<View> thumbnail = new WeakReference<>(null);
+    private static WeakReference<android.graphics.Bitmap> previewBitmap = new WeakReference<>(null);
     private static Waiter current;
 
     /** Chiamato all'inizio dell'apertura dell'anteprima con la vista della miniatura. */
     public static void setThumbnail(View view) {
         if (view != null) thumbnail = new WeakReference<>(view);
+    }
+
+    /** Chiamato all'apertura dell'anteprima con l'immagine della miniatura (può essere null). */
+    public static void setPreview(android.graphics.Bitmap bitmap) {
+        previewBitmap = new WeakReference<>(bitmap);
+    }
+
+    /** Il visualizzatore è stato chiuso dall'utente: si smette di aspettare. */
+    static void overlayClosed(ReviewOverlay overlay) {
+        if (current != null && current.overlay == overlay) {
+            MAIN.removeCallbacks(current);
+            current = null;
+        }
     }
 
     /** Chiamato al posto del toast: la foto non è ancora pronta. */
@@ -81,6 +95,7 @@ public final class ProcessingWait {
         private final long tapWallMs = System.currentTimeMillis();
         private final View view;
         private final Ring ring = new Ring();
+        ReviewOverlay overlay;
 
         Waiter(Activity activity, Intent intent) {
             this.activity = new WeakReference<>(activity);
@@ -92,7 +107,14 @@ public final class ProcessingWait {
         }
 
         void begin() {
-            if (view != null) {
+            Activity act = activity.get();
+            try {
+                if (act != null) overlay = ReviewOverlay.show(act, placeholder(), view);
+            } catch (Throwable t) {
+                Log.e(TAG, "visualizzatore non disponibile, uso l'anello: " + t);
+                overlay = null;
+            }
+            if (overlay == null && view != null) {
                 view.post(() -> {
                     ring.setBounds(0, 0, view.getWidth(), view.getHeight());
                     view.getOverlay().add(ring);
@@ -102,8 +124,29 @@ public final class ProcessingWait {
             MAIN.postDelayed(this, POLL_MS);
         }
 
+        private android.graphics.Bitmap placeholder() {
+            android.graphics.Bitmap b = previewBitmap.get();
+            if (b != null && !b.isRecycled()) return b;
+            // Altrimenti si "fotografa" la miniatura: piccola e sfocata, come l'anteprima dei Pixel.
+            if (view != null && view.getWidth() > 0 && view.getHeight() > 0) {
+                try {
+                    android.graphics.Bitmap s = android.graphics.Bitmap.createBitmap(view.getWidth(), view.getHeight(),
+                            android.graphics.Bitmap.Config.ARGB_8888);
+                    view.draw(new android.graphics.Canvas(s));
+                    return s;
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
+        }
+
         private void finish(Uri ready) {
             current = null;
+            if (overlay != null) {
+                if (overlay.isClosed()) return;
+                if (ready != null) overlay.reveal(ready); else overlay.timeout();
+                return;
+            }
             if (view != null) {
                 ring.stop();
                 view.getOverlay().remove(ring);
@@ -171,6 +214,10 @@ public final class ProcessingWait {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    static void openInViewer(Activity a, Uri uri, View from) {
+        open(a, uri, from);
     }
 
     private static void open(Activity a, Uri uri, View from) {
