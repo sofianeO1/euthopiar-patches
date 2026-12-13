@@ -1,3 +1,9 @@
+## [1.35.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.34.0...v1.35.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** show a processing ring instead of opening Photos early ([#26](https://github.com/sofianeO1/euthopiar-patches/issues/26)) ([743c95f](https://github.com/sofianeO1/euthopiar-patches/commit/743c95f0924f43f85dffd6323812bbe641e8d9ec))
+
 ## [1.34.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.33.0...v1.34.0) (2026-12-13)
 
 ### ✨ New Features
