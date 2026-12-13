@@ -51,7 +51,7 @@ val pixelCameraMissingRequestKeysPatch = patch(
         var pair: String? = null
         val writers = mutableListOf<String>()
         classDefForEach { classDef ->
-            if (classDef.type.startsWith("Lcom/google/ar/") || classDef.type == EXTENSION) return@classDefForEach
+            if (classDef.type.startsWith("Lcom/google/ar/") || classDef.type.startsWith("Lapp/euthopiar/extension/")) return@classDefForEach
             if (pair == null && classDef.isKeyValuePair()) pair = classDef.type
             if (classDef.methods.any { it.builderSetCalls().isNotEmpty() }) writers += classDef.type
         }
