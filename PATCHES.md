@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.30.0** (`main`) · **36 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.31.0** (`main`) · **38 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -72,6 +72,7 @@
 | **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
+| **Exposure diagnostics** | Diagnostica: scrive nel log (tag EuthopiarFrame) i dati di esposizione che HDR+ riceve per ogni fotogramma (tempo di esposizione, guadagni, sensore). Serve a capire perché l'esposizione esce sbagliata. |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
@@ -93,6 +94,7 @@
 | **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
 | **CPU-only HDR+** | Fa elaborare HDR+ sulla CPU invece che sui chip Google (TPU/GXP), assenti sugli altri telefoni. Con l'opzione "Fasi AI" spenta disattiva anche le fasi AI (foto più semplici ma più stabili).<br><sub>Options: Fasi AI (sperimentale)</sub> |
+| **Exposure diagnostics** | Diagnostica: scrive nel log (tag EuthopiarFrame) i dati di esposizione che HDR+ riceve per ogni fotogramma (tempo di esposizione, guadagni, sensore). Serve a capire perché l'esposizione esce sbagliata. |
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |

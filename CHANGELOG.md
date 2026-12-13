@@ -1,3 +1,9 @@
+## [1.31.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.30.0...v1.31.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add Exposure diagnostics patch ([#20](https://github.com/sofianeO1/euthopiar-patches/issues/20)) ([1ed986d](https://github.com/sofianeO1/euthopiar-patches/commit/1ed986d146a99104305616c4dc843beb77605fe6))
+
 ## [1.30.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.29.0...v1.30.0) (2026-12-13)
 
 ### ✨ New Features
