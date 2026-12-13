@@ -1,3 +1,9 @@
+## [1.37.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.36.0...v1.37.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** add on-device AI enhancement after HDR+ ([#28](https://github.com/sofianeO1/euthopiar-patches/issues/28)) ([edc8250](https://github.com/sofianeO1/euthopiar-patches/commit/edc82509b99fe358057373dfb0b5b967d5ebed7a))
+
 ## [1.36.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.35.0...v1.36.0) (2026-12-13)
 
 ### ✨ New Features

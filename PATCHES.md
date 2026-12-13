@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.36.0** (`main`) · **46 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.37.0** (`main`) · **48 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -69,6 +69,7 @@
 
 | Patch | Details |
 |---|---|
+| **AI enhance** | Dopo HDR+ passa la foto a una rete neurale (Real-ESRGAN compatta, BSD-3) sulla GPU, che toglie il rumore residuo e rende più netti i bordi; poi la mescola con l'originale e sovrascrive la foto. Allunga l'elaborazione di qualche secondo (l'anello di "Processing animation" aspetta anche l'AI). Le foto migliorate perdono Ultra HDR e Motion Photo. Serve l'installazione normale.<br><sub>Options: Forza del miglioramento AI</sub> |
 | **AI frame alignment (Almond)** | Attiva Almond, l'allineamento AI dei fotogrammi di HDR+, con il modello per CPU/GPU invece di quello per la TPU dei Pixel. Aiuta a unire più fotogrammi quando c'è movimento (più dettaglio, meno fantasmi). È l'unica fase AI di Google per le foto che non richiede la TPU. Può allungare l'elaborazione. |
 | **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
@@ -95,6 +96,7 @@
 
 | Patch | Details |
 |---|---|
+| **AI enhance** | Dopo HDR+ passa la foto a una rete neurale (Real-ESRGAN compatta, BSD-3) sulla GPU, che toglie il rumore residuo e rende più netti i bordi; poi la mescola con l'originale e sovrascrive la foto. Allunga l'elaborazione di qualche secondo (l'anello di "Processing animation" aspetta anche l'AI). Le foto migliorate perdono Ultra HDR e Motion Photo. Serve l'installazione normale.<br><sub>Options: Forza del miglioramento AI</sub> |
 | **AI frame alignment (Almond)** | Attiva Almond, l'allineamento AI dei fotogrammi di HDR+, con il modello per CPU/GPU invece di quello per la TPU dei Pixel. Aiuta a unire più fotogrammi quando c'è movimento (più dettaglio, meno fantasmi). È l'unica fase AI di Google per le foto che non richiede la TPU. Può allungare l'elaborazione. |
 | **Allow OpenCL library** | Dichiara nel manifest la libreria OpenCL del telefono (libOpenCL.so, GPU Adreno), così Android la rende visibile alla fotocamera e HDR+ può usare la GPU: elaborazione delle foto più veloce. |
 | **Allow unknown devices** | Fa avviare HDR+ anche sui telefoni non Pixel: quando non trova il profilo di tuning del telefono, la libreria usa un profilo generico invece di fermarsi (come nelle build interne ENG di Google). Risolve il crash all'avvio "Gcam.g() on a null object reference" / "Unknown device code". |
