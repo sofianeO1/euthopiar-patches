@@ -1,3 +1,9 @@
+## [1.38.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.2...v1.38.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** Photos-style viewer while a photo is processing ([#31](https://github.com/sofianeO1/euthopiar-patches/issues/31)) ([bdd14ef](https://github.com/sofianeO1/euthopiar-patches/commit/bdd14efcf30ac1a388f7022a6cb8e01423d2cfb7))
+
 ## [1.37.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.1...v1.37.2) (2026-12-13)
 
 ### 🐛 Bug Fixes

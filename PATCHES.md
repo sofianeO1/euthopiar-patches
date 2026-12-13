@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.37.2** (`main`) · **48 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.38.0** (`main`) · **48 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -81,7 +81,7 @@
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
-| **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione, mostra un anello animato attorno alla miniatura (come sui Pixel) e apre la foto appena è pronta, invece del toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |
+| **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile Google Foto con un luccichio e la scritta "Elaborazione…"; quando è pronta compare la versione finale con una dissolvenza. Sostituisce il toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |
 | **Skip ARM GPU import** | Con OpenCL attivo, HDR+ prova a passare i fotogrammi alla GPU con una funzione che esiste solo sulle GPU dei Pixel (clImportMemoryARM) e si chiude (crash in MergeThread). Questa patch la salta: l'unione dei fotogrammi torna sulla CPU, il resto può usare la GPU. Modifica libgcastartup.so (solo arm64). |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
@@ -108,7 +108,7 @@
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
-| **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione, mostra un anello animato attorno alla miniatura (come sui Pixel) e apre la foto appena è pronta, invece del toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |
+| **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile Google Foto con un luccichio e la scritta "Elaborazione…"; quando è pronta compare la versione finale con una dissolvenza. Sostituisce il toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |
 | **Skip ARM GPU import** | Con OpenCL attivo, HDR+ prova a passare i fotogrammi alla GPU con una funzione che esiste solo sulle GPU dei Pixel (clImportMemoryARM) e si chiude (crash in MergeThread). Questa patch la salta: l'unione dei fotogrammi torna sulla CPU, il resto può usare la GPU. Modifica libgcastartup.so (solo arm64). |
 | **Skip Aion check** | Evita la chiusura all'avvio "aion_context ... Check failed: valid_" sui telefoni non Pixel: senza la libreria dei buffer dei Pixel (lib_aion_buffer.so) la fotocamera continua invece di fermarsi. Modifica libgcastartup.so (solo arm64). |
 | **Skip missing Pixel request keys** | Le impostazioni fotocamera riservate ai Pixel che la Pixel Camera invia nelle richieste (stabilizzazione, AWB manuale, modalità speciali...) sugli altri telefoni non esistono: invece di chiudersi con "Failed to start OneCamera" (mirino nero) l'app le salta. |
