@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.32.1",
+  "version": "1.32.2",
   "patches": [
     {
       "name": "Allow OpenCL library",
@@ -429,6 +429,65 @@
     {
       "name": "Fix RAW buffers",
       "description": "La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta (\"Failed to allocate ... format 37\"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.GoogleCamera",
+          "name": "Pixel Camera",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.google.android.GoogleCameraEng",
+          "name": "Pixel Camera (clone)",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Force CPU frame merge",
+      "description": "Unisce i fotogrammi di HDR+ sulla CPU. Sui telefoni Qualcomm la fusione su GPU fallisce e HDR+ usa un solo fotogramma, con foto impastate e senza dettagli. Modifica libgcastartup.so (solo arm64): serve l'installazione normale, non montata.",
       "default": true,
       "category": null,
       "compatiblePackages": [

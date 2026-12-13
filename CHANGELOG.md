@@ -1,3 +1,9 @@
+## [1.32.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.1...v1.32.2) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** force CPU frame merge and fix WB pointer lookup ([#23](https://github.com/sofianeO1/euthopiar-patches/issues/23)) ([775291c](https://github.com/sofianeO1/euthopiar-patches/commit/775291c95e45981627f8795cc456f099876d56f2))
+
 ## [1.32.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.0...v1.32.1) (2026-12-13)
 
 ### 🐛 Bug Fixes
