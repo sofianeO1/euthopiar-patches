@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T17:49:20",
-  "description": "## [1.32.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.0...v1.32.1) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** merge HDR+ frames on the CPU ([#22](https://github.com/sofianeO1/euthopiar-patches/issues/22)) ([9e8b586](https://github.com/sofianeO1/euthopiar-patches/commit/9e8b58612d1879312ae6e70a457fdaccfa27e511))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.32.1/patches-1.32.1.mpp",
+  "created_at": "2026-12-13T18:05:26",
+  "description": "## [1.32.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.32.1...v1.32.2) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** force CPU frame merge and fix WB pointer lookup ([#23](https://github.com/sofianeO1/euthopiar-patches/issues/23)) ([775291c](https://github.com/sofianeO1/euthopiar-patches/commit/775291c95e45981627f8795cc456f099876d56f2))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.32.2/patches-1.32.2.mpp",
   "signature_download_url": "",
-  "version": "1.32.1"
+  "version": "1.32.2"
 }
