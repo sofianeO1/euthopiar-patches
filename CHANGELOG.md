@@ -1,3 +1,9 @@
+## [1.39.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.38.0...v1.39.0) (2026-12-13)
+
+### ✨ New Features
+
+* **pixel-camera:** AI zoom for digital zoom shots ([#32](https://github.com/sofianeO1/euthopiar-patches/issues/32)) ([f53f417](https://github.com/sofianeO1/euthopiar-patches/commit/f53f417c24f4b6701e676982df0f3036a8f43dc6))
+
 ## [1.38.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.37.2...v1.38.0) (2026-12-13)
 
 ### ✨ New Features
