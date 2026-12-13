@@ -10,6 +10,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
@@ -24,8 +25,8 @@ private fun Method.notFoundString(): Int? = implementation?.instructions?.indexO
 val pixelCameraLogicalCameraPatch = patch(
     name = "Use logical camera results",
     description = "Il OnePlus riporta i risultati degli scatti con l'ID della fotocamera logica (0) invece di quello " +
-        "dell'obiettivo fisico usato. Invece di chiudersi con \"Physical camera with matching ID not found: 0\", " +
-        "la fotocamera usa i dati della fotocamera logica.",
+        "dell'obiettivo fisico usato. La fotocamera usa i dati dell'obiettivo principale (sensore più grande), " +
+        "così HDR+ riceve i dati di calibrazione di un obiettivo vero e può elaborare e salvare le foto.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_PIXEL_CAMERA, COMPATIBILITY_PIXEL_CAMERA_CLONE)
@@ -59,6 +60,29 @@ val pixelCameraLogicalCameraPatch = patch(
                 return-object v$reg
                 """,
             )
+            // L'ID della fotocamera dei risultati (vpd.b()) passa da LogicalCamera.physicalId: se è la fotocamera
+            // logica diventa il suo obiettivo principale, così la ricerca trova un obiettivo fisico.
+            val resultType = method.parameterTypes[2].toString()
+            method.implementation!!.instructions.toList().withIndex()
+                .filter { (i, ins) ->
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    ref != null && ref.definingClass == resultType && ref.returnType == "Ljava/lang/String;" &&
+                        ref.parameterTypes.isEmpty() &&
+                        method.implementation!!.instructions.elementAtOrNull(i + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+                }
+                .map { it.index }
+                .reversed()
+                .forEach { i ->
+                    val r = (method.implementation!!.instructions.elementAt(i + 1) as OneRegisterInstruction).registerA
+                    method.addInstructions(
+                        i + 2,
+                        """
+                        invoke-static/range { v$r .. v$r }, $EXTENSION->physicalId(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object v$r
+                        """,
+                    )
+                }
+
             // Il registro del primo parametro può essere riusato più avanti: lo salviamo subito.
             method.addInstruction(0, "invoke-static/range { p0 .. p0 }, $EXTENSION->remember(Ljava/lang/Object;)V")
         }
