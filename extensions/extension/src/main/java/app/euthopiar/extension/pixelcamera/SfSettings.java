@@ -25,6 +25,7 @@ public final class SfSettings {
     static final String WB_NEUTRAL = "wb_neutral";
     static final String VIEWER = "viewer";
     static final String TELE_CROP = "tele_crop";
+    static final String ZOOM_RATIO = "zoom_ratio";
 
     private static SharedPreferences prefs;
 
