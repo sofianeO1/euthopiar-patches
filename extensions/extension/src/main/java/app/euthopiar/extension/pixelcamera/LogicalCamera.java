@@ -85,6 +85,33 @@ public final class LogicalCamera {
         return fallback;
     }
 
+    /**
+     * Ritaglio per HDR+: l'app prende SCALER_CROP_REGION, che è nelle coordinate della camera logica (quella
+     * principale). Quando il driver passa al teleobiettivo, i fotogrammi arrivano dal sensore della tele e quel
+     * ritaglio va applicato nelle sue coordinate: altrimenti lo zoom viene applicato due volte (es. 20x digitale
+     * sopra 3,4x ottico = 68x) e HDR+ lavora su pochi pixel ingranditi. Il driver fornisce già il ritaglio giusto
+     * nelle coordinate del sensore fisico attivo (LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_SENSOR_CROP_REGION).
+     */
+    private static final ThreadLocal<Object> CROP_RESULT = new ThreadLocal<>();
+
+    public static void rememberResult(Object result) {
+        CROP_RESULT.set(result);
+    }
+
+    public static android.graphics.Rect physicalCrop(android.graphics.Rect logicalCrop) {
+        Object result = CROP_RESULT.get();
+        CROP_RESULT.remove();
+        if (result == null || android.os.Build.VERSION.SDK_INT < 35) return logicalCrop;
+        try {
+            Object crop = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_SENSOR_CROP_REGION);
+            if (crop instanceof android.graphics.Rect && !((android.graphics.Rect) crop).isEmpty()) {
+                return (android.graphics.Rect) crop;
+            }
+        } catch (Throwable ignored) {
+        }
+        return logicalCrop;
+    }
+
     private static final Map<Class<?>, Method> READERS = new ConcurrentHashMap<>();
 
     /** Il risultato dell'app ha un metodo (CaptureResult.Key) -> Object: lo cerchiamo per tipo. */
