@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.40.0",
+  "version": "1.41.0",
   "patches": [
     {
       "name": "AI enhance",
-      "description": "Dopo HDR+ passa la foto a una rete neurale (Real-ESRGAN compatta, BSD-3) sulla GPU, che toglie il rumore residuo e rende più netti i bordi; poi la mescola con l'originale e sovrascrive la foto. Con lo zoom digitale da 3x in su ricostruisce i dettagli del ritaglio (zoom AI). Allunga l'elaborazione di qualche secondo (l'anello di \"Processing animation\" aspetta anche l'AI). Le foto migliorate perdono Ultra HDR e Motion Photo. Serve l'installazione normale.",
+      "description": "Dopo HDR+ passa la foto a una rete neurale (Real-ESRGAN compatta, BSD-3) sulla GPU, che toglie il rumore residuo e rende più netti i bordi (sulla NPU Hexagon, o GPU/CPU se la NPU non va); poi la mescola con l'originale e sovrascrive la foto. Con lo zoom digitale da 3x in su ricostruisce i dettagli del ritaglio (zoom AI). Allunga l'elaborazione di qualche secondo (l'anello di \"Processing animation\" aspetta anche l'AI). Le foto migliorate perdono Ultra HDR e Motion Photo. Serve l'installazione normale.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -72,6 +72,19 @@
             "Media": 50,
             "Forte": 75,
             "Massima": 100
+          }
+        },
+        {
+          "key": "accelerator",
+          "title": "Acceleratore AI",
+          "description": "Dove far girare l'AI. Se l'acceleratore scelto non funziona si passa da solo al successivo (NPU -> GPU -> CPU). La NPU usa le librerie Qualcomm QNN già presenti nel telefono.",
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": {
+            "NPU Hexagon (più veloce)": 0,
+            "GPU Adreno": 1,
+            "CPU": 2
           }
         }
       ]

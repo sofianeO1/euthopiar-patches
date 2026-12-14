@@ -1,3 +1,9 @@
+## [1.41.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.40.0...v1.41.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** run AI enhancement on the Hexagon NPU ([#34](https://github.com/sofianeO1/euthopiar-patches/issues/34)) ([8e29806](https://github.com/sofianeO1/euthopiar-patches/commit/8e29806c7ac06f8643b3faab75c4a93dd583b4c1))
+
 ## [1.40.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.39.0...v1.40.0) (2026-12-14)
 
 ### ✨ New Features
