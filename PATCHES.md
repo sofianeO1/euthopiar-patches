@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.45.1** (`main`) · **50 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.46.0** (`main`) · **52 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -79,6 +79,7 @@
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Force CPU frame merge** | Unisce i fotogrammi di HDR+ sulla CPU. Sui telefoni Qualcomm la fusione su GPU fallisce e HDR+ usa un solo fotogramma, con foto impastate e senza dettagli. Modifica libgcastartup.so (solo arm64): serve l'installazione normale, non montata. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
+| **OnePlus zoom ratio** | Prepara lo "zoom come OnePlus": tutte le impostazioni delle richieste di scatto passano da un controllo che, se l'opzione è accesa in SF patches, trasforma il ritaglio dello zoom in zoom ratio (come fa l'app OnePlus), così il driver sceglie l'obiettivo e ritaglia la tele correttamente. Spenta di default: senza l'opzione attiva non cambia niente. |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile Google Foto con un luccichio e la scritta "Elaborazione…"; quando è pronta compare la versione finale con una dissolvenza. Sostituisce il toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |
@@ -107,6 +108,7 @@
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Force CPU frame merge** | Unisce i fotogrammi di HDR+ sulla CPU. Sui telefoni Qualcomm la fusione su GPU fallisce e HDR+ usa un solo fotogramma, con foto impastate e senza dettagli. Modifica libgcastartup.so (solo arm64): serve l'installazione normale, non montata. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
+| **OnePlus zoom ratio** | Prepara lo "zoom come OnePlus": tutte le impostazioni delle richieste di scatto passano da un controllo che, se l'opzione è accesa in SF patches, trasforma il ritaglio dello zoom in zoom ratio (come fa l'app OnePlus), così il driver sceglie l'obiettivo e ritaglia la tele correttamente. Spenta di default: senza l'opzione attiva non cambia niente. |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
 | **OpenCL fallback** | Carica OpenCL (GPU Adreno) quando la fotocamera lo usa prima di averlo inizializzato, così l'elaborazione può usare la GPU. Se OpenCL non è proprio disponibile, la fotocamera continua senza invece di chiudersi (SIGSEGV a indirizzo 0). Modifica libgcastartup.so (solo arm64). Richiede l'installazione normale, non montata. |
 | **Processing animation** | Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile Google Foto con un luccichio e la scritta "Elaborazione…"; quando è pronta compare la versione finale con una dissolvenza. Sostituisce il toast "Elaborazione in corso". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam. |

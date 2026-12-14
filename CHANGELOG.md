@@ -1,3 +1,9 @@
+## [1.46.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.45.1...v1.46.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** optional OnePlus-style zoom ratio ([#45](https://github.com/sofianeO1/euthopiar-patches/issues/45)) ([aa5320f](https://github.com/sofianeO1/euthopiar-patches/commit/aa5320f1a1776d28a5b59fb9211192987fbe2014))
+
 ## [1.45.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.45.0...v1.45.1) (2026-12-14)
 
 ### 🐛 Bug Fixes
