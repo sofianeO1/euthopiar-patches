@@ -90,6 +90,21 @@ val pixelCameraProcessingReviewPatch = patch(
             }
         }
 
+        // 1d. L'animazione propria della fotocamera (FilmstripTransitionLayout) diventa invisibile:
+        //     altrimenti si vedono due animazioni insieme alla nostra.
+        callers.forEach { type ->
+            mutableClassDefBy(type).methods.forEach { method ->
+                val ins = method.implementation?.instructions?.toList() ?: return@forEach
+                ins.withIndex().filter { (_, insn) ->
+                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+                    ref != null && ref.name == "setVisibility" && ref.definingClass.endsWith("/FilmstripTransitionLayout;")
+                }.map { it.index }.reversed().forEach { i ->
+                    val r = (ins[i] as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction).registerC
+                    method.addInstruction(i + 1, "invoke-static { v$r }, $WAIT->muteTransition(Landroid/view/View;)V")
+                }
+            }
+        }
+
         // 2. All'apertura dell'anteprima ricordiamo la vista della miniatura (parametro View).
         callers.forEach { type ->
             mutableClassDefBy(type).methods.filter { it.callsPrepareReview() }.forEach { method ->

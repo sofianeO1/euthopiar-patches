@@ -54,6 +54,14 @@ public final class ProcessingWait {
         previewBitmap = new WeakReference<>(bitmap);
     }
 
+    /**
+     * La fotocamera ha una sua animazione (la miniatura che si ingrandisce) prima di aprire la foto: con il nostro
+     * visualizzatore partirebbero due animazioni. La rendiamo invisibile (continua a girare, ma non si vede).
+     */
+    public static void muteTransition(View transition) {
+        if (transition != null) transition.setAlpha(0f);
+    }
+
     /** Il visualizzatore è stato chiuso dall'utente: si smette di aspettare. */
     static void overlayClosed(ReviewOverlay overlay) {
         if (current != null && current.overlay == overlay) {
@@ -90,7 +98,9 @@ public final class ProcessingWait {
             String path = data == null ? null : data.getPath();
             if (data != null && "media".equals(data.getAuthority()) && path != null && path.contains("/images/media/")
                     && published(activity.getContentResolver(), data) && current == null) {
-                android.graphics.Bitmap ph = previewBitmap.get();
+                // Anteprima piccola della foto vera: stessa inquadratura della foto finale, niente "salto".
+                android.graphics.Bitmap ph = ReviewOverlay.smallPreview(activity, data);
+                if (ph == null) ph = previewBitmap.get();
                 ReviewOverlay o = ReviewOverlay.show(activity, ph != null && !ph.isRecycled() ? ph : null, thumbnail.get());
                 o.reveal(data);
                 return false;
