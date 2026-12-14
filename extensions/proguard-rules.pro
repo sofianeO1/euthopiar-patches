@@ -11,3 +11,10 @@
 -keep class !kotlin.**,!kotlinx.**,** {
     *;
 }
+
+# LiteRT 2.x: classi opzionali non incluse (consegna Play, guava, lifecycle, coroutine).
+-dontwarn com.google.common.**
+-dontwarn com.google.android.play.**
+-dontwarn androidx.lifecycle.**
+-dontwarn kotlinx.coroutines.**
+-dontwarn org.jetbrains.annotations.**
