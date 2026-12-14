@@ -1,3 +1,9 @@
+## [1.43.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.42.0...v1.43.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** one short open sequence for every photo ([#40](https://github.com/sofianeO1/euthopiar-patches/issues/40)) ([e407d38](https://github.com/sofianeO1/euthopiar-patches/commit/e407d386a2daaa65684c7213326599a8b0715e7b))
+
 ## [1.42.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.4...v1.42.0) (2026-12-14)
 
 ### ✨ New Features
