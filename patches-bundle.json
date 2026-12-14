@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-14T16:26:18",
-  "description": "## [1.43.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.0...v1.43.1) (2026-12-14)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** no double animation and no framing jump when opening ([#41](https://github.com/sofianeO1/euthopiar-patches/issues/41)) ([9adf32b](https://github.com/sofianeO1/euthopiar-patches/commit/9adf32b4055b5c653a7f39e7775196cec0b3763a))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.43.1/patches-1.43.1.mpp",
+  "created_at": "2026-12-14T16:36:58",
+  "description": "## [1.44.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.1...v1.44.0) (2026-12-14)\n\n### ✨ New Features\n\n* **pixel-camera:** sharp, then blur, sparkles, then gradual unblur ([#42](https://github.com/sofianeO1/euthopiar-patches/issues/42)) ([322dfae](https://github.com/sofianeO1/euthopiar-patches/commit/322dfaecf3b4beb3d67c7e3d73799f455c7388a9))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.44.0/patches-1.44.0.mpp",
   "signature_download_url": "",
-  "version": "1.43.1"
+  "version": "1.44.0"
 }
