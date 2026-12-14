@@ -1,3 +1,9 @@
+## [1.44.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.1...v1.44.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** sharp, then blur, sparkles, then gradual unblur ([#42](https://github.com/sofianeO1/euthopiar-patches/issues/42)) ([322dfae](https://github.com/sofianeO1/euthopiar-patches/commit/322dfaecf3b4beb3d67c7e3d73799f455c7388a9))
+
 ## [1.43.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.0...v1.43.1) (2026-12-14)
 
 ### 🐛 Bug Fixes
