@@ -139,7 +139,16 @@ final class ReviewOverlay {
     static ReviewOverlay show(Activity activity, Bitmap placeholder, View from) {
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
         ReviewOverlay o = new ReviewOverlay(activity, from);
-        if (placeholder != null) o.preview.setImageBitmap(placeholder);
+        if (placeholder != null) {
+            o.preview.setImageBitmap(placeholder);
+            // La miniatura è quadrata, la foto 3:4: la mostriamo ritagliata in un riquadro 3:4 al centro, dove
+            // comparirà la foto finale, così al momento della rivelazione l'inquadratura non salta.
+            if (Math.abs(placeholder.getWidth() - placeholder.getHeight()) < 2) {
+                int w = decor.getWidth() > 0 ? decor.getWidth() : activity.getResources().getDisplayMetrics().widthPixels;
+                o.preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                o.preview.setLayoutParams(new FrameLayout.LayoutParams(w, w * 4 / 3, Gravity.CENTER));
+            }
+        }
         decor.addView(o.root, new FrameLayout.LayoutParams(-1, -1));
         o.registerBack();
         o.card.setAlpha(0f); // invisibile finché non è posizionata sulla miniatura
@@ -449,6 +458,21 @@ final class ReviewOverlay {
             bmp = r;
         }
         return bmp;
+    }
+
+    /** Anteprima piccolissima della foto (per la fase sfocata), o null. */
+    static Bitmap smallPreview(Activity activity, Uri u) {
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = 16;
+            Bitmap b;
+            try (InputStream in = activity.getContentResolver().openInputStream(u)) {
+                b = BitmapFactory.decodeStream(in, null, o);
+            }
+            return b;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** Zona dello schermo dove l'immagine è disegnata (senza le bande nere ai lati). */
