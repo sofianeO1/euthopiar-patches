@@ -96,11 +96,6 @@ final class ReviewOverlay {
 
         preview = new ImageView(c);
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        if (Build.VERSION.SDK_INT >= 31) {
-            // Anteprima sfocata, come in Google Foto prima che arrivi la foto elaborata.
-            preview.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
-                    dp(18), dp(18), android.graphics.Shader.TileMode.CLAMP));
-        }
         card.addView(preview, new FrameLayout.LayoutParams(-1, -1));
 
         finalImage = new RevealImage(c);
@@ -209,15 +204,28 @@ final class ReviewOverlay {
             @Override
             public void onAnimationEnd(Animator animation) {
                 if (closed) return;
-                opened = true;
-                sparkleStart = System.currentTimeMillis();
-                sparkles.startProcessing();
-                chip.animate().alpha(1f).setDuration(250).start();
-                if (pendingReveal != null) {
-                    Uri u = pendingReveal;
-                    pendingReveal = null;
-                    reveal(u);
-                }
+                // Si vede la foto, poi diventa sfocata; solo allora partono i puntini luminosi.
+                ValueAnimator blurIn = ValueAnimator.ofFloat(0f, 1f);
+                blurIn.setStartDelay(150);
+                blurIn.setDuration(400);
+                blurIn.setInterpolator(EMPHASIZED);
+                blurIn.addUpdateListener(an -> setBlur(preview, maxBlur() * (float) an.getAnimatedValue()));
+                blurIn.addListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        if (closed) return;
+                        opened = true;
+                        sparkleStart = System.currentTimeMillis();
+                        sparkles.startProcessing();
+                        chip.animate().alpha(1f).setDuration(250).start();
+                        if (pendingReveal != null) {
+                            Uri u = pendingReveal;
+                            pendingReveal = null;
+                            reveal(u);
+                        }
+                    }
+                });
+                blurIn.start();
             }
         });
         a.start();
@@ -369,20 +377,28 @@ final class ReviewOverlay {
             root.post(() -> {
                 if (closed) return;
                 if (result != null) finalImage.setImageBitmap(result);
+                finalImage.setReveal(1f);
+                finalImage.setAlpha(0f);
+                setBlur(finalImage, maxBlur());
                 finalImage.setVisibility(View.VISIBLE);
                 finalImage.post(() -> sparkles.setArea(drawnRect(finalImage)));
+                // Piano piano la sfocatura svanisce e la foto migliora fino alla versione finale.
                 ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-                a.setDuration(600);
-                a.setInterpolator(EMPHASIZED);
+                a.setDuration(1300);
+                a.setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f));
                 a.addUpdateListener(an -> {
                     float f = (float) an.getAnimatedValue();
-                    finalImage.setReveal(f);
-                    sparkles.setRevealFront(f);
+                    float r = maxBlur() * (1f - f);
+                    setBlur(preview, r);
+                    setBlur(finalImage, r);
+                    finalImage.setAlpha(Math.min(1f, f * 1.6f));
+                    sparkles.setFade(1f - f);
                 });
                 a.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
-                        finalImage.setReveal(1f);
+                        setBlur(finalImage, 0f);
+                        finalImage.setAlpha(1f);
                         sparkles.fadeOut();
                     }
                 });
@@ -504,6 +520,21 @@ final class ReviewOverlay {
         return Math.round(v * activity.getResources().getDisplayMetrics().density);
     }
 
+    /** Sfocatura dell'immagine (Android 12+): raggio in pixel, 0 = nitida. */
+    private static void setBlur(View v, float radius) {
+        if (Build.VERSION.SDK_INT < 31) return;
+        if (radius < 0.5f) {
+            v.setRenderEffect(null);
+        } else {
+            v.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    radius, radius, android.graphics.Shader.TileMode.CLAMP));
+        }
+    }
+
+    private float maxBlur() {
+        return dp(20);
+    }
+
     private static float lerp(float a, float b, float f) {
         return a + (b - a) * f;
     }
@@ -592,6 +623,13 @@ final class ReviewOverlay {
             in.start();
         }
 
+        private float fade = 1f;
+
+        void setFade(float f) {
+            fade = Math.max(0f, Math.min(1f, f));
+            invalidate();
+        }
+
         void setRevealFront(float f) {
             revealFront = f;
             if (clock == null) startProcessing();
@@ -624,7 +662,7 @@ final class ReviewOverlay {
             boolean revealing = revealFront >= 0f;
             // Foschia leggera che "respira" (solo durante l'attesa), solo sulla foto.
             if (!revealing) {
-                int a = (int) (intensity * (14 + 8 * Math.sin(time * 1.6)));
+                int a = (int) (intensity * fade * (14 + 8 * Math.sin(time * 1.6)));
                 haze.setAlpha(Math.max(0, a));
                 canvas.drawRect(area, haze);
             }
@@ -647,7 +685,7 @@ final class ReviewOverlay {
                     float wave2 = 0.5f + 0.5f * (float) Math.sin((x[i] - y[i]) * 3.5f + time * 0.9f);
                     a = tw * (0.25f + 0.75f * wave1 * wave2);
                 }
-                a *= intensity;
+                a *= intensity * fade;
                 if (a < 0.03f) continue;
                 dot.setAlpha((int) (a * 235));
                 canvas.drawCircle(px, py, size[i] * (revealing ? 1.3f : 1f), dot);

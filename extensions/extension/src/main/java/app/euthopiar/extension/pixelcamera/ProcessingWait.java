@@ -92,17 +92,12 @@ public final class ProcessingWait {
                 start(activity, intent);
                 return false;
             }
-            // Foto già pronta: stessa sequenza del visualizzatore (cresce dalla miniatura, sfocata, luccichio,
-            // poi la foto nitida), un'animazione alla volta.
+            // Foto già pronta: si apre normalmente (cresce dalla miniatura), senza sfocatura né puntini.
             Uri data = intent == null ? null : intent.getData();
             String path = data == null ? null : data.getPath();
             if (data != null && "media".equals(data.getAuthority()) && path != null && path.contains("/images/media/")
                     && published(activity.getContentResolver(), data) && current == null) {
-                // Anteprima piccola della foto vera: stessa inquadratura della foto finale, niente "salto".
-                android.graphics.Bitmap ph = ReviewOverlay.smallPreview(activity, data);
-                if (ph == null) ph = previewBitmap.get();
-                ReviewOverlay o = ReviewOverlay.show(activity, ph != null && !ph.isRecycled() ? ph : null, thumbnail.get());
-                o.reveal(data);
+                open(activity, data, thumbnail.get());
                 return false;
             }
             return true;
