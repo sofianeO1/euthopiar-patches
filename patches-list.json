@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "patches": [
     {
       "name": "AI enhance",
@@ -1264,6 +1264,65 @@
     {
       "name": "Processing animation",
       "description": "Toccando l'anteprima mentre la foto è ancora in elaborazione (HDR+ o AI), apre la foto in stile Google Foto con un luccichio e la scritta \"Elaborazione…\"; quando è pronta compare la versione finale con una dissolvenza. Sostituisce il toast \"Elaborazione in corso\". Richiede l'APK già patchato con le patch Pixel Camera di Akshayykadam.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.GoogleCamera",
+          "name": "Pixel Camera",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.google.android.GoogleCameraEng",
+          "name": "Pixel Camera (clone)",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "SF patches settings",
+      "description": "Aggiunge la schermata \"SF patches\" (icona nel cassetto delle app) per accendere, spegnere e regolare le patch Euthopiar senza ripatchare: AI, forza, acceleratore, zoom AI, bianco, ritaglio della tele, animazione. Si può comandare anche da shell con am start e degli extra (vedi la descrizione nel codice).",
       "default": true,
       "category": null,
       "compatiblePackages": [

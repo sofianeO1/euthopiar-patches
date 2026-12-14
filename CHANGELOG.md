@@ -1,3 +1,9 @@
+## [1.45.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.44.0...v1.45.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** SF patches settings screen and runtime toggles ([#43](https://github.com/sofianeO1/euthopiar-patches/issues/43)) ([7dc70b4](https://github.com/sofianeO1/euthopiar-patches/commit/7dc70b48307c9139c686e524894ff0a86f458a00))
+
 ## [1.44.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.1...v1.44.0) (2026-12-14)
 
 ### ✨ New Features
