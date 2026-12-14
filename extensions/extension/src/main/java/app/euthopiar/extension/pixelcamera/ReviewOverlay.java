@@ -64,6 +64,11 @@ final class ReviewOverlay {
     private final WeakReference<View> from;
     private float cornerRadius;
     private Uri uri;
+    /** Le fasi vanno una dopo l'altra: apertura, poi luccichio (almeno MIN_SPARKLE_MS), poi rivelazione. */
+    private static final long MIN_SPARKLE_MS = 700;
+    private boolean opened;
+    private long sparkleStart;
+    private Uri pendingReveal;
     private boolean closed;
     private Object backCallback;
 
@@ -91,6 +96,11 @@ final class ReviewOverlay {
 
         preview = new ImageView(c);
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        if (Build.VERSION.SDK_INT >= 31) {
+            // Anteprima sfocata, come in Google Foto prima che arrivi la foto elaborata.
+            preview.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    dp(18), dp(18), android.graphics.Shader.TileMode.CLAMP));
+        }
         card.addView(preview, new FrameLayout.LayoutParams(-1, -1));
 
         finalImage = new RevealImage(c);
@@ -190,8 +200,15 @@ final class ReviewOverlay {
             @Override
             public void onAnimationEnd(Animator animation) {
                 if (closed) return;
+                opened = true;
+                sparkleStart = System.currentTimeMillis();
                 sparkles.startProcessing();
                 chip.animate().alpha(1f).setDuration(250).start();
+                if (pendingReveal != null) {
+                    Uri u = pendingReveal;
+                    pendingReveal = null;
+                    reveal(u);
+                }
             }
         });
         a.start();
@@ -325,6 +342,12 @@ final class ReviewOverlay {
     /** La foto finale è pronta: la carica e la rivela con un'onda di scintille dal centro. */
     void reveal(Uri ready) {
         if (closed) return;
+        if (!opened) { pendingReveal = ready; return; }
+        long wait = MIN_SPARKLE_MS - (System.currentTimeMillis() - sparkleStart);
+        if (wait > 0) {
+            root.postDelayed(() -> reveal(ready), wait);
+            return;
+        }
         uri = ready;
         new Thread(() -> {
             Bitmap bmp = null;
@@ -340,7 +363,7 @@ final class ReviewOverlay {
                 finalImage.setVisibility(View.VISIBLE);
                 finalImage.post(() -> sparkles.setArea(drawnRect(finalImage)));
                 ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-                a.setDuration(900);
+                a.setDuration(600);
                 a.setInterpolator(EMPHASIZED);
                 a.addUpdateListener(an -> {
                     float f = (float) an.getAnimatedValue();
