@@ -1,3 +1,9 @@
+## [1.40.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.39.0...v1.40.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** Google Photos-like sparkle processing animation ([#33](https://github.com/sofianeO1/euthopiar-patches/issues/33)) ([0db5649](https://github.com/sofianeO1/euthopiar-patches/commit/0db56498c07cb7c382586c109a4733c7311266e7))
+
 ## [1.39.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.38.0...v1.39.0) (2026-12-13)
 
 ### ✨ New Features
