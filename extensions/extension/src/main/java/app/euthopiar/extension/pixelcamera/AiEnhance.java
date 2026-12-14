@@ -17,9 +17,6 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Log;
 
-import org.tensorflow.lite.Interpreter;
-import org.tensorflow.lite.gpu.GpuDelegate;
-
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -51,7 +48,7 @@ public final class AiEnhance {
     /** Modalità: modello, lato del tassello in ingresso e fattore (ingresso = foto / fattore, uscita = foto). */
     private static final class Mode {
         final String asset; final int tile; final int scale;
-        Interpreter interpreter;
+        AiRunner runner;
         Mode(String asset, int tile, int scale) { this.asset = asset; this.tile = tile; this.scale = scale; }
     }
     // Normale: metà risoluzione -> x4 -> /2 (dentro il modello) = risoluzione piena.
@@ -164,39 +161,16 @@ public final class AiEnhance {
 
     private static void warmUp() {
         try {
-            interpreter(ENHANCE);
+            runner(ENHANCE);
         } catch (Throwable t) {
             broken = true;
             Log.e(TAG, "modello non disponibile: " + t);
         }
     }
 
-    private static Interpreter interpreter(Mode mode) throws Exception {
-        if (mode.interpreter != null) return mode.interpreter;
-        ByteBuffer model;
-        try (InputStream in = context.getAssets().open(mode.asset)) {
-            byte[] bytes = readAll(in);
-            model = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder());
-            model.put(bytes).rewind();
-        }
-        GpuDelegate delegate = null;
-        try {
-            GpuDelegate.Options g = new GpuDelegate.Options();
-            g.setPrecisionLossAllowed(true);
-            g.setInferencePreference(GpuDelegate.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED);
-            delegate = new GpuDelegate(g);
-            Interpreter.Options options = new Interpreter.Options();
-            options.addDelegate(delegate);
-            mode.interpreter = new Interpreter(model, options);
-            Log.i(TAG, "modello " + mode.asset + " caricato sulla GPU");
-        } catch (Throwable t) {
-            Log.e(TAG, "GPU non disponibile per " + mode.asset + ", uso la CPU: " + t);
-            if (delegate != null) { try { delegate.close(); } catch (Throwable ignored) {} }
-            Interpreter.Options cpu = new Interpreter.Options();
-            cpu.setNumThreads(Math.max(2, Runtime.getRuntime().availableProcessors() - 2));
-            mode.interpreter = new Interpreter(model, cpu);
-        }
-        return mode.interpreter;
+    private static AiRunner runner(Mode mode) throws Exception {
+        if (mode.runner == null) mode.runner = AiRunner.create(context, mode.asset);
+        return mode.runner;
     }
 
     private static void process(long id) {
@@ -280,32 +254,33 @@ public final class AiEnhance {
         int[] full = new int[w * h];
         src.getPixels(full, 0, w, 0, 0, w, h);
 
-        Interpreter it = interpreter(mode);
+        AiRunner it = runner(mode);
         int tile = mode.tile, core = tile - 2 * PAD;
-        FloatBuffer in = ByteBuffer.allocateDirect(tile * tile * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        float[] in = new float[tile * tile * 3];
         int outSide = tile * S;
-        FloatBuffer outBuf = ByteBuffer.allocateDirect(outSide * outSide * 3 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        float[] outBuf;
         float s = Math.max(0f, Math.min(1f, strength));
         float k = 1f - s;
+        long t0 = SystemClock.uptimeMillis();
+        int tiles = 0;
 
         for (int ty = 0; ty < hh; ty += core) {
             for (int tx = 0; tx < hw; tx += core) {
-                in.rewind();
+                int q = 0;
                 for (int y = 0; y < tile; y++) {
                     int sy = clamp(ty - PAD + y, 0, hh - 1);
                     int row = sy * hw;
                     for (int x = 0; x < tile; x++) {
                         int p = smallPx[row + clamp(tx - PAD + x, 0, hw - 1)];
-                        in.put(((p >> 16) & 0xff) / 255f);
-                        in.put(((p >> 8) & 0xff) / 255f);
-                        in.put((p & 0xff) / 255f);
+                        in[q++] = ((p >> 16) & 0xff) / 255f;
+                        in[q++] = ((p >> 8) & 0xff) / 255f;
+                        in[q++] = (p & 0xff) / 255f;
                     }
                 }
-                in.rewind();
-                outBuf.rewind();
-                it.run(in, outBuf);
-                // Pausa tra un tassello e l'altro: lascia la GPU al mirino (evita scatti e scie nell'anteprima).
-                Thread.sleep(TILE_PAUSE_MS);
+                outBuf = it.run(in);
+                tiles++;
+                // Sulla GPU, pausa tra un tassello e l'altro: lascia la GPU al mirino (niente scatti nell'anteprima).
+                if ("GPU".equals(it.accelerator)) Thread.sleep(TILE_PAUSE_MS);
                 // Uscita a risoluzione piena: si copia solo il centro, mescolato con l'originale.
                 int coreW = Math.min(core, hw - tx) * S, coreH = Math.min(core, hh - ty) * S;
                 // Ultima colonna/riga: copre anche i pixel rimasti per l'arrotondamento di w/S e h/S.
@@ -321,14 +296,15 @@ public final class AiEnhance {
                         if (fx >= w) break;
                         int o = (oy * outSide + Math.min(PAD * S + x, outSide - 1)) * 3;
                         int p = full[frow + fx];
-                        int r = Math.round(((p >> 16) & 0xff) * k + clamp01(outBuf.get(o)) * 255f * s);
-                        int g = Math.round(((p >> 8) & 0xff) * k + clamp01(outBuf.get(o + 1)) * 255f * s);
-                        int b = Math.round((p & 0xff) * k + clamp01(outBuf.get(o + 2)) * 255f * s);
+                        int r = Math.round(((p >> 16) & 0xff) * k + clamp01(outBuf[o]) * 255f * s);
+                        int g = Math.round(((p >> 8) & 0xff) * k + clamp01(outBuf[o + 1]) * 255f * s);
+                        int b = Math.round((p & 0xff) * k + clamp01(outBuf[o + 2]) * 255f * s);
                         full[frow + fx] = (p & 0xff000000) | (r << 16) | (g << 8) | b;
                     }
                 }
             }
         }
+        Log.i(TAG, tiles + " tasselli su " + it.accelerator + " in " + (SystemClock.uptimeMillis() - t0) + " ms");
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setPixels(full, 0, w, 0, 0, w, h);
         return out;
