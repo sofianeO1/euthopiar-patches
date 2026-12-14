@@ -109,7 +109,76 @@ public final class LogicalCamera {
             }
         } catch (Throwable ignored) {
         }
+        // Il driver non l'ha fornito (o l'app non lo conserva): lo calcoliamo dal campo visivo dei due obiettivi.
+        try {
+            Object active = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID);
+            if (active instanceof String && logicalCrop != null && !logicalCrop.isEmpty()) {
+                android.graphics.Rect c = convertCrop(logicalCrop, (String) active);
+                if (c != null) return c;
+            }
+        } catch (Throwable t) {
+            android.util.Log.e("EuthopiarZoom", "ritaglio della tele non calcolato: " + t);
+        }
         return logicalCrop;
+    }
+
+    private static final Map<String, String> LOGICAL_OF = new ConcurrentHashMap<>();
+
+    /** Camera logica che contiene l'obiettivo fisico indicato. */
+    private static String logicalOf(CameraManager manager, String physical) throws Exception {
+        String cached = LOGICAL_OF.get(physical);
+        if (cached != null) return cached;
+        for (String id : manager.getCameraIdList()) {
+            if (manager.getCameraCharacteristics(id).getPhysicalCameraIds().contains(physical)) {
+                LOGICAL_OF.put(physical, id);
+                return id;
+            }
+        }
+        return null;
+    }
+
+    /** Campo visivo relativo: lunghezza focale divisa per la diagonale del sensore. */
+    private static double fovScale(CameraCharacteristics c) {
+        float[] f = c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+        SizeF size = c.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
+        if (f == null || f.length == 0 || size == null) return 0;
+        return f[0] / Math.hypot(size.getWidth(), size.getHeight());
+    }
+
+    /**
+     * Converte il ritaglio dalla camera logica all'obiettivo fisico attivo: lo zoom totale resta quello chiesto,
+     * ma si toglie la parte già fatta otticamente dall'obiettivo (es. 14,4x su una tele da 3,4x = 4,2x digitale).
+     */
+    static android.graphics.Rect convertCrop(android.graphics.Rect crop, String physical) throws Exception {
+        CameraManager manager = cameraManager();
+        if (manager == null) return null;
+        String logical = logicalOf(manager, physical);
+        if (logical == null) return null;
+        CameraCharacteristics lc = manager.getCameraCharacteristics(logical);
+        CameraCharacteristics pc = manager.getCameraCharacteristics(physical);
+        double ratio = fovScale(pc) / fovScale(lc);
+        if (!(ratio > 0) || Math.abs(ratio - 1) < 0.05) return null; // stesso obiettivo della logica
+        android.graphics.Rect la = lc.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+        android.graphics.Rect pa = pc.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+        if (la == null || pa == null) return null;
+
+        double zoom = la.width() / (double) crop.width();
+        double physZoom = Math.max(1.0, zoom / ratio);
+        double w = pa.width() / physZoom;
+        double h = w * crop.height() / (double) crop.width();
+        if (h > pa.height()) { h = pa.height(); w = h * crop.width() / (double) crop.height(); }
+        // Stesso centro relativo, limitato all'area del sensore.
+        double cx = pa.left + (crop.exactCenterX() - la.left) / la.width() * pa.width();
+        double cy = pa.top + (crop.exactCenterY() - la.top) / la.height() * pa.height();
+        cx = Math.max(pa.left + w / 2, Math.min(pa.right - w / 2, cx));
+        cy = Math.max(pa.top + h / 2, Math.min(pa.bottom - h / 2, cy));
+        android.graphics.Rect r = new android.graphics.Rect(
+                (int) Math.round(cx - w / 2), (int) Math.round(cy - h / 2),
+                (int) Math.round(cx + w / 2), (int) Math.round(cy + h / 2));
+        android.util.Log.i("EuthopiarZoom", "obiettivo " + physical + ": ottico " + String.format("%.2f", ratio)
+                + "x, zoom " + String.format("%.2f", zoom) + "x -> digitale " + String.format("%.2f", physZoom)
+                + "x, ritaglio " + r.toShortString());
+        return r;
     }
 
     private static final Map<Class<?>, Method> READERS = new ConcurrentHashMap<>();
