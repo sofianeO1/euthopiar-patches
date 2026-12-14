@@ -38,7 +38,7 @@ public final class MissingKeys {
         String name = key.getName();
         if (UNSUPPORTED.contains(name)) return;
         try {
-            builder.set(key, value);
+            SfZoom.set(builder, key, value);
         } catch (IllegalArgumentException e) {
             UNSUPPORTED.add(name);
         }

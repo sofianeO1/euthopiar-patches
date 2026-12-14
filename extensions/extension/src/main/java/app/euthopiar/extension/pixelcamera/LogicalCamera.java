@@ -98,6 +98,10 @@ public final class LogicalCamera {
     private static volatile String lastActive;
     private static final String ZTAG = "EuthopiarZoom";
 
+    static String lastActive() {
+        return lastActive;
+    }
+
     public static void rememberResult(Object result) {
         CROP_RESULT.set(result);
     }

@@ -26,6 +26,7 @@ public final class SfSettings {
     static final String VIEWER = "viewer";
     static final String TELE_CROP = "tele_crop";
     static final String ZOOM_RATIO = "zoom_ratio";
+    static final String TELE_RB_FIX = "tele_rb_fix";
 
     private static SharedPreferences prefs;
 
@@ -66,7 +67,12 @@ public final class SfSettings {
     /** Chiavi booleane note. */
     static boolean isBool(String key) {
         return AI_ENABLED.equals(key) || ZOOM_AI.equals(key) || WB_FORCE.equals(key)
-                || VIEWER.equals(key) || TELE_CROP.equals(key);
+                || VIEWER.equals(key) || TELE_CROP.equals(key) || ZOOM_RATIO.equals(key) || TELE_RB_FIX.equals(key);
+    }
+
+    /** Valore predefinito delle chiavi booleane (tutte accese tranne lo zoom sperimentale). */
+    static boolean defaultBool(String key) {
+        return !ZOOM_RATIO.equals(key);
     }
 
     /** Intervallo {min, max} delle chiavi intere note, null se la chiave non è intera. */
@@ -87,13 +93,14 @@ public final class SfSettings {
 
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
+            ZOOM_RATIO, TELE_RB_FIX,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */
     static String describe(String key) {
         SharedPreferences p = prefs();
         boolean custom = p != null && p.contains(key);
-        Object v = isBool(key) ? (Object) bool(key, true) : (Object) integer(key, defaultInt(key));
+        Object v = isBool(key) ? (Object) bool(key, defaultBool(key)) : (Object) integer(key, defaultInt(key));
         return key + " = " + v + (custom ? "" : " (predefinito)");
     }
 
