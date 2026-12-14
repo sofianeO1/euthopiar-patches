@@ -102,6 +102,10 @@ public final class LogicalCamera {
         return lastActive;
     }
 
+    static void setLastActive(String id) {
+        lastActive = id;
+    }
+
     public static void rememberResult(Object result) {
         CROP_RESULT.set(result);
     }
