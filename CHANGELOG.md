@@ -1,3 +1,9 @@
+## [1.45.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.45.0...v1.45.1) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** clamp SF settings, add dump command, softer white balance scale ([#44](https://github.com/sofianeO1/euthopiar-patches/issues/44)) ([effe133](https://github.com/sofianeO1/euthopiar-patches/commit/effe13345abcab879367ebf49826acfb19d2ee10))
+
 ## [1.45.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.44.0...v1.45.0) (2026-12-14)
 
 ### ✨ New Features
