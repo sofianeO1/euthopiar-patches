@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-14T15:27:59",
-  "description": "## [1.42.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.4...v1.42.0) (2026-12-14)\n\n### ✨ New Features\n\n* **pixel-camera:** open ready photos with a grow-from-thumbnail animation ([#39](https://github.com/sofianeO1/euthopiar-patches/issues/39)) ([b0b1cee](https://github.com/sofianeO1/euthopiar-patches/commit/b0b1cee85adaa75c88685e1998f40a6e0ac00944))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.42.0/patches-1.42.0.mpp",
+  "created_at": "2026-12-14T16:14:51",
+  "description": "## [1.43.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.42.0...v1.43.0) (2026-12-14)\n\n### ✨ New Features\n\n* **pixel-camera:** one short open sequence for every photo ([#40](https://github.com/sofianeO1/euthopiar-patches/issues/40)) ([e407d38](https://github.com/sofianeO1/euthopiar-patches/commit/e407d386a2daaa65684c7213326599a8b0715e7b))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.43.0/patches-1.43.0.mpp",
   "signature_download_url": "",
-  "version": "1.42.0"
+  "version": "1.43.0"
 }
