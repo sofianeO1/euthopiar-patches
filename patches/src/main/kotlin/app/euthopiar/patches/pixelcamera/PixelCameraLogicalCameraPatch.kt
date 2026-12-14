@@ -96,5 +96,32 @@ val pixelCameraLogicalCameraPatch = patch(
             // Il registro del primo parametro può essere riusato più avanti: lo salviamo subito.
             method.addInstruction(0, "invoke-static/range { p0 .. p0 }, $EXTENSION->remember(Ljava/lang/Object;)V")
         }
+
+        // Ritaglio per HDR+ nelle coordinate dell'obiettivo fisico attivo (tele): evita lo zoom applicato due volte.
+        mutableClassDefBy(type).methods.filter { m ->
+            m.returnType == "Landroid/graphics/Rect;" && m.parameterTypes.size == 1 &&
+                m.accessFlags and AccessFlags.STATIC.value == 0 &&
+                m.implementation?.instructions?.any {
+                    val f = (it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.FieldReference
+                    f?.definingClass == "Landroid/hardware/camera2/CaptureResult;" && f.name == "SCALER_CROP_REGION"
+                } == true
+        }.forEach { method ->
+            val impl = method.implementation!!
+            val returns = impl.instructions.withIndex()
+                .filter { it.value.opcode == Opcode.RETURN_OBJECT }
+                .map { it.index to (it.value as OneRegisterInstruction).registerA }
+            returns.reversed().forEach { (i, r) ->
+                check(r <= 15) { "Ritaglio HDR+: registro inatteso." }
+                method.addInstructions(
+                    i,
+                    """
+                    invoke-static { v$r }, $EXTENSION->physicalCrop(Landroid/graphics/Rect;)Landroid/graphics/Rect;
+                    move-result-object v$r
+                    """,
+                )
+            }
+            // Il risultato (p1) può essere sovrascritto più avanti: lo ricordiamo subito.
+            method.addInstruction(0, "invoke-static/range { p1 .. p1 }, $EXTENSION->rememberResult(Ljava/lang/Object;)V")
+        }
     }
 }
