@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-14T14:55:01",
-  "description": "## [1.41.4](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.3...v1.41.4) (2026-12-14)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** keep HDR+ metadata, Ultra HDR and Motion Photo in AI photos ([#38](https://github.com/sofianeO1/euthopiar-patches/issues/38)) ([ec6f109](https://github.com/sofianeO1/euthopiar-patches/commit/ec6f1095fc8b666527c37077809ec02db8fc5f8a))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.41.4/patches-1.41.4.mpp",
+  "created_at": "2026-12-14T15:27:59",
+  "description": "## [1.42.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.4...v1.42.0) (2026-12-14)\n\n### ✨ New Features\n\n* **pixel-camera:** open ready photos with a grow-from-thumbnail animation ([#39](https://github.com/sofianeO1/euthopiar-patches/issues/39)) ([b0b1cee](https://github.com/sofianeO1/euthopiar-patches/commit/b0b1cee85adaa75c88685e1998f40a6e0ac00944))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.42.0/patches-1.42.0.mpp",
   "signature_download_url": "",
-  "version": "1.41.4"
+  "version": "1.42.0"
 }
