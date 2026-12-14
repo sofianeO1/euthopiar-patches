@@ -1,3 +1,9 @@
+## [1.41.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.2...v1.41.3) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** save AI photos and convert the tele crop ourselves ([#37](https://github.com/sofianeO1/euthopiar-patches/issues/37)) ([6666928](https://github.com/sofianeO1/euthopiar-patches/commit/66669289988e356d5a0955d4c869fd79cb9a093a))
+
 ## [1.41.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.1...v1.41.2) (2026-12-14)
 
 ### 🐛 Bug Fixes
