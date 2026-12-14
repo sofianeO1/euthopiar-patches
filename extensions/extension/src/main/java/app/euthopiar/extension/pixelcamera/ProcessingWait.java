@@ -127,7 +127,9 @@ public final class ProcessingWait {
         void begin() {
             Activity act = activity.get();
             try {
-                if (act != null) overlay = ReviewOverlay.show(act, placeholder(), view);
+                if (act != null && SfSettings.bool(SfSettings.VIEWER, true)) {
+                    overlay = ReviewOverlay.show(act, placeholder(), view);
+                }
             } catch (Throwable t) {
                 Log.e(TAG, "visualizzatore non disponibile, uso l'anello: " + t);
                 overlay = null;

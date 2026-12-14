@@ -50,9 +50,9 @@ val pixelCameraWhiteBalancePatch = patch(
     )
 
     execute {
-        // 0. Forza della correzione verso il neutro, scritta nel metodo strength() dell'estensione.
+        // 0. Forza della correzione verso il neutro, scritta nel metodo defaultStrength() dell'estensione.
         val strength = (neutral ?: 60).coerceIn(0, 100)
-        mutableClassDefBy(WB).methods.single { it.name == "strength" }
+        mutableClassDefBy(WB).methods.single { it.name == "defaultStrength" }
             .replaceInstruction(0, "const/16 v0, $strength")
 
         var awbOwner: String? = null

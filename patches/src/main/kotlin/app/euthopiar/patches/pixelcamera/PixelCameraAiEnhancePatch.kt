@@ -90,10 +90,10 @@ val pixelCameraAiEnhancePatch = patch(
 
     execute {
         val accel = (accelerator ?: 0).coerceIn(0, 2)
-        mutableClassDefBy("Lapp/euthopiar/extension/pixelcamera/AiRunner;").methods.single { it.name == "preferred" }
+        mutableClassDefBy("Lapp/euthopiar/extension/pixelcamera/AiRunner;").methods.single { it.name == "defaultPreferred" }
             .replaceInstruction(0, "const/4 v0, 0x$accel")
         val value = (strength ?: 50).coerceIn(1, 100)
-        mutableClassDefBy(AI).methods.single { it.name == "strength" }
+        mutableClassDefBy(AI).methods.single { it.name == "defaultStrength" }
             .replaceInstruction(0, "const/16 v0, $value")
 
         // A ogni scatto (prima di Gcam_StartShotCapture) si avvia l'osservatore delle foto salvate.
