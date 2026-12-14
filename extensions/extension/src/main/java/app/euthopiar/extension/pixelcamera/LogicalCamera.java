@@ -77,6 +77,7 @@ public final class LogicalCamera {
             if (active instanceof String) {
                 CameraManager manager = cameraManager();
                 if (manager != null && manager.getCameraCharacteristics(id).getPhysicalCameraIds().contains(active)) {
+                    lastActive = (String) active;
                     return (String) active;
                 }
             }
@@ -93,6 +94,9 @@ public final class LogicalCamera {
      * nelle coordinate del sensore fisico attivo (LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_SENSOR_CROP_REGION).
      */
     private static final ThreadLocal<Object> CROP_RESULT = new ThreadLocal<>();
+    /** Ultimo obiettivo fisico attivo visto nei risultati (per quando il risultato del ritaglio non lo riporta). */
+    private static volatile String lastActive;
+    private static final String ZTAG = "EuthopiarZoom";
 
     public static void rememberResult(Object result) {
         CROP_RESULT.set(result);
@@ -101,23 +105,38 @@ public final class LogicalCamera {
     public static android.graphics.Rect physicalCrop(android.graphics.Rect logicalCrop) {
         Object result = CROP_RESULT.get();
         CROP_RESULT.remove();
-        if (result == null || android.os.Build.VERSION.SDK_INT < 35) return logicalCrop;
-        try {
-            Object crop = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_SENSOR_CROP_REGION);
-            if (crop instanceof android.graphics.Rect && !((android.graphics.Rect) crop).isEmpty()) {
-                return (android.graphics.Rect) crop;
+        if (logicalCrop == null || logicalCrop.isEmpty()) return logicalCrop;
+        String active = null;
+        if (result != null) {
+            if (android.os.Build.VERSION.SDK_INT >= 35) {
+                try {
+                    Object crop = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_SENSOR_CROP_REGION);
+                    if (crop instanceof android.graphics.Rect && !((android.graphics.Rect) crop).isEmpty()) {
+                        android.util.Log.i(ZTAG, "ritaglio dal driver: " + ((android.graphics.Rect) crop).toShortString());
+                        return (android.graphics.Rect) crop;
+                    }
+                } catch (Throwable t) {
+                    android.util.Log.w(ZTAG, "ritaglio del driver non leggibile: " + t);
+                }
             }
-        } catch (Throwable ignored) {
+            try {
+                Object a = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID);
+                if (a instanceof String) active = (String) a;
+            } catch (Throwable t) {
+                android.util.Log.w(ZTAG, "obiettivo attivo non leggibile: " + t);
+            }
         }
-        // Il driver non l'ha fornito (o l'app non lo conserva): lo calcoliamo dal campo visivo dei due obiettivi.
+        if (active == null) active = lastActive;
+        if (active == null) {
+            android.util.Log.w(ZTAG, "obiettivo attivo sconosciuto, ritaglio invariato " + logicalCrop.toShortString());
+            return logicalCrop;
+        }
         try {
-            Object active = readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID);
-            if (active instanceof String && logicalCrop != null && !logicalCrop.isEmpty()) {
-                android.graphics.Rect c = convertCrop(logicalCrop, (String) active);
-                if (c != null) return c;
-            }
+            android.graphics.Rect c = convertCrop(logicalCrop, active);
+            if (c != null) return c;
+            android.util.Log.i(ZTAG, "obiettivo " + active + ": ritaglio invariato " + logicalCrop.toShortString());
         } catch (Throwable t) {
-            android.util.Log.e("EuthopiarZoom", "ritaglio della tele non calcolato: " + t);
+            android.util.Log.e(ZTAG, "ritaglio della tele non calcolato: " + t);
         }
         return logicalCrop;
     }
@@ -153,10 +172,14 @@ public final class LogicalCamera {
         CameraManager manager = cameraManager();
         if (manager == null) return null;
         String logical = logicalOf(manager, physical);
-        if (logical == null) return null;
+        if (logical == null) { android.util.Log.w(ZTAG, "camera logica di " + physical + " non trovata"); return null; }
         CameraCharacteristics lc = manager.getCameraCharacteristics(logical);
         CameraCharacteristics pc = manager.getCameraCharacteristics(physical);
-        double ratio = fovScale(pc) / fovScale(lc);
+        // La camera logica ha il campo visivo dell'obiettivo principale; se non riporta i suoi dati si usa il
+        // sensore più grande tra quelli fisici.
+        double logicalScale = fovScale(lc);
+        if (!(logicalScale > 0)) logicalScale = fovScale(manager.getCameraCharacteristics(physicalId(logical)));
+        double ratio = fovScale(pc) / logicalScale;
         if (!(ratio > 0) || Math.abs(ratio - 1) < 0.05) return null; // stesso obiettivo della logica
         android.graphics.Rect la = lc.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
         android.graphics.Rect pa = pc.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
