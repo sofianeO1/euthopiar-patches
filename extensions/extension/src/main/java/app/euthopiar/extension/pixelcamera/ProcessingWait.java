@@ -80,9 +80,19 @@ public final class ProcessingWait {
      */
     public static boolean allowOpen(Activity activity, Intent intent) {
         try {
-            if (!AiEnhance.anyPending()) return true;
-            start(activity, intent);
-            return false;
+            if (AiEnhance.anyPending()) {
+                start(activity, intent);
+                return false;
+            }
+            // Foto già pronta: la apriamo noi, facendola "crescere" dalla miniatura (animazione di apertura).
+            Uri data = intent == null ? null : intent.getData();
+            String path = data == null ? null : data.getPath();
+            if (data != null && "media".equals(data.getAuthority()) && path != null && path.contains("/images/media/")
+                    && published(activity.getContentResolver(), data)) {
+                open(activity, data, thumbnail.get());
+                return false;
+            }
+            return true;
         } catch (Throwable t) {
             return true;
         }
