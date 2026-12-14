@@ -71,6 +71,8 @@ public final class WhiteBalance {
     /**
      * Il bilanciamento del driver lascia le foto calde (giallo-arancio) rispetto alla fotocamera OnePlus,
      * che corregge ancora dopo il driver. Qui spostiamo i guadagni verso il neutro: più blu, un po' meno rosso.
+     * Scala dimezzata dopo i test della 1.45.0: con 100 = blu +40% una parete bianca a luce calda diventava azzurra già a 60
+     * (B/G 1,12) e blu a 100 (B/G 1,24). Ora 100 = blu +20%, rosso -5%; 60 dà circa B/G 1,04 sulla stessa scena.
      */
     private static void neutralize(Object awbInfo) throws Exception {
         float s = Math.max(0, Math.min(100, SfSettings.integer(SfSettings.WB_NEUTRAL, defaultStrength()))) / 100f;
@@ -88,8 +90,8 @@ public final class WhiteBalance {
         float r = (float) get.invoke(null, gainsPtr, gains, 0);
         float b = (float) get.invoke(null, gainsPtr, gains, 3);
         if (r <= 0f || b <= 0f) return;
-        set.invoke(null, gainsPtr, gains, 0, r * (1f - 0.10f * s));
-        set.invoke(null, gainsPtr, gains, 3, b * (1f + 0.40f * s));
+        set.invoke(null, gainsPtr, gains, 0, r * (1f - 0.05f * s));
+        set.invoke(null, gainsPtr, gains, 3, b * (1f + 0.20f * s));
     }
 
     private static void init(Class<?> anyGcamClass) throws ClassNotFoundException {
