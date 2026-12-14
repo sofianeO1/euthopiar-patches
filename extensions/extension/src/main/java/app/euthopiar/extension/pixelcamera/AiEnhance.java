@@ -205,7 +205,7 @@ public final class AiEnhance {
             out.recycle();
 
             // EXIF dell'originale sulla nuova foto.
-            tmp = File.createTempFile("ai", ".jpg", context.getCacheDir());
+            tmp = File.createTempFile("euthopiar_ai", ".jpg", context.getCacheDir());
             try (FileOutputStream fo = new FileOutputStream(tmp)) {
                 jpeg.writeTo(fo);
             }
