@@ -27,6 +27,11 @@ import android.widget.TextView;
  *   ... --ez ai_enabled false --ei ai_strength 75 --ei ai_accelerator 1 --ez quit true
  * (chiavi: ai_enabled, ai_strength, ai_accelerator, zoom_ai, zoom_ai_threshold_x10, wb_force, wb_neutral,
  * viewer, tele_crop; --ez reset true riporta tutto ai valori scelti in Morphe).
+ * I valori interi fuori intervallo vengono limitati (ai_strength e wb_neutral 0-100, ai_accelerator 0-2,
+ * zoom_ai_threshold_x10 15-100); chiavi sconosciute o di tipo sbagliato vengono ignorate con un avviso.
+ * --ez dump true scrive in logcat (tag EuthopiarSF, righe "dump:") tutti i valori correnti.
+ * Nei test aprire la fotocamera con am start -n .../com.android.camera.CameraLauncher, non con monkey:
+ * questa schermata ha una sua icona nel cassetto, quindi monkey può aprire l'una o l'altra a caso.
  */
 public class SfSettingsActivity extends Activity {
     private static final String TAG = "EuthopiarSF";
@@ -51,11 +56,35 @@ public class SfSettingsActivity extends Activity {
         }
         for (String key : ex.keySet()) {
             Object v = ex.get(key);
-            if (key.equals("quit") || key.equals("reset")) continue;
-            if (v instanceof Boolean || v instanceof Integer) {
+            if (key.equals("quit") || key.equals("reset") || key.equals("dump")) continue;
+            if (SfSettings.isBool(key)) {
+                if (!(v instanceof Boolean)) {
+                    Log.w(TAG, key + " ignorata: serve un booleano (--ez)");
+                    continue;
+                }
                 SfSettings.put(key, v);
                 Log.i(TAG, key + " = " + v);
+            } else if (SfSettings.range(key) != null) {
+                if (!(v instanceof Integer)) {
+                    Log.w(TAG, key + " ignorata: serve un intero (--ei)");
+                    continue;
+                }
+                int[] r = SfSettings.range(key);
+                int value = (Integer) v;
+                int clamped = Math.max(r[0], Math.min(r[1], value));
+                SfSettings.put(key, clamped);
+                if (clamped != value) {
+                    Log.w(TAG, key + " = " + clamped + " (richiesto " + value + ", limitato a " + r[0] + "-" + r[1] + ")");
+                } else {
+                    Log.i(TAG, key + " = " + value);
+                }
+            } else {
+                Log.w(TAG, "chiave sconosciuta ignorata: " + key);
             }
+        }
+        if (ex.getBoolean("dump", false)) {
+            // apply() aggiorna subito la copia in memoria: il dump mostra anche le modifiche appena fatte.
+            for (String key : SfSettings.ALL_KEYS) Log.i(TAG, "dump: " + SfSettings.describe(key));
         }
         return ex.getBoolean("quit", false);
     }

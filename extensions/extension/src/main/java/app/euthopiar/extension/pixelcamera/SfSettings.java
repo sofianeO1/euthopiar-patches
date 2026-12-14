@@ -51,11 +51,49 @@ public final class SfSettings {
 
     static int integer(String key, int def) {
         SharedPreferences p = prefs();
+        int v;
         try {
-            return p == null ? def : p.getInt(key, def);
+            v = p == null ? def : p.getInt(key, def);
         } catch (Throwable t) {
-            return def;
+            v = def;
         }
+        // Anche un valore scritto a mano in euthopiar_sf.xml resta nell'intervallo valido.
+        int[] r = range(key);
+        return r == null ? v : Math.max(r[0], Math.min(r[1], v));
+    }
+
+    /** Chiavi booleane note. */
+    static boolean isBool(String key) {
+        return AI_ENABLED.equals(key) || ZOOM_AI.equals(key) || WB_FORCE.equals(key)
+                || VIEWER.equals(key) || TELE_CROP.equals(key);
+    }
+
+    /** Intervallo {min, max} delle chiavi intere note, null se la chiave non è intera. */
+    static int[] range(String key) {
+        if (AI_STRENGTH.equals(key) || WB_NEUTRAL.equals(key)) return new int[] {0, 100};
+        if (AI_ACCELERATOR.equals(key)) return new int[] {0, 2};
+        if (ZOOM_AI_THRESHOLD.equals(key)) return new int[] {15, 100};
+        return null;
+    }
+
+    static int defaultInt(String key) {
+        if (AI_STRENGTH.equals(key)) return AiEnhance.defaultStrength();
+        if (WB_NEUTRAL.equals(key)) return WhiteBalance.defaultStrength();
+        if (AI_ACCELERATOR.equals(key)) return AiRunner.defaultPreferred();
+        if (ZOOM_AI_THRESHOLD.equals(key)) return 30;
+        return 0;
+    }
+
+    static final String[] ALL_KEYS = {
+            AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
+    };
+
+    /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */
+    static String describe(String key) {
+        SharedPreferences p = prefs();
+        boolean custom = p != null && p.contains(key);
+        Object v = isBool(key) ? (Object) bool(key, true) : (Object) integer(key, defaultInt(key));
+        return key + " = " + v + (custom ? "" : " (predefinito)");
     }
 
     static void put(String key, Object value) {
