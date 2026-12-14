@@ -194,7 +194,9 @@ public final class AiEnhance {
             float s = strength() / 100f;
             // Con lo zoom digitale l'originale è solo un ritaglio ingrandito: il risultato AI vale di più.
             if (zoomMode) s = Math.max(s, 0.8f);
-            Bitmap out = enhance(src, s, zoomMode ? ZOOM : ENHANCE);
+            // Lo zoom AI lavora a metà risoluzione (come il miglioramento normale) ma con più forza: partire da un
+            // quarto di risoluzione buttava via dettagli veri e rendeva le scritte "dipinte".
+            Bitmap out = enhance(src, s, ENHANCE);
             Log.i(TAG, "zoom digitale " + zoom + "x, modalità " + (zoomMode ? "zoom AI" : "miglioramento"));
             src.recycle();
 
