@@ -50,7 +50,7 @@ public final class WhiteBalance {
 
     /** Chiamato subito prima di Gcam_StartShotCapture con i ShotParams dello scatto. */
     public static void apply(Object shotParams) {
-        if (shotParams == null || broken) return;
+        if (shotParams == null || broken || !SfSettings.bool(SfSettings.WB_FORCE, true)) return;
         try {
             synchronized (LOCK) {
                 if (latest == null) return;
@@ -64,7 +64,7 @@ public final class WhiteBalance {
     }
 
     /** Forza della correzione verso il neutro, 0-100. La patch sostituisce il valore con quello scelto. */
-    private static int strength() {
+    static int defaultStrength() {
         return 60;
     }
 
@@ -73,7 +73,7 @@ public final class WhiteBalance {
      * che corregge ancora dopo il driver. Qui spostiamo i guadagni verso il neutro: più blu, un po' meno rosso.
      */
     private static void neutralize(Object awbInfo) throws Exception {
-        float s = Math.max(0, Math.min(100, strength())) / 100f;
+        float s = Math.max(0, Math.min(100, SfSettings.integer(SfSettings.WB_NEUTRAL, defaultStrength()))) / 100f;
         if (s == 0f) return;
         Class<?> awbClass = awbInfo.getClass();
         long gainsPtr = (long) jni.getMethod("AwbInfo_rggb_gains_get", long.class, awbClass)

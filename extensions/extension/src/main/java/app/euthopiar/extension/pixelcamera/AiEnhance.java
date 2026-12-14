@@ -70,12 +70,18 @@ public final class AiEnhance {
     private static long sessionStartMs;
 
     /** Forza 0-100. La patch sostituisce il valore. 0 = spento. */
-    static int strength() {
+    /** Valore scelto in Morphe (la patch lo sostituisce). */
+    static int defaultStrength() {
         return 50;
     }
 
+    /** Forza attuale: dalle impostazioni SF patches, altrimenti quella scelta in Morphe. */
+    static int strength() {
+        return SfSettings.integer(SfSettings.AI_STRENGTH, defaultStrength());
+    }
+
     public static boolean enabled() {
-        return strength() > 0 && !broken;
+        return SfSettings.bool(SfSettings.AI_ENABLED, true) && strength() > 0 && !broken;
     }
 
     /** C'è almeno una foto recente ancora da migliorare o in elaborazione. */
@@ -190,7 +196,8 @@ public final class AiEnhance {
             if (src == null) throw new IllegalStateException("decodifica JPEG non riuscita");
 
             double zoom = digitalZoom(original);
-            boolean zoomMode = zoom >= ZOOM_THRESHOLD;
+            boolean zoomMode = SfSettings.bool(SfSettings.ZOOM_AI, true)
+                    && zoom >= SfSettings.integer(SfSettings.ZOOM_AI_THRESHOLD, (int) Math.round(ZOOM_THRESHOLD * 10)) / 10.0;
             float s = strength() / 100f;
             // Con lo zoom digitale l'originale è solo un ritaglio ingrandito: il risultato AI vale di più.
             if (zoomMode) s = Math.max(s, 0.8f);

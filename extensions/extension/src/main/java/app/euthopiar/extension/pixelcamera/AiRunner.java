@@ -30,7 +30,7 @@ final class AiRunner {
     private static final String TAG = "EuthopiarAI";
 
     /** Preferenza: 0 = NPU, 1 = GPU, 2 = CPU. La patch sostituisce il valore. */
-    static int preferred() {
+    static int defaultPreferred() {
         return 0;
     }
 
@@ -70,7 +70,7 @@ final class AiRunner {
 
     /** Crea il modello sul miglior acceleratore disponibile. */
     static AiRunner create(Context context, String asset) throws Exception {
-        int pref = preferred();
+        int pref = SfSettings.integer(SfSettings.AI_ACCELERATOR, defaultPreferred());
         Throwable last = null;
         if (pref <= 0 && !npuBroken) {
             try {

@@ -106,6 +106,7 @@ public final class LogicalCamera {
         Object result = CROP_RESULT.get();
         CROP_RESULT.remove();
         if (logicalCrop == null || logicalCrop.isEmpty()) return logicalCrop;
+        if (!SfSettings.bool(SfSettings.TELE_CROP, true)) return logicalCrop;
         String active = null;
         if (result != null) {
             if (android.os.Build.VERSION.SDK_INT >= 35) {
