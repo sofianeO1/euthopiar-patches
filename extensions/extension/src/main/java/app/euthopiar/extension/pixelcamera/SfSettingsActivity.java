@@ -26,7 +26,7 @@ import android.widget.TextView;
  * Per i test automatici accetta anche extra che cambiano un valore e chiudono la schermata, per esempio:
  *   ... --ez ai_enabled false --ei ai_strength 75 --ei ai_accelerator 1 --ez quit true
  * (chiavi: ai_enabled, ai_strength, ai_accelerator, zoom_ai, zoom_ai_threshold_x10, wb_force, wb_neutral,
- * viewer, tele_crop; --ez reset true riporta tutto ai valori scelti in Morphe).
+ * viewer, tele_crop, zoom_ratio; --ez reset true riporta tutto ai valori scelti in Morphe).
  * I valori interi fuori intervallo vengono limitati (ai_strength e wb_neutral 0-100, ai_accelerator 0-2,
  * zoom_ai_threshold_x10 15-100); chiavi sconosciute o di tipo sbagliato vengono ignorate con un avviso.
  * --ez dump true scrive in logcat (tag EuthopiarSF, righe "dump:") tutti i valori correnti.
@@ -116,6 +116,7 @@ public class SfSettingsActivity extends Activity {
 
         section(list, "Zoom");
         toggle(list, "Ritaglio corretto per il tele", "Evita lo zoom applicato due volte sul teleobiettivo.", SfSettings.TELE_CROP, true);
+        toggle(list, "Zoom come OnePlus (sperimentale)", "Chiede lo zoom al driver come l'app OnePlus: sceglie lui l'obiettivo e ritaglia la tele nel modo giusto. Riapri la fotocamera dopo il cambio.", SfSettings.ZOOM_RATIO, false);
 
         section(list, "Visualizzatore");
         toggle(list, "Animazione di elaborazione", "Foto sfocata con puntini mentre HDR+ e l'AI lavorano.", SfSettings.VIEWER, true);

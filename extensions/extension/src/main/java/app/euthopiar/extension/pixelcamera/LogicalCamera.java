@@ -107,6 +107,8 @@ public final class LogicalCamera {
         CROP_RESULT.remove();
         if (logicalCrop == null || logicalCrop.isEmpty()) return logicalCrop;
         if (!SfSettings.bool(SfSettings.TELE_CROP, true)) return logicalCrop;
+        // Con "zoom come OnePlus" il ritaglio dei risultati non è quello chiesto: si usa quello equivalente allo zoom.
+        if (SfZoom.enabled()) logicalCrop = SfZoom.syntheticCrop(result, logicalCrop);
         String active = null;
         if (result != null) {
             if (android.os.Build.VERSION.SDK_INT >= 35) {
@@ -208,7 +210,7 @@ public final class LogicalCamera {
     private static final Map<Class<?>, Method> READERS = new ConcurrentHashMap<>();
 
     /** Il risultato dell'app ha un metodo (CaptureResult.Key) -> Object: lo cerchiamo per tipo. */
-    private static Object readResultKey(Object result, CaptureResult.Key<?> key) throws Exception {
+    static Object readResultKey(Object result, CaptureResult.Key<?> key) throws Exception {
         Method reader = READERS.get(result.getClass());
         if (reader == null) {
             for (Method m : result.getClass().getMethods()) {
@@ -225,7 +227,7 @@ public final class LogicalCamera {
     }
 
     @SuppressLint("PrivateApi")
-    private static CameraManager cameraManager() throws Exception {
+    static CameraManager cameraManager() throws Exception {
         Context app = (Context) Class.forName("android.app.ActivityThread")
                 .getMethod("currentApplication").invoke(null);
         return app == null ? null : (CameraManager) app.getSystemService(Context.CAMERA_SERVICE);
