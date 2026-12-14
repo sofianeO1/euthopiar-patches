@@ -14,6 +14,14 @@ private const val MISSING = "CameraMetadata missing value for key-"
 private const val HELPER = "Lapp/euthopiar/extension/pixelcamera/SfColor;->characteristic(" +
     "Ljava/lang/Object;Landroid/hardware/camera2/CameraCharacteristics\$Key;Ljava/lang/Object;)Ljava/lang/Object;"
 
+private const val NOT_FOUND = "Physical camera with matching ID not found: "
+private const val PREFERRED = "Lapp/euthopiar/extension/pixelcamera/SfColor;->preferredPhysical(" +
+    "Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+
+private fun Method.hasNotFound(): Boolean = implementation?.instructions?.any {
+    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == NOT_FOUND
+} == true
+
 private fun Method.isCharacteristicGetter(): Boolean =
     returnType == "Ljava/lang/Object;" && parameterTypes.size == 1 &&
         parameterTypes[0].toString() == "Landroid/hardware/camera2/CameraCharacteristics\$Key;" &&
@@ -22,10 +30,11 @@ private fun Method.isCharacteristicGetter(): Boolean =
         } == true
 
 @Suppress("unused")
-val pixelCameraTeleColorsPatch = patch(
-    name = "Tele colors",
-    description = "Corregge rosso e blu invertiti nelle foto della tele (foto blu o arancioni): quando HDR+ " +
-        "elabora la tele riceve l'ordine giusto dei filtri colore del sensore. Si spegne da SF patches.",
+val pixelCameraPhysicalColorsPatch = patch(
+    name = "Physical camera colors",
+    description = "HDR+ usa i dati di colore veri dell'obiettivo che scatta (principale, grandangolo o tele) invece " +
+        "di quelli generici della camera logica 0: matrice colore, ordine dei filtri, livelli. Toglie la dominante " +
+        "giallo-verde e il rosso/blu invertito della tele. Si spegne da SF patches.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_PIXEL_CAMERA, COMPATIBILITY_PIXEL_CAMERA_CLONE)
@@ -34,6 +43,26 @@ val pixelCameraTeleColorsPatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
+        // 1) Scelta delle caratteristiche per HDR+: camera fisica dello scatto come preferita.
+        var selector: String? = null
+        classDefForEach { c -> if (selector == null && c.methods.any { it.hasNotFound() }) selector = c.type }
+        val selectorType = selector ?: throw IllegalStateException("Scelta della camera fisica non trovata.")
+        mutableClassDefBy(selectorType).methods.filter { it.hasNotFound() }.forEach { method ->
+            check(method.parameterTypes.size == 4) { "Scelta della camera fisica: parametri inattesi." }
+            val idType = method.parameterTypes[3].toString()
+            val impl = method.implementation!!
+            val first = impl.registerCount - 4
+            method.addInstructions(
+                0,
+                """
+                invoke-static/range { v$first .. v${first + 3} }, $PREFERRED
+                move-result-object v${first + 3}
+                check-cast v${first + 3}, $idType
+                """,
+            )
+        }
+
+        // 2) Lettore delle caratteristiche: dati di colore della camera logica sostituiti da quelli fisici.
         val owners = mutableListOf<String>()
         classDefForEach { c -> if (c.methods.any { it.isCharacteristicGetter() }) owners += c.type }
         check(owners.isNotEmpty()) { "Lettore delle caratteristiche fotocamera non trovato." }
