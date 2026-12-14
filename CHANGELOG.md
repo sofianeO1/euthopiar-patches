@@ -1,3 +1,9 @@
+## [1.41.4](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.3...v1.41.4) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** keep HDR+ metadata, Ultra HDR and Motion Photo in AI photos ([#38](https://github.com/sofianeO1/euthopiar-patches/issues/38)) ([ec6f109](https://github.com/sofianeO1/euthopiar-patches/commit/ec6f1095fc8b666527c37077809ec02db8fc5f8a))
+
 ## [1.41.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.2...v1.41.3) (2026-12-14)
 
 ### 🐛 Bug Fixes
