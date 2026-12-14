@@ -201,21 +201,29 @@ public final class AiEnhance {
             src.recycle();
 
             ByteArrayOutputStream jpeg = new ByteArrayOutputStream(original.length);
-            out.compress(Bitmap.CompressFormat.JPEG, 95, jpeg);
+            out.compress(Bitmap.CompressFormat.JPEG, 98, jpeg);
             out.recycle();
 
-            // EXIF dell'originale sulla nuova foto.
-            tmp = File.createTempFile("euthopiar_ai", ".jpg", context.getCacheDir());
-            try (FileOutputStream fo = new FileOutputStream(tmp)) {
-                jpeg.writeTo(fo);
-            }
-            copyExif(original, tmp);
-
-            try (OutputStream os = cr.openOutputStream(uri, "wt"); InputStream in = new java.io.FileInputStream(tmp)) {
-                if (os == null) throw new IllegalStateException("impossibile scrivere la foto");
-                byte[] buf = new byte[1 << 16];
-                int n;
-                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            // Si sostituisce solo l'immagine principale: restano EXIF, dati HDR+, Ultra HDR e Motion Photo.
+            byte[] spliced = JpegSplice.splice(original, jpeg.toByteArray());
+            if (spliced != null) {
+                try (OutputStream os = cr.openOutputStream(uri, "wt")) {
+                    if (os == null) throw new IllegalStateException("impossibile scrivere la foto");
+                    os.write(spliced);
+                }
+            } else {
+                Log.w(TAG, "struttura JPEG non riconosciuta: salvo senza i dati extra");
+                tmp = File.createTempFile("euthopiar_ai", ".jpg", context.getCacheDir());
+                try (FileOutputStream fo = new FileOutputStream(tmp)) {
+                    jpeg.writeTo(fo);
+                }
+                copyExif(original, tmp);
+                try (OutputStream os = cr.openOutputStream(uri, "wt"); InputStream in = new java.io.FileInputStream(tmp)) {
+                    if (os == null) throw new IllegalStateException("impossibile scrivere la foto");
+                    byte[] buf = new byte[1 << 16];
+                    int n;
+                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                }
             }
             Log.i(TAG, "foto " + id + " migliorata in " + (SystemClock.uptimeMillis() - t0) + " ms");
         } catch (Throwable t) {
