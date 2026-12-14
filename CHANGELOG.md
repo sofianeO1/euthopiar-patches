@@ -1,3 +1,9 @@
+## [1.46.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.1...v1.46.2) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** use the shooting physical camera's color data for HDR+ ([#47](https://github.com/sofianeO1/euthopiar-patches/issues/47)) ([e44300d](https://github.com/sofianeO1/euthopiar-patches/commit/e44300d99da997a519a92ba014a30f735e3036be))
+
 ## [1.46.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.0...v1.46.1) (2026-12-14)
 
 ### 🐛 Bug Fixes
