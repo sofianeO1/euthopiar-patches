@@ -1,3 +1,9 @@
+## [1.41.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.0...v1.41.1) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** keep real detail in AI zoom ([#35](https://github.com/sofianeO1/euthopiar-patches/issues/35)) ([a3defa2](https://github.com/sofianeO1/euthopiar-patches/commit/a3defa2906260bf2d702d80cbb96459503dad6aa))
+
 ## [1.41.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.40.0...v1.41.0) (2026-12-14)
 
 ### ✨ New Features
