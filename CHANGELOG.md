@@ -1,3 +1,9 @@
+## [1.43.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.43.0...v1.43.1) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** no double animation and no framing jump when opening ([#41](https://github.com/sofianeO1/euthopiar-patches/issues/41)) ([9adf32b](https://github.com/sofianeO1/euthopiar-patches/commit/9adf32b4055b5c653a7f39e7775196cec0b3763a))
+
 ## [1.43.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.42.0...v1.43.0) (2026-12-14)
 
 ### ✨ New Features
