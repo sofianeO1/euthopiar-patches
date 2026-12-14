@@ -1,3 +1,9 @@
+## [1.42.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.4...v1.42.0) (2026-12-14)
+
+### ✨ New Features
+
+* **pixel-camera:** open ready photos with a grow-from-thumbnail animation ([#39](https://github.com/sofianeO1/euthopiar-patches/issues/39)) ([b0b1cee](https://github.com/sofianeO1/euthopiar-patches/commit/b0b1cee85adaa75c88685e1998f40a6e0ac00944))
+
 ## [1.41.4](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.3...v1.41.4) (2026-12-14)
 
 ### 🐛 Bug Fixes
