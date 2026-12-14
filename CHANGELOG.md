@@ -1,3 +1,9 @@
+## [1.46.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.0...v1.46.1) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** swap red/blue CFA for tele, register zoom_ratio key ([#46](https://github.com/sofianeO1/euthopiar-patches/issues/46)) ([0dadff1](https://github.com/sofianeO1/euthopiar-patches/commit/0dadff1f8fcfc92feab1f333963e48295d1f798f)), closes [#44](https://github.com/sofianeO1/euthopiar-patches/issues/44)
+
 ## [1.46.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.45.1...v1.46.0) (2026-12-14)
 
 ### ✨ New Features
