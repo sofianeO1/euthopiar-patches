@@ -1,3 +1,9 @@
+## [1.41.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.1...v1.41.2) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** give HDR+ the tele own crop region ([#36](https://github.com/sofianeO1/euthopiar-patches/issues/36)) ([b86a36a](https://github.com/sofianeO1/euthopiar-patches/commit/b86a36af9b3b93e5d74a12a8ebdb45988243e5da))
+
 ## [1.41.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.41.0...v1.41.1) (2026-12-14)
 
 ### 🐛 Bug Fixes
