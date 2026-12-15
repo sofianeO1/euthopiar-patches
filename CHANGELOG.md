@@ -1,3 +1,9 @@
+## [1.52.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.2...v1.52.0) (2026-12-15)
+
+### ✨ New Features
+
+* **tools:** native offline ISP test (first real request) ([#57](https://github.com/sofianeO1/euthopiar-patches/issues/57)) ([a25e675](https://github.com/sofianeO1/euthopiar-patches/commit/a25e675e8ca54f3a5d09d59d78233bf9c5bd26fb))
+
 ## [1.51.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.1...v1.51.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
