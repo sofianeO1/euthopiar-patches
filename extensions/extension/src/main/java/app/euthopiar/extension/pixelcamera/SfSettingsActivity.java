@@ -26,7 +26,7 @@ import android.widget.TextView;
  * Per i test automatici accetta anche extra che cambiano un valore e chiudono la schermata, per esempio:
  *   ... --ez ai_enabled false --ei ai_strength 75 --ei ai_accelerator 1 --ez quit true
  * (chiavi: ai_enabled, ai_strength, ai_accelerator, zoom_ai, zoom_ai_threshold_x10, wb_force, wb_neutral,
- * viewer, tele_crop, zoom_ratio, physical_colors; --ez reset true riporta tutto ai valori scelti in Morphe).
+ * viewer, tele_crop, zoom_ratio, physical_colors, tele_cfa (-1 auto, 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR); --ez reset true riporta tutto ai valori scelti in Morphe).
  * I valori interi fuori intervallo vengono limitati (ai_strength e wb_neutral 0-100, ai_accelerator 0-2,
  * zoom_ai_threshold_x10 15-100); chiavi sconosciute o di tipo sbagliato vengono ignorate con un avviso.
  * --ez dump true scrive in logcat (tag EuthopiarSF, righe "dump:") tutti i valori correnti.
@@ -112,6 +112,7 @@ public class SfSettingsActivity extends Activity {
 
         section(list, "Colori");
         toggle(list, "Colori dall'obiettivo che scatta", "HDR+ usa la calibrazione colore vera dell'obiettivo (principale, grandangolo o tele) invece dei dati generici della camera 0.", SfSettings.PHYSICAL_COLORS, true);
+        teleCfa(list);
         toggle(list, "Bianco del telefono", "Usa il bilanciamento del bianco del driver OnePlus.", SfSettings.WB_FORCE, true);
         slider(list, "Correzione verso il neutro", SfSettings.WB_NEUTRAL, WhiteBalance.defaultStrength(), 0, 100, "%");
 
@@ -198,6 +199,30 @@ public class SfSettingsActivity extends Activity {
         }
         list.addView(g);
         TextView h = text("Se non funziona si passa da solo al successivo. Riapri la fotocamera dopo il cambio.", 12, false);
+        h.setTextColor(0xFF9E9E9E);
+        list.addView(h);
+    }
+
+    private void teleCfa(LinearLayout list) {
+        TextView label = text("Ordine colori della tele", 15, false);
+        label.setPadding(0, dp(12), 0, 0);
+        list.addView(label);
+        RadioGroup g = new RadioGroup(this);
+        g.setOrientation(RadioGroup.HORIZONTAL);
+        String[] names = {"Auto", "RGGB", "GRBG", "GBRG", "BGGR"};
+        int current = SfSettings.integer(SfSettings.TELE_CFA, -1);
+        for (int i = 0; i < names.length; i++) {
+            RadioButton r = new RadioButton(this);
+            r.setText(names[i]);
+            r.setTextColor(Color.WHITE);
+            r.setId(View.generateViewId());
+            final int value = i - 1;
+            r.setOnCheckedChangeListener((b, checked) -> { if (checked) SfSettings.put(SfSettings.TELE_CFA, value); });
+            g.addView(r);
+            if (value == current) r.setChecked(true);
+        }
+        list.addView(g);
+        TextView h = text("Se le foto della tele escono blu, prova un altro ordine. Auto usa quello dichiarato dal driver.", 12, false);
         h.setTextColor(0xFF9E9E9E);
         list.addView(h);
     }
