@@ -14,7 +14,7 @@
  *   in=  file RAW16 little-endian w*h (opzionale: senza, motivo di prova)
  *   meta=1  usa le caratteristiche della camera (tag standard) come metadati di configurazione
  *   settings=1  usa gli stessi metadati anche nella richiesta (invece di metadati vuoti)
- *   mode=   valore della modalità (anche esadecimale, es. 0x8001)
+ *   mode=   0..6 (indice tradotto dal servizio) oppure un OpMode diretto 0x8001..0x8009
  */
 #include <android/binder_ibinder.h>
 #include <android/binder_parcel.h>
@@ -263,7 +263,7 @@ static AHardwareBuffer *alloc(int w, int h, int fmt, uint64_t usage) {
 
 int main(int argc, char **argv) {
     int mode = 1, camera = 2, w = 4096, h = 3072;
-    const char *in_file = NULL, *out_dir = "/data/adb/offline_out", *proc = "com.oplus.camera";
+    const char *in_file = NULL, *out_dir = "/data/adb/offline_out";
     int use_meta = 0;
     for (int i = 1; i < argc; i++) {
         char *eq = strchr(argv[i], '=');
@@ -276,7 +276,6 @@ int main(int argc, char **argv) {
         else if (!strcmp(k, "h")) h = atoi(v);
         else if (!strcmp(k, "in")) in_file = v;
         else if (!strcmp(k, "out")) out_dir = v;
-        else if (!strcmp(k, "proc")) proc = v;
         else if (!strcmp(k, "meta")) use_meta = atoi(v);
         else if (!strcmp(k, "settings")) g_use_settings = atoi(v);
     }
@@ -356,16 +355,21 @@ int main(int argc, char **argv) {
         AIBinder_prepareTransaction(session, &d);
         AParcel_writeInt32(d, 1);
         int32_t s = begin(d);
-        AParcel_writeString(d, proc, (int32_t)strlen(proc));
+        /* Il primo campo è l'id della camera come testo: il servizio fa atoi() e lo usa come frameworkCameraId. */
+        AParcel_writeString(d, phys, (int32_t)strlen(phys));
         AParcel_writeInt32(d, 2);
         AParcel_writeInt32(d, 1);
         write_stream(d, 0, 1, w, h, FMT_RAW16, USAGE_CAMERA_READ, phys);
         AParcel_writeInt32(d, 1);
         write_stream(d, 1, 0, w, h, FMT_YUV, USAGE_CAMERA_WRITE, phys);
-        AParcel_writeInt32(d, mode);
+        /* mode: indice 0..6 che il servizio traduce in OpMode (0->0x8001, 1->0x8002, 2->0x8003, 3->0x8005,
+         * 4->0x8004, 5->0x8006, 6->0x8007). L'ultimo int, se diverso da 0, è l'OpMode usato direttamente. */
+        int index = mode >= 0x8000 ? 0 : mode;
+        int direct = mode >= 0x8000 ? mode : 0;
+        AParcel_writeInt32(d, index);
         AParcel_writeInt32(d, 1);
         write_metadata(d, 1);
-        AParcel_writeInt32(d, camera);
+        AParcel_writeInt32(d, direct);
         end(d, s);
         binder_status_t t = AIBinder_transact(session, 1, &d, &r, 0);
         int ok = t == STATUS_OK && status_of(r, "configurazione");
