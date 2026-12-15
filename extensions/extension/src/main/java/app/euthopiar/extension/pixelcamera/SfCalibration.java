@@ -10,22 +10,20 @@ import java.util.Map;
 /**
  * Calibrazione colore OnePlus per HDR+.
  *
- * Il driver del OnePlus 15 dichiara per ogni camera fisica:
- *  - referenceIlluminant1 = D65 e referenceIlluminant2 = Standard A, ma colorTransform1/2 sono le matrici dei file
- *    OnePlus /odm/etc/camera/dng/ColorMatrix1 (luce A, 2856 K, come le tabelle "D28") e ColorMatrix2 (D65):
- *    le etichette degli illuminanti sono invertite;
- *  - forwardMatrix1/2 uguali per tutte le camere (valori generici /128), non calibrati.
- * Così HDR+ sceglie la matrice sbagliata secondo la luce e converte i colori con una matrice generica.
+ * Il driver del OnePlus 15 dichiara per ogni camera fisica colorTransform1/2 uguali ai file OnePlus
+ * /odm/etc/camera/dng/ColorMatrix1/2 (illuminante 1 = D65, 2 = Standard A: le forward matrix calcolate con questa
+ * coppia sono le più plausibili), ma forwardMatrix1/2 uguali per tutte le camere (valori generici /128), non
+ * calibrati: HDR+ converte i colori con una matrice generica.
  *
- * Qui si danno a HDR+ le matrici OnePlus con gli illuminanti giusti (1 = A, 2 = D65) e le forward matrix calcolate
- * dalle stesse matrici (metodo DNG: FM = Bradford(illuminante -> D50) · inv(CM) · diag(neutro)).
+ * Qui si danno a HDR+ le forward matrix calcolate dalle matrici OnePlus di ogni obiettivo
+ * (metodo DNG: FM = Bradford(illuminante -> D50) · inv(CM) · diag(neutro)), con gli illuminanti del driver.
  */
 final class SfCalibration {
     private SfCalibration() {}
 
     private static final String TAG = "EuthopiarCalib";
 
-    /** ColorMatrix1 (luce A) e ColorMatrix2 (D65) da /odm/etc/camera/dng, per camera fisica. */
+    /** ColorMatrix1 (D65) e ColorMatrix2 (luce A) da /odm/etc/camera/dng, per camera fisica. */
     private static final Map<String, double[][]> CM = new HashMap<>();
 
     static {
@@ -57,10 +55,10 @@ final class SfCalibration {
         if (camera == null || !CM.containsKey(camera) || !enabled()) return null;
         try {
             if (key.equals(CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT1)) {
-                return CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
+                return CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT1_D65;
             }
             if (key.equals(CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT2)) {
-                return (byte) CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT1_D65;
+                return (byte) CameraCharacteristics.SENSOR_REFERENCE_ILLUMINANT1_STANDARD_A;
             }
             if (key.equals(CameraCharacteristics.SENSOR_COLOR_TRANSFORM1)) return transform(CM.get(camera)[0]);
             if (key.equals(CameraCharacteristics.SENSOR_COLOR_TRANSFORM2)) return transform(CM.get(camera)[1]);
@@ -76,7 +74,7 @@ final class SfCalibration {
         ColorSpaceTransform[] f = FM.get(camera);
         if (f == null) {
             double[][] cm = CM.get(camera);
-            double[] fm1 = forwardMatrix(cm[0], XYZ_A), fm2 = forwardMatrix(cm[1], XYZ_D65);
+            double[] fm1 = forwardMatrix(cm[0], XYZ_D65), fm2 = forwardMatrix(cm[1], XYZ_A);
             f = new ColorSpaceTransform[] {transform(fm1), transform(fm2)};
             FM.put(camera, f);
             Log.i(TAG, "camera " + camera + ": forward matrix calcolate " + java.util.Arrays.toString(fm1)
