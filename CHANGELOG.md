@@ -1,3 +1,9 @@
+## [1.51.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.0...v1.51.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** answer INTERFACE_TRANSACTION in the offline callback ([#55](https://github.com/sofianeO1/euthopiar-patches/issues/55)) ([4cc9a1d](https://github.com/sofianeO1/euthopiar-patches/commit/4cc9a1d232e6707510855a4f10b990b281780bfc))
+
 ## [1.51.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.50.0...v1.51.0) (2026-12-15)
 
 ### ✨ New Features
