@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T15:32:36",
-  "description": "## [1.51.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.1...v1.51.2) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **pixel-camera:** configureOfflineSession takes only the info parcelable ([#56](https://github.com/sofianeO1/euthopiar-patches/issues/56)) ([5d6efd7](https://github.com/sofianeO1/euthopiar-patches/commit/5d6efd7165fb80ea548b84b03fda1a07e3040b48))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.51.2/patches-1.51.2.mpp",
+  "created_at": "2026-12-15T15:59:34",
+  "description": "## [1.52.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.2...v1.52.0) (2026-12-15)\n\n### ✨ New Features\n\n* **tools:** native offline ISP test (first real request) ([#57](https://github.com/sofianeO1/euthopiar-patches/issues/57)) ([a25e675](https://github.com/sofianeO1/euthopiar-patches/commit/a25e675e8ca54f3a5d09d59d78233bf9c5bd26fb))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.52.0/patches-1.52.0.mpp",
   "signature_download_url": "",
-  "version": "1.51.2"
+  "version": "1.52.0"
 }
