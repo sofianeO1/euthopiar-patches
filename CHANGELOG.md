@@ -1,3 +1,9 @@
+## [1.49.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.48.0...v1.49.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** Snapdragon session mode like the OnePlus camera ([#50](https://github.com/sofianeO1/euthopiar-patches/issues/50)) ([f40e28a](https://github.com/sofianeO1/euthopiar-patches/commit/f40e28a4f81b39073e48a890596420cd5d4f131d))
+
 ## [1.48.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.47.0...v1.48.0) (2026-12-15)
 
 ### ✨ New Features
