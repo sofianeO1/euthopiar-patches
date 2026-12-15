@@ -39,7 +39,7 @@ public final class SfExtraKeys {
 
     static void apply(CaptureRequest.Builder builder) {
         String spec = SfSettings.string(SfSettings.EXTRA_KEYS, "");
-        if (SfSettings.bool(SfSettings.SNAPDRAGON_MODE, false)) {
+        if (SfSettings.bool(SfSettings.SNAPDRAGON_MODE, false) || SfIsp.enabled()) {
             // Come l'app OnePlus in modalità foto (chiavi di sessione viste nel suo log).
             spec = "com.oplus.camera.mode=s:photo_mode" + (spec.isEmpty() ? "" : ";" + spec);
         }

@@ -34,6 +34,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      # Programma nativo per il chip d'immagine Snapdragon (patch "ISP develop" della Pixel Camera).
+      - name: Build native tools
+        run: bash tools/offline-native/build-android.sh
+
       # Semantic release runs its own Gradle build command.
       # Only dev and main branch will generate a release as specified by .releaserc
       - name: Release

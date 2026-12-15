@@ -50,6 +50,7 @@ public final class WhiteBalance {
 
     /** Chiamato subito prima di Gcam_StartShotCapture con i ShotParams dello scatto. */
     public static void apply(Object shotParams) {
+        SfIsp.prepareShot(shotParams);
         if (shotParams == null || broken || !SfSettings.bool(SfSettings.WB_FORCE, true)) return;
         try {
             synchronized (LOCK) {
@@ -108,7 +109,7 @@ public final class WhiteBalance {
     }
 
     /** Ogni classe SWIG ha un metodo statico (Classe) -> long che restituisce il puntatore nativo. */
-    private static long pointer(Object swigObject) throws Exception {
+    static long pointer(Object swigObject) throws Exception {
         for (Method m : swigObject.getClass().getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
             if (Modifier.isStatic(m.getModifiers()) && m.getReturnType() == long.class

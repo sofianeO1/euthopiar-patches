@@ -80,8 +80,14 @@ public final class AiEnhance {
         return SfSettings.integer(SfSettings.AI_STRENGTH, defaultStrength());
     }
 
-    public static boolean enabled() {
+    /** Miglioramento AI attivo (la rete neurale). */
+    static boolean aiEnabled() {
         return SfSettings.bool(SfSettings.AI_ENABLED, true) && strength() > 0 && !broken;
+    }
+
+    /** C'è un passaggio dopo HDR+: AI e/o sviluppo sul chip d'immagine. */
+    public static boolean enabled() {
+        return aiEnabled() || SfIsp.enabled();
     }
 
     /** C'è almeno una foto recente ancora da migliorare o in elaborazione. */
@@ -120,7 +126,7 @@ public final class AiEnhance {
                 };
                 context.getContentResolver().registerContentObserver(
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer);
-                worker.post(AiEnhance::warmUp);
+                if (aiEnabled()) worker.post(AiEnhance::warmUp);
             }
         } catch (Throwable t) {
             Log.e(TAG, "avvio non riuscito: " + t);
@@ -194,6 +200,14 @@ public final class AiEnhance {
             o.inPreferredConfig = Bitmap.Config.ARGB_8888;
             Bitmap src = BitmapFactory.decodeByteArray(original, 0, original.length, o);
             if (src == null) throw new IllegalStateException("decodifica JPEG non riuscita");
+            // Sviluppo sul chip d'immagine: se riesce, l'immagine dell'ISP prende il posto di quella di HDR+.
+            Bitmap isp = SfIsp.develop(context, uri, src.getWidth(), src.getHeight());
+            boolean fromIsp = isp != null;
+            if (fromIsp) {
+                src.recycle();
+                src = isp;
+            }
+            if (!fromIsp && !aiEnabled()) return;
 
             double zoom = digitalZoom(original);
             boolean zoomMode = SfSettings.bool(SfSettings.ZOOM_AI, true)
@@ -203,9 +217,14 @@ public final class AiEnhance {
             if (zoomMode) s = Math.max(s, 0.8f);
             // Lo zoom AI lavora a metà risoluzione (come il miglioramento normale) ma con più forza: partire da un
             // quarto di risoluzione buttava via dettagli veri e rendeva le scritte "dipinte".
-            Bitmap out = enhance(src, s, ENHANCE);
-            Log.i(TAG, "zoom digitale " + zoom + "x, modalità " + (zoomMode ? "zoom AI" : "miglioramento"));
-            src.recycle();
+            Bitmap out;
+            if (aiEnabled()) {
+                out = enhance(src, s, ENHANCE);
+                Log.i(TAG, "zoom digitale " + zoom + "x, modalità " + (zoomMode ? "zoom AI" : "miglioramento"));
+                src.recycle();
+            } else {
+                out = src;
+            }
 
             ByteArrayOutputStream jpeg = new ByteArrayOutputStream(original.length);
             out.compress(Bitmap.CompressFormat.JPEG, 98, jpeg);

@@ -13,7 +13,7 @@ public final class SfSession {
     public static int operationMode(int appMode) {
         int forced = SfSettings.integer(SfSettings.SESSION_OP_MODE, 0);
         int mode = forced != 0 ? forced
-                : SfSettings.bool(SfSettings.SNAPDRAGON_MODE, false) && appMode == 0 ? 0x8001 : appMode;
+                : (SfSettings.bool(SfSettings.SNAPDRAGON_MODE, false) || SfIsp.enabled()) && appMode == 0 ? 0x8001 : appMode;
         if (mode != appMode) Log.i("EuthopiarSession", "modalità di sessione " + appMode + " -> 0x" + Integer.toHexString(mode));
         return mode;
     }
