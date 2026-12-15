@@ -1,3 +1,9 @@
+## [1.50.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.49.1...v1.50.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** probe for the Snapdragon offline camera service ([#52](https://github.com/sofianeO1/euthopiar-patches/issues/52)) ([2ea5bbc](https://github.com/sofianeO1/euthopiar-patches/commit/2ea5bbc179306b442c53ebc0d878d31d99957ca3))
+
 ## [1.49.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.49.0...v1.49.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
