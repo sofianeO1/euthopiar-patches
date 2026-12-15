@@ -34,6 +34,10 @@ public final class SfSettings {
     static final String WB_SWAP_RB = "wb_swap_rb";
     /** Chiavi extra per il driver (vedi SfExtraKeys). */
     static final String EXTRA_KEYS = "extra_keys";
+    /** Sessione come l'app OnePlus: modalità del driver 0x8001 e com.oplus.camera.mode = photo_mode. */
+    static final String SNAPDRAGON_MODE = "snapdragon_mode";
+    /** Modalità di sessione del driver forzata (0 = quella dell'app; 32769 = 0x8001 come OnePlus). */
+    static final String SESSION_OP_MODE = "session_op_mode";
 
     private static SharedPreferences prefs;
 
@@ -97,12 +101,12 @@ public final class SfSettings {
     static boolean isBool(String key) {
         return AI_ENABLED.equals(key) || ZOOM_AI.equals(key) || WB_FORCE.equals(key)
                 || VIEWER.equals(key) || TELE_CROP.equals(key) || ZOOM_RATIO.equals(key) || PHYSICAL_COLORS.equals(key)
-                || WB_SWAP_RB.equals(key);
+                || WB_SWAP_RB.equals(key) || SNAPDRAGON_MODE.equals(key);
     }
 
     /** Valore predefinito delle chiavi booleane (tutte accese tranne lo zoom sperimentale). */
     static boolean defaultBool(String key) {
-        return !ZOOM_RATIO.equals(key) && !WB_SWAP_RB.equals(key);
+        return !ZOOM_RATIO.equals(key) && !WB_SWAP_RB.equals(key) && !SNAPDRAGON_MODE.equals(key);
     }
 
     /** Intervallo {min, max} delle chiavi intere note, null se la chiave non è intera. */
@@ -111,6 +115,7 @@ public final class SfSettings {
         if (AI_ACCELERATOR.equals(key)) return new int[] {0, 2};
         if (ZOOM_AI_THRESHOLD.equals(key)) return new int[] {15, 100};
         if (TELE_CFA.equals(key) || CFA_CAM2.equals(key) || CFA_CAM3.equals(key)) return new int[] {-1, 3};
+        if (SESSION_OP_MODE.equals(key)) return new int[] {0, 65535};
         return null;
     }
 
@@ -126,6 +131,7 @@ public final class SfSettings {
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
             ZOOM_RATIO, PHYSICAL_COLORS, TELE_CFA, CFA_CAM2, CFA_CAM3, WB_SWAP_RB, EXTRA_KEYS,
+            SNAPDRAGON_MODE, SESSION_OP_MODE,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */
