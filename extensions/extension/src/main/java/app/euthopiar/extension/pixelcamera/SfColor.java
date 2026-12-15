@@ -102,6 +102,26 @@ public final class SfColor {
     /** Chiamato al ritorno del lettore delle caratteristiche dell'app (oggetto, chiave, valore). */
     public static Object characteristic(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key == null || !COLOR_KEYS.contains(key)) return value;
+        Object v = physicalValue(chars, key, value);
+        if (Boolean.TRUE.equals(BUSY.get())) return v;
+        BUSY.set(true);
+        try {
+            String cam = cameraOf(chars);
+            if (cam == null) cam = LogicalCamera.lastActive();
+            Object c = SfCalibration.override(key, cam, v);
+            if (c != null) {
+                Log.i(TAG, key.getName() + ": calibrazione OnePlus della camera " + cam);
+                return c;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "calibrazione non applicata: " + t);
+        } finally {
+            BUSY.remove();
+        }
+        return v;
+    }
+
+    private static Object physicalValue(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)
                 && !Boolean.TRUE.equals(BUSY.get())) {
             BUSY.set(true);

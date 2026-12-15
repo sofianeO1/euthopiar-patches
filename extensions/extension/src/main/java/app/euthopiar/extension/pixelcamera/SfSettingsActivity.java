@@ -125,6 +125,7 @@ public class SfSettingsActivity extends Activity {
         section(list, "Colori");
         toggle(list, "Colori dall'obiettivo che scatta", "HDR+ usa la calibrazione colore vera dell'obiettivo (principale, grandangolo o tele) invece dei dati generici della camera 0.", SfSettings.PHYSICAL_COLORS, true);
         teleCfa(list);
+        toggle(list, "Calibrazione colore OnePlus", "Usa le matrici colore OnePlus con gli illuminanti giusti e matrici di conversione calcolate per ogni obiettivo (il driver le dichiara invertite e generiche).", SfSettings.OP_CALIBRATION, true);
         cfaChoice(list, "Ordine colori della principale", SfSettings.CFA_CAM2);
         cfaChoice(list, "Ordine colori del grandangolo", SfSettings.CFA_CAM3);
         toggle(list, "Scambia rosso e blu nel bianco", "Prova: inverte i guadagni rosso e blu del bilanciamento del driver.", SfSettings.WB_SWAP_RB, false);
