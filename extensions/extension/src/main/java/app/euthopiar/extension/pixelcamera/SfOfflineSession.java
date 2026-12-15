@@ -72,7 +72,8 @@ public final class SfOfflineSession {
         Log.i(TAG, r.toString());
         try {
             new File(dir).mkdirs();
-            try (FileOutputStream f = new FileOutputStream(new File(dir, "sessione.txt"))) {
+            String file = "sessione_in" + Integer.toHexString(in) + "_out" + Integer.toHexString(out) + ".txt";
+            try (FileOutputStream f = new FileOutputStream(new File(dir, file))) {
                 f.write(r.toString().getBytes("UTF-8"));
             }
         } catch (Throwable ignored) {
@@ -237,7 +238,12 @@ public final class SfOfflineSession {
         }
 
         @Override
-        protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+        protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws android.os.RemoteException {
+            // Transazioni di sistema (descrittore, ping, dump...): le gestisce Binder. Il servizio chiede il
+            // descrittore (INTERFACE_TRANSACTION) per riconoscere il callback.
+            if (code > 0xffffff || code == INTERFACE_TRANSACTION) {
+                return super.onTransact(code, data, reply, flags);
+            }
             if (code == 0xffffff) {
                 reply.writeInt(0);
                 reply.writeInt(VERSION);
