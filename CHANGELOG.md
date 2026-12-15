@@ -1,3 +1,9 @@
+## [1.51.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.50.0...v1.51.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** offline session open/configure/close test ([#54](https://github.com/sofianeO1/euthopiar-patches/issues/54)) ([28f2c1f](https://github.com/sofianeO1/euthopiar-patches/commit/28f2c1f8922fb1b8536b7e41d858b5fc536086d4))
+
 ## [1.50.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.49.1...v1.50.0) (2026-12-15)
 
 ### ✨ New Features
