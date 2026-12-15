@@ -108,6 +108,7 @@ public final class LogicalCamera {
 
     public static void rememberResult(Object result) {
         CROP_RESULT.set(result);
+        SfIsp.remember(result);
     }
 
     public static android.graphics.Rect physicalCrop(android.graphics.Rect logicalCrop) {
