@@ -7,16 +7,22 @@
  * Interfaccia ricostruita da vendor.qti.hardware.camera.offlinecamera-V3-ndk.so (vedi docs/snapdragon-offline.md).
  *
  * Compilazione in Termux (pkg install clang):
- *   clang -O2 -o offline_test offline_test.c -lbinder_ndk -lnativewindow -llog
+ *   clang --target=aarch64-linux-android34 -O2 -o offline_test offline_test.c -lbinder_ndk -lnativewindow -lcamera2ndk -ldl -llog
  *   (se il linker non trova le librerie: aggiungi -L/system/lib64)
  * Uso (root):
  *   su -c "./offline_test mode=1 camera=2 w=4096 h=3072 in=raw.bin out=/data/adb/offline_out"
  *   in=  file RAW16 little-endian w*h (opzionale: senza, motivo di prova)
+ *   meta=1  usa le caratteristiche della camera (tag standard) come metadati di configurazione
+ *   settings=1  usa gli stessi metadati anche nella richiesta (invece di metadati vuoti)
+ *   mode=   valore della modalità (anche esadecimale, es. 0x8001)
  */
 #include <android/binder_ibinder.h>
 #include <android/binder_parcel.h>
 #include <android/binder_status.h>
 #include <android/hardware_buffer.h>
+#include <camera/NdkCameraManager.h>
+#include <camera/NdkCameraMetadata.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <pthread.h>
@@ -53,6 +59,50 @@ const native_handle_t *AHardwareBuffer_getNativeHandle(const AHardwareBuffer *bu
 #define USAGE_CAMERA_READ 0x40000ULL    /* GRALLOC_USAGE_HW_CAMERA_READ */
 #define USAGE_CAMERA_WRITE 0x20000ULL   /* GRALLOC_USAGE_HW_CAMERA_WRITE */
 
+/* ---------- metadati: caratteristiche della camera in un camera_metadata_t ---------- */
+typedef void camera_metadata_t;
+static camera_metadata_t *(*p_allocate)(size_t, size_t);
+static int (*p_add)(camera_metadata_t *, uint32_t, const void *, size_t);
+static size_t (*p_size)(const camera_metadata_t *);
+static const uint8_t *g_meta = NULL;
+static size_t g_meta_size = 0;
+static int g_use_settings = 0;
+
+static void build_metadata(const char *camera) {
+    void *lib = dlopen("libcamera_metadata.so", RTLD_NOW);
+    if (!lib) { printf("libcamera_metadata non caricata: %s\n", dlerror()); return; }
+    p_allocate = (camera_metadata_t * (*)(size_t, size_t)) dlsym(lib, "allocate_camera_metadata");
+    p_add = (int (*)(camera_metadata_t *, uint32_t, const void *, size_t))dlsym(lib, "add_camera_metadata_entry");
+    p_size = (size_t(*)(const camera_metadata_t *))dlsym(lib, "get_camera_metadata_size");
+    if (!p_allocate || !p_add || !p_size) { printf("funzioni metadati mancanti\n"); return; }
+    ACameraManager *mgr = ACameraManager_create();
+    ACameraMetadata *chars = NULL;
+    if (ACameraManager_getCameraCharacteristics(mgr, camera, &chars) != ACAMERA_OK || !chars) {
+        printf("caratteristiche camera %s non lette\n", camera);
+        return;
+    }
+    int32_t n = 0;
+    const uint32_t *tags = NULL;
+    ACameraMetadata_getAllTags(chars, &n, &tags);
+    static const size_t tsize[] = {1, 4, 4, 8, 8, 8};
+    size_t data = 0;
+    for (int i = 0; i < n; i++) {
+        ACameraMetadata_const_entry e;
+        if (ACameraMetadata_getConstEntry(chars, tags[i], &e) == ACAMERA_OK && e.type < 6) data += e.count * tsize[e.type] + 8;
+    }
+    camera_metadata_t *m = p_allocate((size_t)n, data);
+    int added = 0, skipped = 0;
+    for (int i = 0; i < n; i++) {
+        ACameraMetadata_const_entry e;
+        if (ACameraMetadata_getConstEntry(chars, tags[i], &e) != ACAMERA_OK) continue;
+        if (p_add(m, e.tag, e.data.u8, e.count) == 0) added++; else skipped++;
+    }
+    g_meta = (const uint8_t *)m;
+    g_meta_size = p_size(m);
+    printf("metadati camera %s: %d tag aggiunti, %d saltati (vendor), %zu byte\n", camera, added, skipped, g_meta_size);
+    fflush(stdout);
+}
+
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_cond = PTHREAD_COND_INITIALIZER;
 static int g_results = 0, g_notifies = 0;
@@ -80,11 +130,12 @@ static void end(AParcel *p, int32_t s) {
     AParcel_setDataPosition(p, e);
 }
 
-/* CameraMetadata { byte[] metadata } con un camera_metadata_t vuoto. */
-static void write_empty_metadata(AParcel *p) {
+/* CameraMetadata { byte[] metadata }: le caratteristiche (se meta=1) o un camera_metadata_t vuoto. */
+static void write_metadata(AParcel *p, int use) {
     uint32_t h[12] = {48, 1, 0, 0, 0, 48, 0, 0, 48, 0, 0xffffffff, 0xffffffff};
     int32_t s = begin(p);
-    AParcel_writeByteArray(p, (const int8_t *)h, sizeof h);
+    if (use && g_meta) AParcel_writeByteArray(p, (const int8_t *)g_meta, (int32_t)g_meta_size);
+    else AParcel_writeByteArray(p, (const int8_t *)h, sizeof h);
     end(p, s);
 }
 
@@ -147,7 +198,7 @@ static void write_frame_info(AParcel *p, int stream, int64_t id, const native_ha
     write_stream_buffer(p, stream, id, h);
     AParcel_writeInt32(p, frame);
     AParcel_writeInt32(p, 1);
-    write_empty_metadata(p);
+    write_metadata(p, g_use_settings);
     end(p, s);
 }
 
@@ -213,6 +264,7 @@ static AHardwareBuffer *alloc(int w, int h, int fmt, uint64_t usage) {
 int main(int argc, char **argv) {
     int mode = 1, camera = 2, w = 4096, h = 3072;
     const char *in_file = NULL, *out_dir = "/data/adb/offline_out", *proc = "com.oplus.camera";
+    int use_meta = 0;
     for (int i = 1; i < argc; i++) {
         char *eq = strchr(argv[i], '=');
         if (!eq) continue;
@@ -225,9 +277,16 @@ int main(int argc, char **argv) {
         else if (!strcmp(k, "in")) in_file = v;
         else if (!strcmp(k, "out")) out_dir = v;
         else if (!strcmp(k, "proc")) proc = v;
+        else if (!strcmp(k, "meta")) use_meta = atoi(v);
+        else if (!strcmp(k, "settings")) g_use_settings = atoi(v);
     }
     mkdir(out_dir, 0755);
-    msg("modo %d, camera %d, %dx%d, ingresso %s", mode, camera, w, h, in_file ? in_file : "(motivo di prova)");
+    if (use_meta) {
+        char cam[8];
+        snprintf(cam, sizeof cam, "%d", camera);
+        build_metadata(cam);
+    }
+    msg("modo 0x%x, camera %d, %dx%d, ingresso %s", mode, camera, w, h, in_file ? in_file : "(motivo di prova)");
 
     ABinderProcess_setThreadPoolMaxThreadCount(2);
     ABinderProcess_startThreadPool();
@@ -305,7 +364,7 @@ int main(int argc, char **argv) {
         write_stream(d, 1, 0, w, h, FMT_YUV, USAGE_CAMERA_WRITE, phys);
         AParcel_writeInt32(d, mode);
         AParcel_writeInt32(d, 1);
-        write_empty_metadata(d);
+        write_metadata(d, 1);
         AParcel_writeInt32(d, camera);
         end(d, s);
         binder_status_t t = AIBinder_transact(session, 1, &d, &r, 0);
@@ -354,7 +413,7 @@ int main(int argc, char **argv) {
         AHardwareBuffer_Planes planes;
         if (AHardwareBuffer_lockPlanes(bout, AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, -1, NULL, &planes) == 0) {
             char path[512];
-            snprintf(path, sizeof path, "%s/uscita_mode%d_%dx%d.nv", out_dir, mode, w, h);
+            snprintf(path, sizeof path, "%s/uscita_mode%x_meta%d_set%d_%dx%d.nv", out_dir, mode, use_meta, g_use_settings, w, h);
             FILE *f = fopen(path, "wb");
             long nonzero = 0;
             for (int y = 0; y < h && f; y++) {
