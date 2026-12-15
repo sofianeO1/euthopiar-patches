@@ -61,9 +61,10 @@ public final class SfOfflineProbe {
             }
             line(out, "servizio: " + (b == null ? "NON TROVATO (SELinux o non registrato)" : "trovato"));
             if (b == null) return out.toString();
-            line(out, "descrittore: " + safe(() -> b.getInterfaceDescriptor()));
-            line(out, "versione interfaccia: " + safe(() -> String.valueOf(readInt(b, 0xffffff))));
-            line(out, "hash interfaccia: " + safe(() -> readString(b, 0xfffffe)));
+            final IBinder svc = b;
+            line(out, "descrittore: " + safe(() -> svc.getInterfaceDescriptor()));
+            line(out, "versione interfaccia: " + safe(() -> String.valueOf(readInt(svc, 0xffffff))));
+            line(out, "hash interfaccia: " + safe(() -> readString(svc, 0xfffffe)));
 
             // 1: getSupportedOpModes -> int[]
             Parcel data = Parcel.obtain(), reply = Parcel.obtain();
