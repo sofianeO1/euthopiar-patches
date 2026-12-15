@@ -1,3 +1,9 @@
+## [1.47.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.2...v1.47.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** runtime override of the tele color filter order ([#48](https://github.com/sofianeO1/euthopiar-patches/issues/48)) ([2ed7f89](https://github.com/sofianeO1/euthopiar-patches/commit/2ed7f89a1b697fc4ce5709a6e58133c2c9867255))
+
 ## [1.46.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.1...v1.46.2) (2026-12-14)
 
 ### 🐛 Bug Fixes
