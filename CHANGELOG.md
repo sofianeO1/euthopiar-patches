@@ -1,3 +1,9 @@
+## [1.49.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.49.0...v1.49.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** skip invalid frames before BurstCurator (5x crash) ([#51](https://github.com/sofianeO1/euthopiar-patches/issues/51)) ([052c0db](https://github.com/sofianeO1/euthopiar-patches/commit/052c0db87782b825d729ef14b9c6d4e930c2216f))
+
 ## [1.49.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.48.0...v1.49.0) (2026-12-15)
 
 ### ✨ New Features
