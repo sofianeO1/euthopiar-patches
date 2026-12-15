@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.54.1** (`main`) · **58 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.55.0** (`main`) · **60 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -79,6 +79,7 @@
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Force CPU frame merge** | Unisce i fotogrammi di HDR+ sulla CPU. Sui telefoni Qualcomm la fusione su GPU fallisce e HDR+ usa un solo fotogramma, con foto impastate e senza dettagli. Modifica libgcastartup.so (solo arm64): serve l'installazione normale, non montata. |
 | **Frame quality crash fix** | Evita il crash a 5x (libsmartcapture_native, thread frame-qual): i fotogrammi con il piano colore vuoto non vengono più passati al modulo Google che valuta i fotogrammi. |
+| **ISP develop** | Sviluppa il RAW fuso da HDR+ sul chip d'immagine Snapdragon (Spectra ISP, servizio offline Qualcomm) con la taratura OnePlus, invece che con lo sviluppo di HDR+. Si accende da SF patches ("Sviluppo sul chip d'immagine"); serve il root. Per ora solo foto 1x a piena risoluzione. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OnePlus zoom ratio** | Prepara lo "zoom come OnePlus": tutte le impostazioni delle richieste di scatto passano da un controllo che, se l'opzione è accesa in SF patches, trasforma il ritaglio dello zoom in zoom ratio (come fa l'app OnePlus), così il driver sceglie l'obiettivo e ritaglia la tele correttamente. Spenta di default: senza l'opzione attiva non cambia niente. |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |
@@ -111,6 +112,7 @@
 | **Fix RAW buffers** | La Pixel Camera chiede i fotogrammi RAW del sensore anche come texture GPU, combinazione che il telefono rifiuta ("Failed to allocate ... format 37"): HDR+ non riceve fotogrammi e la foto non viene salvata. Questa patch toglie l'uso GPU solo dai buffer RAW. |
 | **Force CPU frame merge** | Unisce i fotogrammi di HDR+ sulla CPU. Sui telefoni Qualcomm la fusione su GPU fallisce e HDR+ usa un solo fotogramma, con foto impastate e senza dettagli. Modifica libgcastartup.so (solo arm64): serve l'installazione normale, non montata. |
 | **Frame quality crash fix** | Evita il crash a 5x (libsmartcapture_native, thread frame-qual): i fotogrammi con il piano colore vuoto non vengono più passati al modulo Google che valuta i fotogrammi. |
+| **ISP develop** | Sviluppa il RAW fuso da HDR+ sul chip d'immagine Snapdragon (Spectra ISP, servizio offline Qualcomm) con la taratura OnePlus, invece che con lo sviluppo di HDR+. Si accende da SF patches ("Sviluppo sul chip d'immagine"); serve il root. Per ora solo foto 1x a piena risoluzione. |
 | **Interface size** | Rimpicciolisce l'interfaccia della fotocamera (pulsanti, testi, cursori) se sembra troppo grande sul tuo schermo. Cambia solo la fotocamera, non il resto del telefono.<br><sub>Options: Dimensione interfaccia</sub> |
 | **OnePlus zoom ratio** | Prepara lo "zoom come OnePlus": tutte le impostazioni delle richieste di scatto passano da un controllo che, se l'opzione è accesa in SF patches, trasforma il ritaglio dello zoom in zoom ratio (come fa l'app OnePlus), così il driver sceglie l'obiettivo e ritaglia la tele correttamente. Spenta di default: senza l'opzione attiva non cambia niente. |
 | **OpenCL diagnostics** | Diagnostica: all'avvio prova a caricare OpenCL e scrive nel log (tag EuthopiarOpenCL) il motivo esatto se il telefono lo rifiuta. Se il caricamento riesce, la libreria resta disponibile per HDR+. |

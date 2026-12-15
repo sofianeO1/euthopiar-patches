@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.54.1",
+  "version": "1.55.0",
   "patches": [
     {
       "name": "AI enhance",
@@ -708,6 +708,65 @@
     {
       "name": "Frame quality crash fix",
       "description": "Evita il crash a 5x (libsmartcapture_native, thread frame-qual): i fotogrammi con il piano colore vuoto non vengono più passati al modulo Google che valuta i fotogrammi.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.GoogleCamera",
+          "name": "Pixel Camera",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.google.android.GoogleCameraEng",
+          "name": "Pixel Camera (clone)",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "11.3.038.1025013078.20",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "ISP develop",
+      "description": "Sviluppa il RAW fuso da HDR+ sul chip d'immagine Snapdragon (Spectra ISP, servizio offline Qualcomm) con la taratura OnePlus, invece che con lo sviluppo di HDR+. Si accende da SF patches (\"Sviluppo sul chip d'immagine\"); serve il root. Per ora solo foto 1x a piena risoluzione.",
       "default": true,
       "category": null,
       "compatiblePackages": [

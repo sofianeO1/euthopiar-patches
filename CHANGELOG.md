@@ -1,3 +1,9 @@
+## [1.55.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.54.1...v1.55.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** develop the HDR+ merged RAW on the Snapdragon ISP ([#62](https://github.com/sofianeO1/euthopiar-patches/issues/62)) ([fccbb1a](https://github.com/sofianeO1/euthopiar-patches/commit/fccbb1ac7f136bd178f914f0de60f1720e970b24))
+
 ## [1.54.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.54.0...v1.54.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
