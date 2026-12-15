@@ -1,3 +1,9 @@
+## [1.54.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.53.1...v1.54.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** OnePlus color calibration for HDR+ ([#60](https://github.com/sofianeO1/euthopiar-patches/issues/60)) ([4a04eac](https://github.com/sofianeO1/euthopiar-patches/commit/4a04eacf31693485fe3ae2e6dc11c74685930a8e))
+
 ## [1.53.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.53.0...v1.53.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
