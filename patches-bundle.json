@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T16:12:14",
-  "description": "## [1.53.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.52.0...v1.53.0) (2026-12-15)\n\n### ✨ New Features\n\n* **tools:** offline_test can send real camera metadata ([#58](https://github.com/sofianeO1/euthopiar-patches/issues/58)) ([4c29c49](https://github.com/sofianeO1/euthopiar-patches/commit/4c29c4961bad622ab5721b8d3c5a6f68bb42ca34))",
-  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.53.0/patches-1.53.0.mpp",
+  "created_at": "2026-12-15T16:22:27",
+  "description": "## [1.53.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.53.0...v1.53.1) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **tools:** correct meaning of the offline configure fields ([#59](https://github.com/sofianeO1/euthopiar-patches/issues/59)) ([c917b34](https://github.com/sofianeO1/euthopiar-patches/commit/c917b34d4fa9248fb0fd057d12f2c3f289e1a1ff))",
+  "download_url": "https://github.com/sofianeO1/euthopiar-patches/releases/download/v1.53.1/patches-1.53.1.mpp",
   "signature_download_url": "",
-  "version": "1.53.0"
+  "version": "1.53.1"
 }
