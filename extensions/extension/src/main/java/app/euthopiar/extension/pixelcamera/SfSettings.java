@@ -27,6 +27,8 @@ public final class SfSettings {
     static final String TELE_CROP = "tele_crop";
     static final String ZOOM_RATIO = "zoom_ratio";
     static final String PHYSICAL_COLORS = "physical_colors";
+    /** Ordine dei filtri colore forzato per la tele: -1 automatico, 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR. */
+    static final String TELE_CFA = "tele_cfa";
 
     private static SharedPreferences prefs;
 
@@ -80,6 +82,7 @@ public final class SfSettings {
         if (AI_STRENGTH.equals(key) || WB_NEUTRAL.equals(key)) return new int[] {0, 100};
         if (AI_ACCELERATOR.equals(key)) return new int[] {0, 2};
         if (ZOOM_AI_THRESHOLD.equals(key)) return new int[] {15, 100};
+        if (TELE_CFA.equals(key)) return new int[] {-1, 3};
         return null;
     }
 
@@ -88,12 +91,13 @@ public final class SfSettings {
         if (WB_NEUTRAL.equals(key)) return WhiteBalance.defaultStrength();
         if (AI_ACCELERATOR.equals(key)) return AiRunner.defaultPreferred();
         if (ZOOM_AI_THRESHOLD.equals(key)) return 30;
+        if (TELE_CFA.equals(key)) return -1;
         return 0;
     }
 
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
-            ZOOM_RATIO, PHYSICAL_COLORS,
+            ZOOM_RATIO, PHYSICAL_COLORS, TELE_CFA,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */

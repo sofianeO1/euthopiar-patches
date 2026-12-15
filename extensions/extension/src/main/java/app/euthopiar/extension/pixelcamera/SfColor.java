@@ -102,6 +102,13 @@ public final class SfColor {
     /** Chiamato al ritorno del lettore delle caratteristiche dell'app (oggetto, chiave, valore). */
     public static Object characteristic(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key == null || !COLOR_KEYS.contains(key)) return value;
+        if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)) {
+            int forced = SfSettings.integer(SfSettings.TELE_CFA, -1);
+            if (forced >= 0 && "4".equals(LogicalCamera.lastActive())) {
+                Log.i(TAG, "tele: ordine dei filtri colore forzato a " + forced + " (dichiarato " + value + ")");
+                return forced;
+            }
+        }
         if (Boolean.TRUE.equals(BUSY.get())) return value;
         BUSY.set(true);
         try {
