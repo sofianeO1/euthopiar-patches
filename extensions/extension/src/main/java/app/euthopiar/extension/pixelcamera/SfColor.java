@@ -102,11 +102,20 @@ public final class SfColor {
     /** Chiamato al ritorno del lettore delle caratteristiche dell'app (oggetto, chiave, valore). */
     public static Object characteristic(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key == null || !COLOR_KEYS.contains(key)) return value;
-        if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)) {
-            int forced = SfSettings.integer(SfSettings.TELE_CFA, -1);
-            if (forced >= 0 && "4".equals(LogicalCamera.lastActive())) {
-                Log.i(TAG, "tele: ordine dei filtri colore forzato a " + forced + " (dichiarato " + value + ")");
-                return forced;
+        if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)
+                && !Boolean.TRUE.equals(BUSY.get())) {
+            BUSY.set(true);
+            try {
+                String cam = cameraOf(chars);
+                String k = SfSettings.cfaKey(cam);
+                int forced = k == null ? -1 : SfSettings.integer(k, -1);
+                Log.i(TAG, "ordine filtri colore letto: camera " + cam + ", dichiarato " + value
+                        + (forced >= 0 ? ", forzato a " + forced : ""));
+                if (forced >= 0) return forced;
+            } catch (Throwable t) {
+                Log.w(TAG, "ordine filtri colore non forzato: " + t);
+            } finally {
+                BUSY.remove();
             }
         }
         if (Boolean.TRUE.equals(BUSY.get())) return value;
@@ -129,6 +138,46 @@ public final class SfColor {
         } finally {
             BUSY.remove();
         }
+    }
+
+    /**
+     * Camera fisica che l'oggetto caratteristiche rappresenta: per una camera logica quella che sta scattando,
+     * altrimenti quella con la stessa focale.
+     */
+    private static String cameraOf(Object chars) throws Exception {
+        String logical = logicalId(chars);
+        if (!logical.isEmpty()) return LogicalCamera.lastActive();
+        float own = focalOf(chars);
+        CameraManager m = LogicalCamera.cameraManager();
+        if (m == null || own <= 0f) return null;
+        Set<String> ids = new HashSet<>();
+        for (String id : m.getCameraIdList()) {
+            ids.add(id);
+            ids.addAll(m.getCameraCharacteristics(id).getPhysicalCameraIds());
+        }
+        String best = null;
+        for (String id : ids) {
+            CameraCharacteristics c = m.getCameraCharacteristics(id);
+            if (c.getPhysicalCameraIds().size() > 1) continue;
+            Integer facing = c.get(CameraCharacteristics.LENS_FACING);
+            if (facing != null && facing != CameraCharacteristics.LENS_FACING_BACK) continue;
+            float[] fl = c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+            if (fl != null && fl.length > 0 && Math.abs(fl[0] - own) < 0.05f) best = id;
+        }
+        return best;
+    }
+
+    private static float focalOf(Object chars) {
+        for (Method g : chars.getClass().getMethods()) {
+            Class<?>[] p = g.getParameterTypes();
+            if (p.length != 1 || p[0] != CameraCharacteristics.Key.class || g.getReturnType() != Object.class) continue;
+            try {
+                Object f = g.invoke(chars, CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+                if (f instanceof float[] && ((float[]) f).length > 0) return ((float[]) f)[0];
+            } catch (Throwable ignored) {
+            }
+        }
+        return 0f;
     }
 
     /** Id della camera logica a cui corrisponde l'oggetto caratteristiche, "" se è una camera fisica. */

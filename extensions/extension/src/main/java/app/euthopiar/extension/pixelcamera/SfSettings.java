@@ -29,6 +29,11 @@ public final class SfSettings {
     static final String PHYSICAL_COLORS = "physical_colors";
     /** Ordine dei filtri colore forzato per la tele: -1 automatico, 0 RGGB, 1 GRBG, 2 GBRG, 3 BGGR. */
     static final String TELE_CFA = "tele_cfa";
+    static final String CFA_CAM2 = "cfa_cam2";
+    static final String CFA_CAM3 = "cfa_cam3";
+    static final String WB_SWAP_RB = "wb_swap_rb";
+    /** Chiavi extra per il driver (vedi SfExtraKeys). */
+    static final String EXTRA_KEYS = "extra_keys";
 
     private static SharedPreferences prefs;
 
@@ -67,14 +72,37 @@ public final class SfSettings {
     }
 
     /** Chiavi booleane note. */
+    static boolean isString(String key) {
+        return EXTRA_KEYS.equals(key);
+    }
+
+    static String string(String key, String def) {
+        SharedPreferences p = prefs();
+        try {
+            String v = p == null ? def : p.getString(key, def);
+            return v == null ? def : v;
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
+    /** Chiave dell'ordine dei filtri colore forzato per una camera fisica, o null. */
+    static String cfaKey(String cameraId) {
+        if ("2".equals(cameraId)) return CFA_CAM2;
+        if ("3".equals(cameraId)) return CFA_CAM3;
+        if ("4".equals(cameraId)) return TELE_CFA;
+        return null;
+    }
+
     static boolean isBool(String key) {
         return AI_ENABLED.equals(key) || ZOOM_AI.equals(key) || WB_FORCE.equals(key)
-                || VIEWER.equals(key) || TELE_CROP.equals(key) || ZOOM_RATIO.equals(key) || PHYSICAL_COLORS.equals(key);
+                || VIEWER.equals(key) || TELE_CROP.equals(key) || ZOOM_RATIO.equals(key) || PHYSICAL_COLORS.equals(key)
+                || WB_SWAP_RB.equals(key);
     }
 
     /** Valore predefinito delle chiavi booleane (tutte accese tranne lo zoom sperimentale). */
     static boolean defaultBool(String key) {
-        return !ZOOM_RATIO.equals(key);
+        return !ZOOM_RATIO.equals(key) && !WB_SWAP_RB.equals(key);
     }
 
     /** Intervallo {min, max} delle chiavi intere note, null se la chiave non è intera. */
@@ -82,7 +110,7 @@ public final class SfSettings {
         if (AI_STRENGTH.equals(key) || WB_NEUTRAL.equals(key)) return new int[] {0, 100};
         if (AI_ACCELERATOR.equals(key)) return new int[] {0, 2};
         if (ZOOM_AI_THRESHOLD.equals(key)) return new int[] {15, 100};
-        if (TELE_CFA.equals(key)) return new int[] {-1, 3};
+        if (TELE_CFA.equals(key) || CFA_CAM2.equals(key) || CFA_CAM3.equals(key)) return new int[] {-1, 3};
         return null;
     }
 
@@ -91,20 +119,21 @@ public final class SfSettings {
         if (WB_NEUTRAL.equals(key)) return WhiteBalance.defaultStrength();
         if (AI_ACCELERATOR.equals(key)) return AiRunner.defaultPreferred();
         if (ZOOM_AI_THRESHOLD.equals(key)) return 30;
-        if (TELE_CFA.equals(key)) return -1;
+        if (TELE_CFA.equals(key) || CFA_CAM2.equals(key) || CFA_CAM3.equals(key)) return -1;
         return 0;
     }
 
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
-            ZOOM_RATIO, PHYSICAL_COLORS, TELE_CFA,
+            ZOOM_RATIO, PHYSICAL_COLORS, TELE_CFA, CFA_CAM2, CFA_CAM3, WB_SWAP_RB, EXTRA_KEYS,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */
     static String describe(String key) {
         SharedPreferences p = prefs();
         boolean custom = p != null && p.contains(key);
-        Object v = isBool(key) ? (Object) bool(key, defaultBool(key)) : (Object) integer(key, defaultInt(key));
+        Object v = isString(key) ? (Object) ("\"" + string(key, "") + "\"")
+                : isBool(key) ? (Object) bool(key, defaultBool(key)) : (Object) integer(key, defaultInt(key));
         return key + " = " + v + (custom ? "" : " (predefinito)");
     }
 
@@ -114,6 +143,7 @@ public final class SfSettings {
         SharedPreferences.Editor e = p.edit();
         if (value instanceof Boolean) e.putBoolean(key, (Boolean) value);
         else if (value instanceof Integer) e.putInt(key, (Integer) value);
+        else if (value instanceof String) e.putString(key, (String) value);
         e.apply();
     }
 
