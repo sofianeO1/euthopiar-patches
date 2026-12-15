@@ -1,3 +1,9 @@
+## [1.54.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.54.0...v1.54.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** keep the driver's illuminant order in the calibration ([#61](https://github.com/sofianeO1/euthopiar-patches/issues/61)) ([20a3499](https://github.com/sofianeO1/euthopiar-patches/commit/20a3499bce1e30845d692f1c6f8cc90ce986c54d))
+
 ## [1.54.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.53.1...v1.54.0) (2026-12-15)
 
 ### ✨ New Features
