@@ -1,3 +1,9 @@
+## [1.53.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.52.0...v1.53.0) (2026-12-15)
+
+### ✨ New Features
+
+* **tools:** offline_test can send real camera metadata ([#58](https://github.com/sofianeO1/euthopiar-patches/issues/58)) ([4c29c49](https://github.com/sofianeO1/euthopiar-patches/commit/4c29c4961bad622ab5721b8d3c5a6f68bb42ca34))
+
 ## [1.52.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.2...v1.52.0) (2026-12-15)
 
 ### ✨ New Features
