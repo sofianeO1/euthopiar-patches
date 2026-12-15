@@ -66,7 +66,7 @@ Il callback passato al servizio deve essere un binder con stabilità VINTF (`Bin
 
 ### Ordine dei campi (readFromParcel; ogni parcelable inizia con un int dimensione)
 
-- OfflineSessionConfigureInfo: String procName, Stream[] streams, int mode, CameraMetadata configureSetting, int cameraId
+- OfflineSessionConfigureInfo: String cameraId (atoi -> frameworkCameraId), Stream[] streams, int mode (0->0x8001, 1->0x8002, 2->0x8003, 3->0x8005, 4->0x8004, 5->0x8006, 6->0x8007, altri->0x8000), CameraMetadata configureSetting, int opModeOverride (se diverso da 0 è l'OpMode usato)
 - OfflineRequestInfo: int, OfflineFrameInfo[] (input/output), …
 - OfflineFrameInfo: StreamBuffer[], int, …, int, CameraMetadata
 - OfflineCaptureResult: int, int, …, OfflineFrameInfo
