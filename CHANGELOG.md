@@ -1,3 +1,9 @@
+## [1.53.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.53.0...v1.53.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **tools:** correct meaning of the offline configure fields ([#59](https://github.com/sofianeO1/euthopiar-patches/issues/59)) ([c917b34](https://github.com/sofianeO1/euthopiar-patches/commit/c917b34d4fa9248fb0fd057d12f2c3f289e1a1ff))
+
 ## [1.53.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.52.0...v1.53.0) (2026-12-15)
 
 ### ✨ New Features
