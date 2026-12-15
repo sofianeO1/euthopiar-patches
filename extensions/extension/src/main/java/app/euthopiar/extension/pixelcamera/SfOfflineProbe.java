@@ -19,7 +19,7 @@ import java.util.Arrays;
  *                          3 unRegisterClient(int)
  *                          4 openOfflineSeesion(String, IOfflineCameraCallback) -> IOfflineCameraSession
  *                          5 GetOfflineStaticCaps() -> int, CameraMetadata
- *   IOfflineCameraSession: 1 configureOfflineSession(int, OfflineSessionConfigureInfo)
+ *   IOfflineCameraSession: 1 configureOfflineSession(OfflineSessionConfigureInfo), 3 close, 4 flush(OfflineFlushInfo), 5 dump
  *                          2 processOfflineRequest(OfflineRequestInfo[]) -> int
  *   IOfflineCameraCallback: 1 notify(...[]), 2 processCaptureResult(OfflineCaptureResult[]),
  *                           3 requestStreamBuffers(OfflineBufferRequest[], int), 4 returnStreamBuffers(...[])

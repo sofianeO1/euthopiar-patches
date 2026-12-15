@@ -109,7 +109,7 @@ public final class SfOfflineSession {
             Parcel d2 = Parcel.obtain(), rep2 = Parcel.obtain();
             try {
                 d2.writeInterfaceToken(SESSION_DESC);
-                d2.writeInt(mode);
+                // configureOfflineSession(OfflineSessionConfigureInfo): un solo argomento, la modalità è dentro.
                 d2.writeInt(1); // parcelable non nullo
                 writeConfigureInfo(d2, proc, camera, mode, in, out, w, h);
                 boolean ok = session.transact(1, d2, rep2, 0);
@@ -123,7 +123,10 @@ public final class SfOfflineSession {
                 rep2.recycle();
             }
         } catch (Throwable t) {
-            line(r, "[" + name + "] errore: " + t);
+            // Errori di trasporto del binder: IllegalArgumentException = BAD_TYPE, NullPointerException =
+            // UNEXPECTED_NULL (dati non letti dal driver come previsto).
+            line(r, "[" + name + "] errore: " + t + " " + android.util.Log.getStackTraceString(t).split("\n", 3)[0]);
+            Log.e(TAG, name, t);
         } finally {
             if (session != null) {
                 Parcel d3 = Parcel.obtain(), rep3 = Parcel.obtain();
