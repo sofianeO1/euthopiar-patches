@@ -1,3 +1,9 @@
+## [1.48.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.47.0...v1.48.0) (2026-12-15)
+
+### ✨ New Features
+
+* **pixel-camera:** test knobs for colors and driver keys ([#49](https://github.com/sofianeO1/euthopiar-patches/issues/49)) ([9919cae](https://github.com/sofianeO1/euthopiar-patches/commit/9919cae485dd47c4144e9514ae095f1a7b1cb287))
+
 ## [1.47.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.46.2...v1.47.0) (2026-12-15)
 
 ### ✨ New Features
