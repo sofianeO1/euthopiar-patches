@@ -1,3 +1,9 @@
+## [1.51.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.1...v1.51.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** configureOfflineSession takes only the info parcelable ([#56](https://github.com/sofianeO1/euthopiar-patches/issues/56)) ([5d6efd7](https://github.com/sofianeO1/euthopiar-patches/commit/5d6efd7165fb80ea548b84b03fda1a07e3040b48))
+
 ## [1.51.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.51.0...v1.51.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
