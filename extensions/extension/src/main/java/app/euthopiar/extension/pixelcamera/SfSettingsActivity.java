@@ -130,6 +130,10 @@ public class SfSettingsActivity extends Activity {
         toggle(list, "Ritaglio corretto per il tele", "Evita lo zoom applicato due volte sul teleobiettivo.", SfSettings.TELE_CROP, true);
         toggle(list, "Zoom come OnePlus (sperimentale)", "Chiede lo zoom al driver come l'app OnePlus: sceglie lui l'obiettivo e ritaglia la tele nel modo giusto. Riapri la fotocamera dopo il cambio.", SfSettings.ZOOM_RATIO, false);
 
+        section(list, "Snapdragon (sperimentale)");
+        toggle(list, "Sessione come OnePlus", "Apre la fotocamera nella modalità del driver usata dall'app OnePlus (0x8001, modalità foto). Riapri la fotocamera dopo il cambio. Se non si apre più, spegnilo.", SfSettings.SNAPDRAGON_MODE, false);
+        slider(list, "Modalità driver (avanzato, 0 = app)", SfSettings.SESSION_OP_MODE, 0, 0, 65535, "");
+
         section(list, "Prove (chiavi extra per il driver)");
         android.widget.EditText extra = new android.widget.EditText(this);
         extra.setText(SfSettings.string(SfSettings.EXTRA_KEYS, ""));

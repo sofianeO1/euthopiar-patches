@@ -13,7 +13,7 @@ import java.util.WeakHashMap;
 
 /**
  * Chiavi extra per il driver, per le prove: la stringa "extra_keys" delle impostazioni SF, nel formato
- * nome=tipo:valore separati da ";" (tipi: i intero, f decimale, b byte, l long). Esempio:
+ * nome=tipo:valore separati da ";" (tipi: i intero, f decimale, b byte, l long, s testo). Esempio:
  *   org.codeaurora.qcamera3.sessionParameters.EnableInsensorZoom=i:0;com.oplus.quad2binning=i:1
  * Vengono aggiunte una volta a ogni richiesta (e ai parametri di sessione) che l'app prepara.
  */
@@ -39,6 +39,10 @@ public final class SfExtraKeys {
 
     static void apply(CaptureRequest.Builder builder) {
         String spec = SfSettings.string(SfSettings.EXTRA_KEYS, "");
+        if (SfSettings.bool(SfSettings.SNAPDRAGON_MODE, false)) {
+            // Come l'app OnePlus in modalità foto (chiavi di sessione viste nel suo log).
+            spec = "com.oplus.camera.mode=s:photo_mode" + (spec.isEmpty() ? "" : ";" + spec);
+        }
         if (spec.isEmpty() || builder == null || DONE.put(builder, Boolean.TRUE) != null) return;
         for (Entry e : parse(spec)) {
             try {
@@ -68,6 +72,7 @@ public final class SfExtraKeys {
                     case "f": cls = Float.class; value = Float.parseFloat(v); break;
                     case "b": cls = Byte.class; value = (byte) Integer.parseInt(v); break;
                     case "l": cls = Long.class; value = Long.parseLong(v); break;
+                    case "s": cls = String.class; value = v; break;
                     default: throw new IllegalArgumentException("tipo sconosciuto " + type);
                 }
                 out.add(new Entry(new CaptureRequest.Key<Object>(name, cls), value));
