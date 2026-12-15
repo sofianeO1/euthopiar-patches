@@ -76,7 +76,8 @@ public final class WhiteBalance {
      */
     private static void neutralize(Object awbInfo) throws Exception {
         float s = Math.max(0, Math.min(100, SfSettings.integer(SfSettings.WB_NEUTRAL, defaultStrength()))) / 100f;
-        if (s == 0f) return;
+        boolean swap = SfSettings.bool(SfSettings.WB_SWAP_RB, false);
+        if (s == 0f && !swap) return;
         Class<?> awbClass = awbInfo.getClass();
         long gainsPtr = (long) jni.getMethod("AwbInfo_rggb_gains_get", long.class, awbClass)
                 .invoke(null, pointer(awbInfo), awbInfo);
@@ -90,6 +91,12 @@ public final class WhiteBalance {
         float r = (float) get.invoke(null, gainsPtr, gains, 0);
         float b = (float) get.invoke(null, gainsPtr, gains, 3);
         if (r <= 0f || b <= 0f) return;
+        if (swap) {
+            float t = r;
+            r = b;
+            b = t;
+            android.util.Log.i("EuthopiarWB", "guadagni rosso e blu scambiati");
+        }
         set.invoke(null, gainsPtr, gains, 0, r * (1f - 0.05f * s));
         set.invoke(null, gainsPtr, gains, 3, b * (1f + 0.20f * s));
     }

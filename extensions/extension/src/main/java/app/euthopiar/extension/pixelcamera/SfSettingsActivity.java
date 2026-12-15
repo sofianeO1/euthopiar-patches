@@ -57,7 +57,14 @@ public class SfSettingsActivity extends Activity {
         for (String key : ex.keySet()) {
             Object v = ex.get(key);
             if (key.equals("quit") || key.equals("reset") || key.equals("dump")) continue;
-            if (SfSettings.isBool(key)) {
+            if (SfSettings.isString(key)) {
+                if (!(v instanceof String)) {
+                    Log.w(TAG, key + " ignorata: serve un testo (--es)");
+                    continue;
+                }
+                SfSettings.put(key, v);
+                Log.i(TAG, key + " = \"" + v + "\"");
+            } else if (SfSettings.isBool(key)) {
                 if (!(v instanceof Boolean)) {
                     Log.w(TAG, key + " ignorata: serve un booleano (--ez)");
                     continue;
@@ -113,12 +120,34 @@ public class SfSettingsActivity extends Activity {
         section(list, "Colori");
         toggle(list, "Colori dall'obiettivo che scatta", "HDR+ usa la calibrazione colore vera dell'obiettivo (principale, grandangolo o tele) invece dei dati generici della camera 0.", SfSettings.PHYSICAL_COLORS, true);
         teleCfa(list);
+        cfaChoice(list, "Ordine colori della principale", SfSettings.CFA_CAM2);
+        cfaChoice(list, "Ordine colori del grandangolo", SfSettings.CFA_CAM3);
+        toggle(list, "Scambia rosso e blu nel bianco", "Prova: inverte i guadagni rosso e blu del bilanciamento del driver.", SfSettings.WB_SWAP_RB, false);
         toggle(list, "Bianco del telefono", "Usa il bilanciamento del bianco del driver OnePlus.", SfSettings.WB_FORCE, true);
         slider(list, "Correzione verso il neutro", SfSettings.WB_NEUTRAL, WhiteBalance.defaultStrength(), 0, 100, "%");
 
         section(list, "Zoom");
         toggle(list, "Ritaglio corretto per il tele", "Evita lo zoom applicato due volte sul teleobiettivo.", SfSettings.TELE_CROP, true);
         toggle(list, "Zoom come OnePlus (sperimentale)", "Chiede lo zoom al driver come l'app OnePlus: sceglie lui l'obiettivo e ritaglia la tele nel modo giusto. Riapri la fotocamera dopo il cambio.", SfSettings.ZOOM_RATIO, false);
+
+        section(list, "Prove (chiavi extra per il driver)");
+        android.widget.EditText extra = new android.widget.EditText(this);
+        extra.setText(SfSettings.string(SfSettings.EXTRA_KEYS, ""));
+        extra.setHint("nome=i:valore;nome2=f:valore");
+        extra.setTextColor(Color.WHITE);
+        extra.setHintTextColor(0xFF757575);
+        extra.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        extra.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) {
+                SfSettings.put(SfSettings.EXTRA_KEYS, s.toString().trim());
+            }
+        });
+        list.addView(extra, new LinearLayout.LayoutParams(-1, -2));
+        TextView eh = text("Aggiunte a ogni richiesta allo scatto. Tipi: i intero, f decimale, b byte, l long. Riapri la fotocamera dopo il cambio.", 12, false);
+        eh.setTextColor(0xFF9E9E9E);
+        list.addView(eh);
 
         section(list, "Visualizzatore");
         toggle(list, "Animazione di elaborazione", "Foto sfocata con puntini mentre HDR+ e l'AI lavorano.", SfSettings.VIEWER, true);
@@ -201,6 +230,27 @@ public class SfSettingsActivity extends Activity {
         TextView h = text("Se non funziona si passa da solo al successivo. Riapri la fotocamera dopo il cambio.", 12, false);
         h.setTextColor(0xFF9E9E9E);
         list.addView(h);
+    }
+
+    private void cfaChoice(LinearLayout list, String title, String key) {
+        TextView label = text(title, 15, false);
+        label.setPadding(0, dp(12), 0, 0);
+        list.addView(label);
+        RadioGroup g = new RadioGroup(this);
+        g.setOrientation(RadioGroup.HORIZONTAL);
+        String[] names = {"Auto", "RGGB", "GRBG", "GBRG", "BGGR"};
+        int current = SfSettings.integer(key, -1);
+        for (int i = 0; i < names.length; i++) {
+            RadioButton r = new RadioButton(this);
+            r.setText(names[i]);
+            r.setTextColor(Color.WHITE);
+            r.setId(View.generateViewId());
+            final int value = i - 1;
+            r.setOnCheckedChangeListener((b, checked) -> { if (checked) SfSettings.put(key, value); });
+            g.addView(r);
+            if (value == current) r.setChecked(true);
+        }
+        list.addView(g);
     }
 
     private void teleCfa(LinearLayout list) {

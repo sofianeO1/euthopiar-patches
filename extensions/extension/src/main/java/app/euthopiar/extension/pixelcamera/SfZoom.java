@@ -47,6 +47,10 @@ public final class SfZoom {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void set(CaptureRequest.Builder builder, CaptureRequest.Key key, Object value) {
+        try {
+            SfExtraKeys.apply(builder);
+        } catch (Throwable ignored) {
+        }
         if (!enabled() || builder == null || key == null) {
             builder.set(key, value);
             return;
