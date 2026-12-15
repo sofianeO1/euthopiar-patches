@@ -57,6 +57,11 @@ public class SfSettingsActivity extends Activity {
         for (String key : ex.keySet()) {
             Object v = ex.get(key);
             if (key.equals("quit") || key.equals("reset") || key.equals("dump")) continue;
+            if (key.equals("offline_probe")) {
+                final String dir = getExternalFilesDir(null) + "/offline_probe";
+                new Thread(() -> Log.i(TAG, "prova servizio offline (dall'app):\n" + SfOfflineProbe.run(dir))).start();
+                continue;
+            }
             if (SfSettings.isString(key)) {
                 if (!(v instanceof String)) {
                     Log.w(TAG, key + " ignorata: serve un testo (--es)");
