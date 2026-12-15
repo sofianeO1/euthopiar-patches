@@ -57,7 +57,7 @@ IOfflineCameraService
 | 4 | openOfflineSeesion | String nome, IOfflineCameraCallback | IOfflineCameraSession |
 | 5 | GetOfflineStaticCaps | – | int, CameraMetadata |
 
-IOfflineCameraSession: 1 configureOfflineSession(int, OfflineSessionConfigureInfo), 2 processOfflineRequest(OfflineRequestInfo[]) -> int, poi Flush e close.
+IOfflineCameraSession: 1 configureOfflineSession(OfflineSessionConfigureInfo), 2 processOfflineRequest(OfflineRequestInfo[]) -> int, 3 closeOfflineSession(), 4 OfflineSessionFlush(OfflineFlushInfo), 5 OfflineSessionDump(). Ogni parcelable passato come argomento è preceduto da un int 1 (non nullo).
 
 IOfflineCameraCallback (chiamate dal servizio): 1 notify([]), 2 processCaptureResult(OfflineCaptureResult[]),
 3 requestStreamBuffers(OfflineBufferRequest[], int) -> int, []; 4 returnStreamBuffers([]).
@@ -66,7 +66,7 @@ Il callback passato al servizio deve essere un binder con stabilità VINTF (`Bin
 
 ### Ordine dei campi (readFromParcel; ogni parcelable inizia con un int dimensione)
 
-- OfflineSessionConfigureInfo: String, Stream[] (android.hardware.camera.device V3), int, …, int
+- OfflineSessionConfigureInfo: String procName, Stream[] streams, int mode, CameraMetadata configureSetting, int cameraId
 - OfflineRequestInfo: int, OfflineFrameInfo[] (input/output), …
 - OfflineFrameInfo: StreamBuffer[], int, …, int, CameraMetadata
 - OfflineCaptureResult: int, int, …, OfflineFrameInfo
@@ -78,7 +78,8 @@ Da completare leggendo i rami interni (vettori/nullable) prima di costruire conf
 
 ## Stato del lavoro
 
-1. Fatto: `SfOfflineProbe` (v1.50.0) chiama solo getSupportedOpModes e GetOfflineStaticCaps e salva le risposte.
+1. Fatto: `SfOfflineProbe` (v1.50.0): servizio v3, opModes 0-5, AvailableModes 0x8001-0x8009 (tag 0x810f0000).
+   `SfOfflineSession` (v1.51.x): le sessioni si aprono e chiudono da root.
 2. Da fare dopo l'esito della sonda: completare i layout, aprire una sessione `OFFLINEBAYER2YUV` con un
    callback VINTF, configurare un flusso RAW16 in e YUV out sulla camera 2.
 3. Buffer: i StreamBuffer richiedono gli handle gralloc (NativeHandle con fd). Da Java non si leggono
