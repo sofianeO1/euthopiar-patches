@@ -1,3 +1,9 @@
+## [1.55.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.1...v1.55.2) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** find the shot result nested in the HDR+ wrapper for ISP develop ([#65](https://github.com/sofianeO1/euthopiar-patches/issues/65)) ([cd2cb30](https://github.com/sofianeO1/euthopiar-patches/commit/cd2cb30c4eb510694488d0d2f08fbee0f007f7dd))
+
 ## [1.55.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.0...v1.55.1) (2026-12-19)
 
 ### 🐛 Bug Fixes
