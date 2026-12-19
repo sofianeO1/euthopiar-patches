@@ -101,10 +101,24 @@ public final class SfTele {
     }
 
     private static void onImage(ImageReader r) {
+        Log.i(TAG, "fotogramma della tele disponibile");
         Image i = null;
         try {
             i = r.acquireLatestImage();
-            if (i == null) return;
+            if (i == null) {
+                Log.w(TAG, "fotogramma della tele: nessuna immagine");
+                return;
+            }
+            copy(i);
+        } catch (Throwable t) {
+            Log.w(TAG, "fotogramma della tele non letto: " + t);
+        } finally {
+            if (i != null) i.close();
+        }
+    }
+
+    private static void copy(Image i) {
+        try {
             Image.Plane p = i.getPlanes()[0];
             ByteBuffer b = p.getBuffer();
             int stride = p.getRowStride();
@@ -118,16 +132,32 @@ public final class SfTele {
                 frameAt = SystemClock.uptimeMillis();
                 frameTs = i.getTimestamp();
             }
-            Log.i(TAG, "fotogramma della tele a piena risoluzione ricevuto");
+            Log.i(TAG, "fotogramma della tele a piena risoluzione ricevuto (stride " + stride + ")");
         } catch (Throwable t) {
-            Log.w(TAG, "fotogramma della tele non letto: " + t);
-        } finally {
-            if (i != null) i.close();
+            Log.w(TAG, "fotogramma della tele non copiato: " + t);
         }
     }
 
     /** L'ultimo fotogramma della tele se arrivato negli ultimi maxAgeMs (poi viene consumato). */
     static byte[] take(long maxAgeMs) {
+        // Se l'avviso del lettore non è arrivato, si prova a prendere l'immagine direttamente.
+        ImageReader r = reader;
+        boolean have;
+        synchronized (LOCK) {
+            have = frame != null;
+        }
+        if (!have && r != null) {
+            Image i = null;
+            try {
+                i = r.acquireLatestImage();
+                Log.i(TAG, "lettura diretta del fotogramma della tele: " + (i != null ? "presente" : "assente"));
+                if (i != null) copy(i);
+            } catch (Throwable t) {
+                Log.w(TAG, "lettura diretta non riuscita: " + t);
+            } finally {
+                if (i != null) i.close();
+            }
+        }
         synchronized (LOCK) {
             byte[] f = frame;
             if (f == null || SystemClock.uptimeMillis() - frameAt > maxAgeMs) return null;
