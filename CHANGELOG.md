@@ -1,3 +1,9 @@
+## [1.55.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.2...v1.55.3) (2026-12-19)
+
+### 🔧 Improvements
+
+* **pixel-camera:** cut 1.6 s of idle waits from ISP develop ([#66](https://github.com/sofianeO1/euthopiar-patches/issues/66)) ([4347d0c](https://github.com/sofianeO1/euthopiar-patches/commit/4347d0c0840ab787a831a20fcb56c42fe2ba3db5)), closes [#63](https://github.com/sofianeO1/euthopiar-patches/issues/63)
+
 ## [1.55.2](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.1...v1.55.2) (2026-12-19)
 
 ### 🐛 Bug Fixes
