@@ -1,3 +1,9 @@
+## [1.57.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.56.1...v1.57.0) (2026-12-19)
+
+### ✨ New Features
+
+* **pixel-camera:** develop on the ISP only in good light ([#73](https://github.com/sofianeO1/euthopiar-patches/issues/73)) ([18a4adf](https://github.com/sofianeO1/euthopiar-patches/commit/18a4adf23c52c5948477b7c0247796321c5cfc67))
+
 ## [1.56.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.56.0...v1.56.1) (2026-12-19)
 
 ### 🐛 Bug Fixes
