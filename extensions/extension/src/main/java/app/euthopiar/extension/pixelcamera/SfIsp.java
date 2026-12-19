@@ -55,7 +55,7 @@ public final class SfIsp {
 
     private static volatile CaptureResult last;
     private static volatile boolean loggedMiss;
-    private static final Map<Class<?>, Field> RESULT_FIELD = new HashMap<>();
+    private static final HashMap<Class<?>, List<Field>> RESULT_FIELDS = new HashMap<>();
     private static boolean installed;
     private static Map<Integer, Integer> vendorTypes;
 
@@ -67,40 +67,57 @@ public final class SfIsp {
     static void remember(Object result) {
         if (result == null || !enabled()) return;
         try {
-            if (result instanceof CaptureResult) {
-                last = (CaptureResult) result;
+            CaptureResult r = findResult(result, 0);
+            if (r != null) {
+                last = r;
                 return;
-            }
-            Field f;
-            synchronized (RESULT_FIELD) {
-                f = RESULT_FIELD.get(result.getClass());
-                if (f == null && !RESULT_FIELD.containsKey(result.getClass())) {
-                    for (Class<?> c = result.getClass(); c != null && f == null; c = c.getSuperclass()) {
-                        for (Field x : c.getDeclaredFields()) {
-                            if (CaptureResult.class.isAssignableFrom(x.getType())) {
-                                x.setAccessible(true);
-                                f = x;
-                                break;
-                            }
-                        }
-                    }
-                    RESULT_FIELD.put(result.getClass(), f);
-                }
-            }
-            if (f != null) {
-                Object r = f.get(result);
-                if (r instanceof CaptureResult) {
-                    last = (CaptureResult) r;
-                    return;
-                }
             }
             if (!loggedMiss) {
                 loggedMiss = true;
-                Log.w(TAG, "nessun risultato di scatto dentro " + result.getClass().getName()
-                        + (f == null ? " (nessun campo CaptureResult)" : " (campo " + f.getName() + " vuoto)"));
+                Log.w(TAG, "nessun risultato di scatto dentro " + result.getClass().getName() + " (cercato fino a "
+                        + MAX_DEPTH + " livelli)");
             }
         } catch (Throwable t) {
             Log.w(TAG, "risultato non letto: " + t);
+        }
+    }
+
+    private static final int MAX_DEPTH = 3;
+
+    /**
+     * Cerca un CaptureResult dentro l'oggetto, seguendo i valori reali dei campi (i tipi dichiarati sono spesso
+     * classi base o interfacce offuscate: es. vaj -> qm/adtc -> sottoclasse con il CaptureResult).
+     */
+    private static CaptureResult findResult(Object o, int depth) throws IllegalAccessException {
+        if (o instanceof CaptureResult) return (CaptureResult) o;
+        if (o == null || depth >= MAX_DEPTH) return null;
+        Class<?> cls = o.getClass();
+        if (cls.isPrimitive() || cls.isArray() || cls.getName().startsWith("java.")
+                || cls.getName().startsWith("android.") || cls.getName().startsWith("kotlin.")) return null;
+        for (Field x : fieldsOf(cls)) {
+            CaptureResult r = findResult(x.get(o), depth + 1);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private static List<Field> fieldsOf(Class<?> cls) {
+        synchronized (RESULT_FIELDS) {
+            List<Field> fs = RESULT_FIELDS.get(cls);
+            if (fs != null) return fs;
+            fs = new ArrayList<>();
+            for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field x : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(x.getModifiers()) || x.getType().isPrimitive()) continue;
+                    try {
+                        x.setAccessible(true);
+                        fs.add(x);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            RESULT_FIELDS.put(cls, fs);
+            return fs;
         }
     }
 
