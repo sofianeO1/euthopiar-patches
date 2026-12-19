@@ -150,7 +150,10 @@ public final class SfIsp {
     static void prepareShot(Object shotParams) {
         if (shotParams == null || !enabled()) return;
         CaptureResult r = last;
-        shotUsesIsp = enoughLight(r);
+        // Tele e ultragrandangolo: la foto di HDR+ esce blu (filtri BGGR letti come RGGB), quindi l'ISP sempre.
+        String active = LogicalCamera.lastActive();
+        boolean otherLens = "3".equals(active) || "4".equals(active);
+        shotUsesIsp = otherLens || enoughLight(r);
         if (!shotUsesIsp) {
             // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
             Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
