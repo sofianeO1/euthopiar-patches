@@ -156,7 +156,7 @@ public final class SfColor {
     private static final java.util.Map<String, Integer> PHYS_CFA = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Ordine dei filtri dichiarato dalla camera fisica (anche se non pubblica), letto una volta. */
-    private static Integer physicalCfa(String id) {
+    static Integer physicalCfa(String id) {
         Integer v = PHYS_CFA.get(id);
         if (v != null) return v < 0 ? null : v;
         try {
