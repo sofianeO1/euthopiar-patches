@@ -123,6 +123,12 @@ public final class SfColor {
         }
     }
 
+    /** Ritorno degli altri lettori delle caratteristiche (senza oggetto): solo il range di zoom. */
+    public static Object characteristicZoom(CameraCharacteristics.Key<?> key, Object value) {
+        if (key != null && key.equals(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE)) return zoomRange(value);
+        return value;
+    }
+
     /** Chiamato al ritorno del lettore delle caratteristiche dell'app (oggetto, chiave, valore). */
     public static Object characteristic(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key != null && key.equals(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE)) return zoomRange(value);
