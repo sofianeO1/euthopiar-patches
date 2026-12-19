@@ -1,3 +1,9 @@
+## [1.55.7](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.6...v1.55.7) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** develop tele and ultrawide shots on the ISP with the right CFA ([#70](https://github.com/sofianeO1/euthopiar-patches/issues/70)) ([e79aa8a](https://github.com/sofianeO1/euthopiar-patches/commit/e79aa8af6a7da58577c42216116bdf34d4cdd035))
+
 ## [1.55.6](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.5...v1.55.6) (2026-12-19)
 
 ### 🐛 Bug Fixes
