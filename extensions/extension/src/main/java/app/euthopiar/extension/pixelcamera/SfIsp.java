@@ -173,7 +173,7 @@ public final class SfIsp {
             String cmd = "LD_LIBRARY_PATH=/system/lib64 " + DIR + "/offline_isp mode=0 camera=2 w=" + W + " h=" + H
                     + " in=" + DIR + "/in.raw16 resultmeta=" + DIR + "/result_meta.bin vtypes=" + DIR + "/vendor_tags.txt"
                     + " meta=1 settings=4 reqframe=-1 keys=1 intent=2 scene=0 nr=1 bpsmode=37 " + OPLUS_TAGS
-                    + " cfgtags=1 addzero=0x80600002:24808 bpsgain=1.0 waitms=1500 out=" + DIR + " outfile=" + DIR + "/out.nv";
+                    + " cfgtags=1 addzero=0x80600002:24808 bpsgain=1.0 waitms=150 out=" + DIR + " outfile=" + DIR + "/out.nv";
             String log = su(cmd, null, 20);
             Log.i(TAG, "offline_isp:\n" + log);
             byte[] nv12 = suRead(DIR + "/out.nv");
