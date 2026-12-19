@@ -123,6 +123,22 @@ public final class SfColor {
     }
 
     private static volatile String lastCfaLog;
+    private static final java.util.Map<String, Integer> PHYS_CFA = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Ordine dei filtri dichiarato dalla camera fisica (anche se non pubblica), letto una volta. */
+    private static Integer physicalCfa(String id) {
+        Integer v = PHYS_CFA.get(id);
+        if (v != null) return v < 0 ? null : v;
+        try {
+            Object o = LogicalCamera.cameraManager().getCameraCharacteristics(id)
+                    .get(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT);
+            v = o instanceof Integer ? (Integer) o : -1;
+        } catch (Throwable t) {
+            v = -1;
+        }
+        PHYS_CFA.put(id, v);
+        return v < 0 ? null : v;
+    }
 
     private static Object physicalValue(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)
@@ -139,6 +155,21 @@ public final class SfColor {
                     Log.i(TAG, msg);
                 }
                 if (forced >= 0) return forced;
+                // HDR+ legge l'ordine dei filtri dalla camera logica (RGGB) anche quando lo scatto è della
+                // tele o dell'ultragrandangolo (BGGR): i colori escono con rosso e blu scambiati (tele blu).
+                // Se non si sa di che camera è l'oggetto, vale quello della camera fisica attiva nello scatto.
+                if (cam == null && enabled()) {
+                    String active = LogicalCamera.lastActive();
+                    Integer phys = active == null ? null : physicalCfa(active);
+                    if (phys != null && !phys.equals(value)) {
+                        String m2 = "ordine filtri colore: " + value + " -> " + phys + " (camera fisica " + active + ")";
+                        if (!m2.equals(lastCfaLog)) {
+                            lastCfaLog = m2;
+                            Log.i(TAG, m2);
+                        }
+                        return phys;
+                    }
+                }
             } catch (Throwable t) {
                 Log.w(TAG, "ordine filtri colore non forzato: " + t);
             } finally {
