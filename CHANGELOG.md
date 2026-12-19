@@ -1,3 +1,9 @@
+## [1.55.4](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.3...v1.55.4) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** use the active physical camera's CFA for tele/ultrawide shots ([#67](https://github.com/sofianeO1/euthopiar-patches/issues/67)) ([d6155e8](https://github.com/sofianeO1/euthopiar-patches/commit/d6155e81d381ac1523cacb96c6c66b2041a9696c)), closes [#63](https://github.com/sofianeO1/euthopiar-patches/issues/63)
+
 ## [1.55.3](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.2...v1.55.3) (2026-12-19)
 
 ### 🔧 Improvements
