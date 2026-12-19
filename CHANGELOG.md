@@ -1,3 +1,9 @@
+## [1.55.6](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.5...v1.55.6) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** start the zoom at true 1x ([#69](https://github.com/sofianeO1/euthopiar-patches/issues/69)) ([1c7940b](https://github.com/sofianeO1/euthopiar-patches/commit/1c7940bf165dbc8af92bbcd89d45a51bb8a5e05c))
+
 ## [1.55.5](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.4...v1.55.5) (2026-12-19)
 
 ### 🐛 Bug Fixes
