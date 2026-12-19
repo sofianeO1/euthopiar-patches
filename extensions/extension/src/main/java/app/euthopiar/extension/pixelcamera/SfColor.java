@@ -158,10 +158,13 @@ public final class SfColor {
                 // HDR+ legge l'ordine dei filtri dalla camera logica (RGGB) anche quando lo scatto è della
                 // tele o dell'ultragrandangolo (BGGR): i colori escono con rosso e blu scambiati (tele blu).
                 // Se non si sa di che camera è l'oggetto, vale quello della camera fisica attiva nello scatto.
-                if (cam == null && enabled()) {
-                    String active = LogicalCamera.lastActive();
+                // Solo l'RGGB della camera logica (0) va convertito, e solo con l'obiettivo attivo visto da poco:
+                // un oggetto che dichiara già BGGR è quello della tele/UW e va lasciato così (convertirlo a RGGB
+                // dava la tele blu), e un obiettivo di uno scatto vecchio darebbe il BGGR anche alla principale.
+                if (cam == null && enabled() && Integer.valueOf(0).equals(value)) {
+                    String active = LogicalCamera.freshActive(2000);
                     Integer phys = active == null ? null : physicalCfa(active);
-                    if (phys != null && !phys.equals(value)) {
+                    if (phys != null && phys != 0) {
                         String m2 = "ordine filtri colore: " + value + " -> " + phys + " (camera fisica " + active + ")";
                         if (!m2.equals(lastCfaLog)) {
                             lastCfaLog = m2;
