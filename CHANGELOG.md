@@ -1,3 +1,9 @@
+## [1.56.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.7...v1.56.0) (2026-12-19)
+
+### ✨ New Features
+
+* **pixel-camera:** full-resolution tele through a physical RAW stream (tele_full, off by default) ([#71](https://github.com/sofianeO1/euthopiar-patches/issues/71)) ([2cb70de](https://github.com/sofianeO1/euthopiar-patches/commit/2cb70de00d49b02b0f76ba0662d06d644a6cb5a1))
+
 ## [1.55.7](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.6...v1.55.7) (2026-12-19)
 
 ### 🐛 Bug Fixes
