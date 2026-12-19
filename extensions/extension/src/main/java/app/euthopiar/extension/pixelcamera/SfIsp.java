@@ -53,7 +53,8 @@ public final class SfIsp {
     private static final int W = 4096, H = 3072;
     private static final long DNG_WAIT_MS = 10_000;
 
-    private static volatile TotalCaptureResult last;
+    private static volatile CaptureResult last;
+    private static volatile boolean loggedMiss;
     private static final Map<Class<?>, Field> RESULT_FIELD = new HashMap<>();
     private static boolean installed;
     private static Map<Integer, Integer> vendorTypes;
@@ -66,8 +67,8 @@ public final class SfIsp {
     static void remember(Object result) {
         if (result == null || !enabled()) return;
         try {
-            if (result instanceof TotalCaptureResult) {
-                last = (TotalCaptureResult) result;
+            if (result instanceof CaptureResult) {
+                last = (CaptureResult) result;
                 return;
             }
             Field f;
@@ -88,7 +89,15 @@ public final class SfIsp {
             }
             if (f != null) {
                 Object r = f.get(result);
-                if (r instanceof TotalCaptureResult) last = (TotalCaptureResult) r;
+                if (r instanceof CaptureResult) {
+                    last = (CaptureResult) r;
+                    return;
+                }
+            }
+            if (!loggedMiss) {
+                loggedMiss = true;
+                Log.w(TAG, "nessun risultato di scatto dentro " + result.getClass().getName()
+                        + (f == null ? " (nessun campo CaptureResult)" : " (campo " + f.getName() + " vuoto)"));
             }
         } catch (Throwable t) {
             Log.w(TAG, "risultato non letto: " + t);
@@ -120,11 +129,12 @@ public final class SfIsp {
         ContentResolver cr = ctx.getContentResolver();
         Uri dng = null;
         try {
-            TotalCaptureResult result = last;
+            CaptureResult result = last;
             if (result == null) {
                 Log.w(TAG, "nessun risultato di scatto disponibile");
                 return null;
             }
+            Log.i(TAG, "risultato di scatto: frame " + result.getFrameNumber());
             String name = displayName(cr, jpegUri);
             if (name == null) return null;
             String base = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
@@ -209,7 +219,7 @@ public final class SfIsp {
     }
 
     /** Tutti i tag del risultato (standard e vendor) nel formato letto da offline_isp: tag, tipo, numero, dati. */
-    private static byte[] dumpResult(Context ctx, TotalCaptureResult r) throws Exception {
+    private static byte[] dumpResult(Context ctx, CaptureResult r) throws Exception {
         Field fr = CaptureResult.class.getDeclaredField("mResults");
         fr.setAccessible(true);
         Object nat = fr.get(r);
