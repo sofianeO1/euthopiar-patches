@@ -1,3 +1,9 @@
+## [1.56.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.56.0...v1.56.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** request the full-resolution tele as RAW10 ([#72](https://github.com/sofianeO1/euthopiar-patches/issues/72)) ([c41ecbb](https://github.com/sofianeO1/euthopiar-patches/commit/c41ecbb687a253edf1ff3dd778fad330c8c90f28))
+
 ## [1.56.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.7...v1.56.0) (2026-12-19)
 
 ### ✨ New Features
