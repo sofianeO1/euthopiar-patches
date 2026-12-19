@@ -100,8 +100,32 @@ public final class SfColor {
         return null;
     }
 
+    private static volatile boolean zoomLogged;
+
+    /**
+     * L'app zooma col ritaglio (zoom ratio sempre 1, cioè la principale) ma scrive sull'etichetta ritaglio × minimo
+     * del range: con [0,67, 20] la principale appare "0,7×" e il "2×" è un 3× vero. Con minimo 1,0 l'etichetta
+     * corrisponde allo zoom vero.
+     */
+    @SuppressWarnings("unchecked")
+    private static Object zoomRange(Object value) {
+        try {
+            if (!(value instanceof android.util.Range) || !SfSettings.bool(SfSettings.ZOOM_START_1X, true)) return value;
+            android.util.Range<Float> r = (android.util.Range<Float>) value;
+            if (r.getLower() >= 1f) return value;
+            if (!zoomLogged) {
+                zoomLogged = true;
+                Log.i(TAG, "zoom: range " + r + " -> [1.0, " + r.getUpper() + "] (avvio a 1x)");
+            }
+            return new android.util.Range<>(1f, r.getUpper());
+        } catch (Throwable t) {
+            return value;
+        }
+    }
+
     /** Chiamato al ritorno del lettore delle caratteristiche dell'app (oggetto, chiave, valore). */
     public static Object characteristic(Object chars, CameraCharacteristics.Key<?> key, Object value) {
+        if (key != null && key.equals(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE)) return zoomRange(value);
         if (key == null || !COLOR_KEYS.contains(key)) return value;
         Object v = physicalValue(chars, key, value);
         if (Boolean.TRUE.equals(BUSY.get())) return v;
