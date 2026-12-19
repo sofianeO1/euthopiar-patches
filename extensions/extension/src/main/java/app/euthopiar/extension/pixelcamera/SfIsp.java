@@ -158,7 +158,9 @@ public final class SfIsp {
             if (name == null) return null;
             String base = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
             // Tele a piena risoluzione: il fotogramma dello stream fisico al posto del RAW fuso da circa 1 MP.
-            byte[] teleFrame = SfTele.PHYS.equals(LogicalCamera.lastActive()) && SfTele.enabled() ? SfTele.take(10_000) : null;
+            boolean teleShot = SfTele.PHYS.equals(LogicalCamera.lastActive()) && SfTele.enabled();
+            byte[] teleFrame = teleShot ? SfTele.take(10_000) : null;
+            if (teleShot && teleFrame == null) Log.w(TAG, "tele: nessun fotogramma a piena risoluzione, uso il DNG");
             Rect teleCrop = null;
             Dng.Raw dr;
             if (teleFrame != null) {

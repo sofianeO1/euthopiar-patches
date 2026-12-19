@@ -61,7 +61,7 @@ public final class SfTele {
             oc.setPhysicalCameraId(PHYS);
             List<Object> l = new ArrayList<>(outs);
             l.add(oc);
-            Log.i(TAG, "sessione: aggiunta uscita RAW16 " + W + "x" + H + " della camera fisica " + PHYS
+            Log.i(TAG, "sessione: aggiunta uscita RAW10 " + W + "x" + H + " della camera fisica " + PHYS
                     + " (" + outs.size() + " -> " + l.size() + " uscite)");
             return l;
         } catch (Throwable t) {
@@ -76,7 +76,8 @@ public final class SfTele {
             thread = new HandlerThread("EuthopiarTele");
             thread.start();
         }
-        ImageReader r = ImageReader.newInstance(W, H, android.graphics.ImageFormat.RAW_SENSOR, 2);
+        // RAW10: con RAW_SENSOR il driver non riempie la stream fisica insieme al RAW logico dell'app (provato con JCam).
+        ImageReader r = ImageReader.newInstance(W, H, android.graphics.ImageFormat.RAW10, 2);
         r.setOnImageAvailableListener(SfTele::onImage, new Handler(thread.getLooper()));
         reader = r;
         surface = r.getSurface();
@@ -101,24 +102,15 @@ public final class SfTele {
     }
 
     private static void onImage(ImageReader r) {
+        Log.i(TAG, "fotogramma della tele disponibile");
         Image i = null;
         try {
             i = r.acquireLatestImage();
-            if (i == null) return;
-            Image.Plane p = i.getPlanes()[0];
-            ByteBuffer b = p.getBuffer();
-            int stride = p.getRowStride();
-            byte[] out = new byte[W * H * 2];
-            for (int y = 0; y < H; y++) {
-                b.position(y * stride);
-                b.get(out, y * W * 2, W * 2);
+            if (i == null) {
+                Log.w(TAG, "fotogramma della tele: nessuna immagine");
+                return;
             }
-            synchronized (LOCK) {
-                frame = out;
-                frameAt = SystemClock.uptimeMillis();
-                frameTs = i.getTimestamp();
-            }
-            Log.i(TAG, "fotogramma della tele a piena risoluzione ricevuto");
+            copy(i);
         } catch (Throwable t) {
             Log.w(TAG, "fotogramma della tele non letto: " + t);
         } finally {
@@ -126,8 +118,58 @@ public final class SfTele {
         }
     }
 
+    private static void copy(Image i) {
+        try {
+            Image.Plane p = i.getPlanes()[0];
+            ByteBuffer b = p.getBuffer();
+            int stride = p.getRowStride();
+            byte[] out = new byte[W * H * 2];
+            byte[] row = new byte[W * 5 / 4];
+            // RAW10 MIPI: 4 pixel in 5 byte (4 byte con gli 8 bit alti, poi un byte con i 2 bit bassi di ognuno).
+            for (int y = 0; y < H; y++) {
+                b.position(y * stride);
+                b.get(row);
+                int o = y * W * 2;
+                for (int x = 0, k = 0; x < W; x += 4, k += 5) {
+                    int lo = row[k + 4] & 0xff;
+                    for (int j = 0; j < 4; j++) {
+                        int v = ((row[k + j] & 0xff) << 2) | ((lo >> (2 * j)) & 3);
+                        out[o + (x + j) * 2] = (byte) v;
+                        out[o + (x + j) * 2 + 1] = (byte) (v >> 8);
+                    }
+                }
+            }
+            synchronized (LOCK) {
+                frame = out;
+                frameAt = SystemClock.uptimeMillis();
+                frameTs = i.getTimestamp();
+            }
+            Log.i(TAG, "fotogramma della tele a piena risoluzione ricevuto (stride " + stride + ")");
+        } catch (Throwable t) {
+            Log.w(TAG, "fotogramma della tele non copiato: " + t);
+        }
+    }
+
     /** L'ultimo fotogramma della tele se arrivato negli ultimi maxAgeMs (poi viene consumato). */
     static byte[] take(long maxAgeMs) {
+        // Se l'avviso del lettore non è arrivato, si prova a prendere l'immagine direttamente.
+        ImageReader r = reader;
+        boolean have;
+        synchronized (LOCK) {
+            have = frame != null;
+        }
+        if (!have && r != null) {
+            Image i = null;
+            try {
+                i = r.acquireLatestImage();
+                Log.i(TAG, "lettura diretta del fotogramma della tele: " + (i != null ? "presente" : "assente"));
+                if (i != null) copy(i);
+            } catch (Throwable t) {
+                Log.w(TAG, "lettura diretta non riuscita: " + t);
+            } finally {
+                if (i != null) i.close();
+            }
+        }
         synchronized (LOCK) {
             byte[] f = frame;
             if (f == null || SystemClock.uptimeMillis() - frameAt > maxAgeMs) return null;
