@@ -46,6 +46,8 @@ public final class SfSettings {
     static final String ISP_ENABLED = "isp_enabled";
     /** Tiene il DNG del RAW fuso dopo lo sviluppo ISP (altrimenti viene cancellato). */
     static final String ISP_KEEP_DNG = "isp_keep_dng";
+    /** Sviluppo sull'ISP solo con luce sufficiente: ISO massimo dell'anteprima (0 = sempre). */
+    static final String ISP_MAX_ISO = "isp_max_iso";
     /** Modalità di sessione del driver forzata (0 = quella dell'app; 32769 = 0x8001 come OnePlus). */
     static final String SESSION_OP_MODE = "session_op_mode";
 
@@ -128,6 +130,7 @@ public final class SfSettings {
         if (ZOOM_AI_THRESHOLD.equals(key)) return new int[] {15, 100};
         if (TELE_CFA.equals(key) || CFA_CAM2.equals(key) || CFA_CAM3.equals(key)) return new int[] {-1, 3};
         if (SESSION_OP_MODE.equals(key)) return new int[] {0, 65535};
+        if (ISP_MAX_ISO.equals(key)) return new int[] {0, 20000};
         return null;
     }
 
@@ -136,6 +139,7 @@ public final class SfSettings {
         if (WB_NEUTRAL.equals(key)) return WhiteBalance.defaultStrength();
         if (AI_ACCELERATOR.equals(key)) return AiRunner.defaultPreferred();
         if (ZOOM_AI_THRESHOLD.equals(key)) return 30;
+        if (ISP_MAX_ISO.equals(key)) return SfIsp.DEFAULT_MAX_ISO;
         if (TELE_CFA.equals(key) || CFA_CAM2.equals(key) || CFA_CAM3.equals(key)) return -1;
         return 0;
     }
@@ -143,7 +147,7 @@ public final class SfSettings {
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
             ZOOM_RATIO, ZOOM_START_1X, TELE_FULL, PHYSICAL_COLORS, TELE_CFA, CFA_CAM2, CFA_CAM3, WB_SWAP_RB, EXTRA_KEYS,
-            SNAPDRAGON_MODE, SESSION_OP_MODE, OP_CALIBRATION, ISP_ENABLED, ISP_KEEP_DNG,
+            SNAPDRAGON_MODE, SESSION_OP_MODE, OP_CALIBRATION, ISP_ENABLED, ISP_KEEP_DNG, ISP_MAX_ISO,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */

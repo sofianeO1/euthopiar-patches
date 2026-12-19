@@ -65,6 +65,29 @@ public final class SfIsp {
         return SfSettings.bool(SfSettings.ISP_ENABLED, false);
     }
 
+    /**
+     * Sopra questo ISO (luce scarsa) resta la foto di HDR+: l'ISP sviluppa un RAW con la taratura della camera 2
+     * e al buio il risultato è più rumoroso e impastato di quello di HDR+, oltre a costare 1,5 s in più.
+     */
+    static final int DEFAULT_MAX_ISO = 800;
+
+    /** C'è abbastanza luce per lo sviluppo sull'ISP (dall'ultimo risultato dell'anteprima). */
+    static boolean enoughLight(CaptureResult r) {
+        int max = SfSettings.integer(SfSettings.ISP_MAX_ISO, DEFAULT_MAX_ISO);
+        if (max <= 0) return true;
+        try {
+            Integer iso = r == null ? null : r.get(CaptureResult.SENSOR_SENSITIVITY);
+            Integer boost = r == null ? null : r.get(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST);
+            if (iso == null) return true;
+            int eff = boost != null && boost > 100 ? iso * boost / 100 : iso;
+            return eff <= max;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private static volatile boolean shotUsesIsp = true;
+
     /** Dai risultati che HDR+ usa per lo scatto (hook in LogicalCamera): si tiene l'ultimo TotalCaptureResult. */
     static void remember(Object result) {
         if (result == null || !enabled()) return;
@@ -126,6 +149,13 @@ public final class SfIsp {
     /** Prima dello scatto: HDR+ salva anche il RAW fuso, non compresso. */
     static void prepareShot(Object shotParams) {
         if (shotParams == null || !enabled()) return;
+        CaptureResult r = last;
+        shotUsesIsp = enoughLight(r);
+        if (!shotUsesIsp) {
+            // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
+            Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
+            return;
+        }
         try {
             Class<?> jni = Class.forName("com.google.googlex.gcam.GcamModuleJNI", true, shotParams.getClass().getClassLoader());
             long ptr = WhiteBalance.pointer(shotParams);
@@ -153,7 +183,11 @@ public final class SfIsp {
                 Log.w(TAG, "nessun risultato di scatto disponibile");
                 return null;
             }
-            Log.i(TAG, "risultato di scatto: frame " + result.getFrameNumber());
+            Log.i(TAG, "risultato di scatto: frame " + result.getFrameNumber() + ", ISO " + iso(result));
+            if (!shotUsesIsp) {
+                Log.i(TAG, "poca luce: sviluppo sull'ISP saltato");
+                return null;
+            }
             String name = displayName(cr, jpegUri);
             if (name == null) return null;
             String base = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
@@ -257,6 +291,15 @@ public final class SfIsp {
                 } catch (Throwable ignored) {
                 }
             }
+        }
+    }
+
+    private static String iso(CaptureResult r) {
+        try {
+            Integer v = r == null ? null : r.get(CaptureResult.SENSOR_SENSITIVITY);
+            return v == null ? "?" : String.valueOf(v);
+        } catch (Throwable t) {
+            return "?";
         }
     }
 
