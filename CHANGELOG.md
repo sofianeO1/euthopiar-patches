@@ -1,3 +1,9 @@
+## [1.57.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.57.0...v1.57.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** keep the ISP for tele and ultrawide in low light ([#74](https://github.com/sofianeO1/euthopiar-patches/issues/74)) ([6b963da](https://github.com/sofianeO1/euthopiar-patches/commit/6b963daeb077e1a589d6c3889a17a0bd3b17eada))
+
 ## [1.57.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.56.1...v1.57.0) (2026-12-19)
 
 ### ✨ New Features
