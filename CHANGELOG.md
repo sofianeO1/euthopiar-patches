@@ -1,3 +1,9 @@
+## [1.55.1](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.0...v1.55.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** keep the HDR+ shot result for ISP develop ([#64](https://github.com/sofianeO1/euthopiar-patches/issues/64)) ([a1b3803](https://github.com/sofianeO1/euthopiar-patches/commit/a1b38036ff9aa2a819f7e8862f0740aa00f28b51))
+
 ## [1.55.0](https://github.com/sofianeO1/euthopiar-patches/compare/v1.54.1...v1.55.0) (2026-12-15)
 
 ### ✨ New Features
