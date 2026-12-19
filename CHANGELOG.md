@@ -1,3 +1,9 @@
+## [1.55.5](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.4...v1.55.5) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **pixel-camera:** convert only the logical RGGB CFA, with a fresh active camera ([#68](https://github.com/sofianeO1/euthopiar-patches/issues/68)) ([36f140d](https://github.com/sofianeO1/euthopiar-patches/commit/36f140d3b457ae6caaf664a033a9f4d4571c4bf2)), closes [#63](https://github.com/sofianeO1/euthopiar-patches/issues/63)
+
 ## [1.55.4](https://github.com/sofianeO1/euthopiar-patches/compare/v1.55.3...v1.55.4) (2026-12-19)
 
 ### 🐛 Bug Fixes
