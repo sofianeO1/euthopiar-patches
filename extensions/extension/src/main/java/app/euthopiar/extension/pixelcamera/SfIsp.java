@@ -157,21 +157,35 @@ public final class SfIsp {
             String name = displayName(cr, jpegUri);
             if (name == null) return null;
             String base = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
-            dng = waitForDng(cr, ctx.getPackageName(), base);
-            if (dng == null) {
-                Log.w(TAG, "DNG di " + base + " non trovato");
-                return null;
+            // Tele a piena risoluzione: il fotogramma dello stream fisico al posto del RAW fuso da circa 1 MP.
+            byte[] teleFrame = SfTele.PHYS.equals(LogicalCamera.lastActive()) && SfTele.enabled() ? SfTele.take(10_000) : null;
+            Rect teleCrop = null;
+            Dng.Raw dr;
+            if (teleFrame != null) {
+                dr = new Dng.Raw(teleFrame, SfTele.W, SfTele.H);
+                teleCrop = SfTele.crop(result);
+                Log.i(TAG, "tele a piena risoluzione: fotogramma " + SfTele.W + "x" + SfTele.H + ", ritaglio " + teleCrop);
+            } else {
+                dng = waitForDng(cr, ctx.getPackageName(), base);
+                if (dng == null) {
+                    Log.w(TAG, "DNG di " + base + " non trovato");
+                    return null;
+                }
+                byte[] dngBytes;
+                try (InputStream in = cr.openInputStream(dng)) {
+                    dngBytes = readAll(in);
+                }
+                dr = Dng.toRaw10(dngBytes);
+                if (dr == null) return null;
             }
-            byte[] dngBytes;
-            try (InputStream in = cr.openInputStream(dng)) {
-                dngBytes = readAll(in);
-            }
-            Dng.Raw dr = Dng.toRaw10(dngBytes);
-            if (dr == null) return null;
             int w = W, h = H;
             byte[] raw = dr.data;
             int cw = dr.w, ch = dr.h;
-            if (dr.w != W || dr.h != H) {
+            if (teleFrame != null) {
+                raw = Dng.reframe(dr, w, h, true);
+                cw--;
+                ch--;
+            } else if (dr.w != W || dr.h != H) {
                 // RAW più piccolo: tele o ultragrandangolo. Serve l'ordine dei filtri vero dell'obiettivo attivo.
                 String active = LogicalCamera.lastActive();
                 Integer cfa = active == null ? null : SfColor.physicalCfa(active);
@@ -205,7 +219,13 @@ public final class SfIsp {
                 return null;
             }
             Bitmap bmp = toBitmap(nv12, w, h);
-            if (cw != w || ch != h) {
+            if (teleCrop != null) {
+                Rect r = new Rect(teleCrop);
+                r.intersect(0, 0, cw, ch);
+                Bitmap c = Bitmap.createBitmap(bmp, r.left, r.top, r.width(), r.height());
+                if (c != bmp) bmp.recycle();
+                bmp = c;
+            } else if (cw != w || ch != h) {
                 Bitmap c = Bitmap.createBitmap(bmp, 0, 0, cw, ch);
                 if (c != bmp) bmp.recycle();
                 bmp = c;
