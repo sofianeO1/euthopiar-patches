@@ -57,6 +57,7 @@ public final class SfColor {
      * preferita). Se non c'è una camera preferita, restituisce quella fisica attiva nello scatto.
      */
     public static Object preferredPhysical(Object logical, Object provider, Object result, Object current) {
+        SfIsp.remember(result);
         if (current != null || logical == null || result == null || !enabled()) return current;
         try {
             Object a = LogicalCamera.readResultKey(result, CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID);
@@ -121,6 +122,8 @@ public final class SfColor {
         return v;
     }
 
+    private static volatile String lastCfaLog;
+
     private static Object physicalValue(Object chars, CameraCharacteristics.Key<?> key, Object value) {
         if (key.equals(CameraCharacteristics.SENSOR_INFO_COLOR_FILTER_ARRANGEMENT)
                 && !Boolean.TRUE.equals(BUSY.get())) {
@@ -129,8 +132,12 @@ public final class SfColor {
                 String cam = cameraOf(chars);
                 String k = SfSettings.cfaKey(cam);
                 int forced = k == null ? -1 : SfSettings.integer(k, -1);
-                Log.i(TAG, "ordine filtri colore letto: camera " + cam + ", dichiarato " + value
-                        + (forced >= 0 ? ", forzato a " + forced : ""));
+                String msg = "ordine filtri colore letto: camera " + cam + ", dichiarato " + value
+                        + (forced >= 0 ? ", forzato a " + forced : "");
+                if (!msg.equals(lastCfaLog)) {
+                    lastCfaLog = msg;
+                    Log.i(TAG, msg);
+                }
                 if (forced >= 0) return forced;
             } catch (Throwable t) {
                 Log.w(TAG, "ordine filtri colore non forzato: " + t);
