@@ -52,8 +52,6 @@ public final class SfSettings {
     static final String ISP_FAST = "isp_fast";
     /** Foto subito: l'immagine dello sviluppo veloce va in galleria appena pronta, senza aspettare HDR+. */
     static final String ISP_SAVE_NOW = "isp_save_now";
-    /** Con "foto subito": dopo lo scatto l'animazione parte da sola e la foto si apre in Google Foto. */
-    static final String ISP_AUTO_OPEN = "isp_auto_open";
     /** Modalità di sessione del driver forzata (0 = quella dell'app; 32769 = 0x8001 come OnePlus). */
     static final String SESSION_OP_MODE = "session_op_mode";
 
@@ -121,8 +119,7 @@ public final class SfSettings {
                 || VIEWER.equals(key) || TELE_CROP.equals(key) || ZOOM_RATIO.equals(key) || ZOOM_START_1X.equals(key) || TELE_FULL.equals(key) || PHYSICAL_COLORS.equals(key)
                 || WB_SWAP_RB.equals(key) || SNAPDRAGON_MODE.equals(key)
                 || OP_CALIBRATION.equals(key) || ISP_ENABLED.equals(key) || ISP_KEEP_DNG.equals(key)
-                || ISP_FAST.equals(key) || ISP_SAVE_NOW.equals(key)
-                || ISP_AUTO_OPEN.equals(key);
+                || ISP_FAST.equals(key) || ISP_SAVE_NOW.equals(key);
     }
 
     /** Valore predefinito delle chiavi booleane (tutte accese tranne lo zoom sperimentale). */
@@ -156,7 +153,7 @@ public final class SfSettings {
     static final String[] ALL_KEYS = {
             AI_ENABLED, AI_STRENGTH, AI_ACCELERATOR, ZOOM_AI, ZOOM_AI_THRESHOLD, WB_FORCE, WB_NEUTRAL, TELE_CROP, VIEWER,
             ZOOM_RATIO, ZOOM_START_1X, TELE_FULL, PHYSICAL_COLORS, TELE_CFA, CFA_CAM2, CFA_CAM3, WB_SWAP_RB, EXTRA_KEYS,
-            SNAPDRAGON_MODE, SESSION_OP_MODE, OP_CALIBRATION, ISP_ENABLED, ISP_KEEP_DNG, ISP_MAX_ISO, ISP_FAST, ISP_SAVE_NOW, ISP_AUTO_OPEN,
+            SNAPDRAGON_MODE, SESSION_OP_MODE, OP_CALIBRATION, ISP_ENABLED, ISP_KEEP_DNG, ISP_MAX_ISO, ISP_FAST, ISP_SAVE_NOW,
     };
 
     /** Valore corrente di una chiave, con l'indicazione "(predefinito)" se non è stato cambiato. */

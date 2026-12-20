@@ -158,6 +158,8 @@ public final class SfIsp {
         synchronized (EARLY) {
             fastCache = null;
         }
+        // Nuovo scatto: la foto subito precedente non è più quella da aprire.
+        savedPhoto = null;
         if (!shotUsesIsp) {
             // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
             Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
@@ -204,6 +206,9 @@ public final class SfIsp {
             String shotName = displayName(cr, jpegUri);
             Log.i(TAG, "foto da sviluppare: " + shotName + " (" + jpegUri + ")");
             if (shotName != null && shotName.contains(EARLY_SUFFIX)) return null;
+            // Foto subito: la copia di HDR+ di uno scatto veloce viene tolta (qui e non in AiEnhance, che nell'APK
+            // può stare in un altro dex e restare alla versione precedente).
+            if (dropHdrPhoto(ctx, jpegUri)) return null;
             // HDR+ può scrivere più file per lo stesso scatto: per 30 s dopo lo scatto veloce ognuno prende la stessa
             // immagine dello sviluppo veloce.
             byte[] again = reuseFast();
@@ -357,20 +362,12 @@ public final class SfIsp {
     private static long earlyAt;
     private static android.os.Handler earlyWorker;
 
-    /** Un nuovo scatto (una volta per scatto, prima della cattura): la foto subito precedente non vale più. */
-    static void newShot() {
-        savedPhoto = null;
-    }
-
     /** Un solo fotogramma per richiesta di scatto (l'app può riusare la richiesta: arrivava un secondo fotogramma). */
     private static volatile boolean frameTaken;
 
     /** La richiesta di scatto ha l'uscita RAW del sensore principale (da SfTele.onBuilder). */
     static void onFastRequest() {
         frameTaken = false;
-        if (fastShot && SfSettings.bool(SfSettings.ISP_SAVE_NOW, false) && SfSettings.bool(SfSettings.ISP_AUTO_OPEN, true)) {
-            ProcessingWait.autoStart();
-        }
         fastRequestedAt = SystemClock.uptimeMillis();
         synchronized (EARLY) {
             earlyNv = null;

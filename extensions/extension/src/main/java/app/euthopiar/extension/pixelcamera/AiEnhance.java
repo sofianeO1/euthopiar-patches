@@ -107,7 +107,6 @@ public final class AiEnhance {
 
     /** Chiamato a ogni scatto (prima di Gcam_StartShotCapture): prepara l'osservatore della galleria. */
     public static void onShot() {
-        SfIsp.newShot();
         if (!enabled()) return;
         try {
             synchronized (LOCK) {
@@ -199,8 +198,6 @@ public final class AiEnhance {
         File tmp = null;
         try {
             waitUntilStable(uri);
-            // Foto subito: la foto di questo scatto è già quella dell'ISP, la copia di HDR+ non serve.
-            if (SfIsp.dropHdrPhoto(context, uri)) return;
             ContentResolver cr = context.getContentResolver();
             byte[] original;
             try (InputStream in = cr.openInputStream(uri)) {

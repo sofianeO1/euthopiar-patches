@@ -70,43 +70,6 @@ public final class ProcessingWait {
         }
     }
 
-    /** Foto subito: subito dopo lo scatto parte l'animazione, senza toccare la miniatura. */
-    static void autoStart() {
-        MAIN.post(() -> {
-            try {
-                Activity a = resumedActivity();
-                if (a == null) {
-                    Log.w(TAG, "apertura automatica: nessuna attività in primo piano");
-                    return;
-                }
-                Log.i(TAG, "apertura automatica dopo lo scatto");
-                start(a, new Intent());
-            } catch (Throwable t) {
-                Log.e(TAG, "apertura automatica non riuscita: " + t);
-            }
-        });
-    }
-
-    /** L'attività in primo piano dell'app (dalla lista interna di ActivityThread). */
-    private static Activity resumedActivity() throws Exception {
-        Class<?> at = Class.forName("android.app.ActivityThread");
-        Object thread = at.getMethod("currentActivityThread").invoke(null);
-        java.lang.reflect.Field f = at.getDeclaredField("mActivities");
-        f.setAccessible(true);
-        Object map = f.get(thread);
-        for (Object rec : ((java.util.Map<?, ?>) map).values()) {
-            Class<?> rc = rec.getClass();
-            java.lang.reflect.Field pf = rc.getDeclaredField("paused");
-            pf.setAccessible(true);
-            if (pf.getBoolean(rec)) continue;
-            java.lang.reflect.Field af = rc.getDeclaredField("activity");
-            af.setAccessible(true);
-            Activity a = (Activity) af.get(rec);
-            if (a != null && !a.isFinishing()) return a;
-        }
-        return null;
-    }
-
     /** Chiamato al posto del toast: la foto non è ancora pronta. */
     public static void start(Activity activity, Intent intent) {
         try {
