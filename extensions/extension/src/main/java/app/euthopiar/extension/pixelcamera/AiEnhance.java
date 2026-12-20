@@ -107,6 +107,7 @@ public final class AiEnhance {
 
     /** Chiamato a ogni scatto (prima di Gcam_StartShotCapture): prepara l'osservatore della galleria. */
     public static void onShot() {
+        SfIsp.newShot();
         if (!enabled()) return;
         try {
             synchronized (LOCK) {

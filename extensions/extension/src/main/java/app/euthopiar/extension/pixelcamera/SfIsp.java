@@ -158,7 +158,6 @@ public final class SfIsp {
         synchronized (EARLY) {
             fastCache = null;
         }
-        savedPhoto = null;
         if (!shotUsesIsp) {
             // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
             Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
@@ -358,8 +357,20 @@ public final class SfIsp {
     private static long earlyAt;
     private static android.os.Handler earlyWorker;
 
+    /** Un nuovo scatto (una volta per scatto, prima della cattura): la foto subito precedente non vale più. */
+    static void newShot() {
+        savedPhoto = null;
+    }
+
+    /** Un solo fotogramma per richiesta di scatto (l'app può riusare la richiesta: arrivava un secondo fotogramma). */
+    private static volatile boolean frameTaken;
+
     /** La richiesta di scatto ha l'uscita RAW del sensore principale (da SfTele.onBuilder). */
     static void onFastRequest() {
+        frameTaken = false;
+        if (fastShot && SfSettings.bool(SfSettings.ISP_SAVE_NOW, false) && SfSettings.bool(SfSettings.ISP_AUTO_OPEN, true)) {
+            ProcessingWait.autoStart();
+        }
         fastRequestedAt = SystemClock.uptimeMillis();
         synchronized (EARLY) {
             earlyNv = null;
@@ -371,6 +382,11 @@ public final class SfIsp {
 
     private static void onFastFrame(byte[] raw) {
         SfTele.MAIN.drop();
+        if (frameTaken) {
+            Log.i(TAG, "sviluppo veloce: secondo fotogramma della stessa richiesta ignorato");
+            return;
+        }
+        frameTaken = true;
         if (!fastShot) {
             // Scatto senza sviluppo veloce (poca luce, altro obiettivo): niente lavoro inutile sull'ISP.
             synchronized (EARLY) {
@@ -443,18 +459,42 @@ public final class SfIsp {
      * HDR+ viene cancellata. Restituisce true se l'ha cancellata.
      */
     static boolean dropHdrPhoto(Context ctx, Uri uri) {
-        Uri saved = savedPhoto;
-        if (saved == null || uri == null || saved.equals(uri)) return false;
-        if (SystemClock.uptimeMillis() - savedPhotoAt > 30_000) return false;
+        if (uri == null || SAVED_TIMES.isEmpty()) return false;
         try {
             String name = displayName(ctx.getContentResolver(), uri);
             if (name == null || name.contains(EARLY_SUFFIX)) return false;
+            // Il nome della foto di HDR+ porta l'ora dello scatto (UTC): PXL_aaaammgg_hhmmssmmm...
+            long shot = nameTime(name);
+            long match = -1;
+            synchronized (SAVED_TIMES) {
+                for (long t : SAVED_TIMES) if (shot > 0 && Math.abs(t - shot) <= 2_000) match = t;
+            }
+            if (match < 0) {
+                Log.i(TAG, "foto subito: " + name + " non è di uno scatto veloce, resta");
+                return false;
+            }
             int n = ctx.getContentResolver().delete(uri, null, null);
             Log.i(TAG, "foto subito: foto di HDR+ " + name + " tolta (" + n + ")");
             return n > 0;
         } catch (Throwable t) {
             Log.w(TAG, "foto di HDR+ non tolta: " + t);
             return false;
+        }
+    }
+
+    /** Ore degli scatti con foto subito (ms, ora del telefono), le ultime 20. */
+    private static final java.util.ArrayDeque<Long> SAVED_TIMES = new java.util.ArrayDeque<>();
+
+    /** Ora dello scatto dal nome della foto (PXL_aaaammgg_hhmmssmmm, UTC), o -1. */
+    static long nameTime(String name) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("PXL_(\\d{8}_\\d{9})").matcher(name);
+            if (!m.find()) return -1;
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd_HHmmssSSS", java.util.Locale.US);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            return f.parse(m.group(1)).getTime();
+        } catch (Throwable t) {
+            return -1;
         }
     }
 
@@ -533,6 +573,10 @@ public final class SfIsp {
             cr.update(u, v, null, null);
             savedPhoto = u;
             savedPhotoAt = SystemClock.uptimeMillis();
+            synchronized (SAVED_TIMES) {
+                SAVED_TIMES.addLast(takenMs);
+                while (SAVED_TIMES.size() > 20) SAVED_TIMES.removeFirst();
+            }
             Log.i(TAG, "foto subito: " + name + " salvata in " + (SystemClock.uptimeMillis() - t0) + " ms, "
                     + (SystemClock.uptimeMillis() - fastRequestedAt) + " ms dallo scatto");
         } catch (Throwable t) {
