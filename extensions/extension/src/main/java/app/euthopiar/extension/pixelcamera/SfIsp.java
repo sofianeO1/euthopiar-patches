@@ -154,9 +154,16 @@ public final class SfIsp {
         String active = LogicalCamera.lastActive();
         boolean otherLens = "3".equals(active) || "4".equals(active);
         shotUsesIsp = otherLens || enoughLight(r);
+        fastShot = false;
         if (!shotUsesIsp) {
             // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
             Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
+            return;
+        }
+        // Sviluppo veloce a 1x: il RAW arriva dall'uscita fisica allo scatto, HDR+ non deve scrivere il DNG.
+        fastShot = !otherLens && SfTele.fastEnabled() && SfTele.MAIN.configured() && "2".equals(active);
+        if (fastShot) {
+            Log.i(TAG, "sviluppo veloce: RAW dal sensore allo scatto, nessun DNG");
             return;
         }
         try {
@@ -190,6 +197,18 @@ public final class SfIsp {
             if (!shotUsesIsp) {
                 Log.i(TAG, "poca luce: sviluppo sull'ISP saltato");
                 return null;
+            }
+            if (fastShot) {
+                fastShot = false;
+                byte[] nv = waitEarly(6_000);
+                if (nv == null) {
+                    Log.w(TAG, "sviluppo veloce: nessun fotogramma sviluppato, resta la foto di HDR+");
+                    return null;
+                }
+                Bitmap bmp = finish(toBitmap(nv, W, H), null, W, H, origW, origH);
+                Log.i(TAG, "foto dal sensore sviluppata dall'ISP, pronta " + (SystemClock.uptimeMillis() - t0)
+                        + " ms dopo il JPEG di HDR+ (" + (SystemClock.uptimeMillis() - fastRequestedAt) + " ms dallo scatto)");
+                return bmp;
             }
             String name = displayName(cr, jpegUri);
             if (name == null) return null;
@@ -242,46 +261,9 @@ public final class SfIsp {
                 Log.i(TAG, "RAW " + dr.w + "x" + dr.h + " dell'obiettivo " + active + (cfa == 3 ? " (BGGR, spostato di un pixel)" : "")
                         + " -> " + w + "x" + h);
             }
-            byte[] meta = dumpResult(ctx, result);
-            install(ctx);
-            suWrite(DIR + "/in.raw16", raw);
-            suWrite(DIR + "/result_meta.bin", meta);
-            String cmd = "LD_LIBRARY_PATH=/system/lib64 " + DIR + "/offline_isp mode=0 camera=2 w=" + w + " h=" + h
-                    + " in=" + DIR + "/in.raw16 resultmeta=" + DIR + "/result_meta.bin vtypes=" + DIR + "/vendor_tags.txt"
-                    + " meta=1 settings=4 reqframe=-1 keys=1 intent=2 scene=0 nr=1 bpsmode=37 " + OPLUS_TAGS
-                    + " cfgtags=1 addzero=0x80600002:24808 bpsgain=1.0 waitms=150 out=" + DIR + " outfile=" + DIR + "/out.nv";
-            String log = su(cmd, null, 20);
-            Log.i(TAG, "offline_isp:\n" + log);
-            byte[] nv12 = suRead(DIR + "/out.nv");
-            if (nv12 == null || nv12.length < w * h * 3 / 2 || !hasContent(nv12, w, h)) {
-                Log.w(TAG, "uscita ISP vuota");
-                return null;
-            }
-            Bitmap bmp = toBitmap(nv12, w, h);
-            if (teleCrop != null) {
-                Rect r = new Rect(teleCrop);
-                r.intersect(0, 0, cw, ch);
-                Bitmap c = Bitmap.createBitmap(bmp, r.left, r.top, r.width(), r.height());
-                if (c != bmp) bmp.recycle();
-                bmp = c;
-            } else if (cw != w || ch != h) {
-                Bitmap c = Bitmap.createBitmap(bmp, 0, 0, cw, ch);
-                if (c != bmp) bmp.recycle();
-                bmp = c;
-            }
-            if ((origW > origH) != (bmp.getWidth() > bmp.getHeight())) {
-                Matrix m = new Matrix();
-                m.postRotate(90);
-                Bitmap r = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
-                bmp.recycle();
-                bmp = r;
-            }
-            if (bmp.getWidth() != origW || bmp.getHeight() != origH) {
-                // Stesse dimensioni della foto di HDR+ (EXIF, gain map e miniature restano coerenti).
-                Bitmap sc = Bitmap.createScaledBitmap(bmp, origW, origH, true);
-                if (sc != bmp) bmp.recycle();
-                bmp = sc;
-            }
+            byte[] nv12 = runIsp(ctx, result, raw, w, h);
+            if (nv12 == null) return null;
+            Bitmap bmp = finish(toBitmap(nv12, w, h), teleCrop, cw, ch, origW, origH);
             Log.i(TAG, "foto sviluppata dall'ISP in " + (SystemClock.uptimeMillis() - t0) + " ms");
             return bmp;
         } catch (Throwable t) {
@@ -294,6 +276,132 @@ public final class SfIsp {
                 } catch (Throwable ignored) {
                 }
             }
+        }
+    }
+
+    /** Ritaglio (tele, o bordo aggiunto per l'allineamento), rotazione e dimensioni della foto di HDR+. */
+    private static Bitmap finish(Bitmap bmp, Rect teleCrop, int cw, int ch, int origW, int origH) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        if (teleCrop != null) {
+            Rect r = new Rect(teleCrop);
+            r.intersect(0, 0, cw, ch);
+            Bitmap c = Bitmap.createBitmap(bmp, r.left, r.top, r.width(), r.height());
+            if (c != bmp) bmp.recycle();
+            bmp = c;
+        } else if (cw != w || ch != h) {
+            Bitmap c = Bitmap.createBitmap(bmp, 0, 0, cw, ch);
+            if (c != bmp) bmp.recycle();
+            bmp = c;
+        }
+        if ((origW > origH) != (bmp.getWidth() > bmp.getHeight())) {
+            Matrix m = new Matrix();
+            m.postRotate(90);
+            Bitmap r = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+            bmp.recycle();
+            bmp = r;
+        }
+        if (bmp.getWidth() != origW || bmp.getHeight() != origH) {
+            // Stesse dimensioni della foto di HDR+ (EXIF, gain map e miniature restano coerenti).
+            Bitmap sc = Bitmap.createScaledBitmap(bmp, origW, origH, true);
+            if (sc != bmp) bmp.recycle();
+            bmp = sc;
+        }
+        return bmp;
+    }
+
+    /** RAW16 10 bit -> ISP (offline_isp come root) -> NV12, oppure null. Un solo sviluppo per volta. */
+    private static synchronized byte[] runIsp(Context ctx, CaptureResult result, byte[] raw, int w, int h) throws Exception {
+        byte[] meta = dumpResult(ctx, result);
+        install(ctx);
+        suWrite(DIR + "/in.raw16", raw);
+        suWrite(DIR + "/result_meta.bin", meta);
+        String cmd = "LD_LIBRARY_PATH=/system/lib64 " + DIR + "/offline_isp mode=0 camera=2 w=" + w + " h=" + h
+                + " in=" + DIR + "/in.raw16 resultmeta=" + DIR + "/result_meta.bin vtypes=" + DIR + "/vendor_tags.txt"
+                + " meta=1 settings=4 reqframe=-1 keys=1 intent=2 scene=0 nr=1 bpsmode=37 " + OPLUS_TAGS
+                + " cfgtags=1 addzero=0x80600002:24808 bpsgain=1.0 waitms=150 out=" + DIR + " outfile=" + DIR + "/out.nv";
+        String log = su(cmd, null, 20);
+        Log.i(TAG, "offline_isp:\n" + log);
+        byte[] nv12 = suRead(DIR + "/out.nv");
+        if (nv12 == null || nv12.length < w * h * 3 / 2 || !hasContent(nv12, w, h)) {
+            Log.w(TAG, "uscita ISP vuota");
+            return null;
+        }
+        return nv12;
+    }
+
+    // ---- Sviluppo veloce: il RAW dello scatto va all'ISP appena arriva, mentre HDR+ lavora ancora. ----
+
+    private static volatile boolean fastShot;
+    private static volatile long fastRequestedAt;
+    private static final Object EARLY = new Object();
+    private static byte[] earlyNv;
+    private static boolean earlyRunning;
+    private static long earlyAt;
+    private static android.os.Handler earlyWorker;
+
+    /** La richiesta di scatto ha l'uscita RAW del sensore principale (da SfTele.onBuilder). */
+    static void onFastRequest() {
+        fastRequestedAt = SystemClock.uptimeMillis();
+        synchronized (EARLY) {
+            earlyNv = null;
+            earlyRunning = true;
+            earlyAt = fastRequestedAt;
+        }
+        SfTele.MAIN.onFrame = SfIsp::onFastFrame;
+    }
+
+    private static void onFastFrame(byte[] raw) {
+        SfTele.MAIN.drop();
+        if (!fastShot) {
+            // Scatto senza sviluppo veloce (poca luce, altro obiettivo): niente lavoro inutile sull'ISP.
+            synchronized (EARLY) {
+                earlyRunning = false;
+                EARLY.notifyAll();
+            }
+            return;
+        }
+        final CaptureResult result = last;
+        synchronized (EARLY) {
+            if (earlyWorker == null) {
+                android.os.HandlerThread t = new android.os.HandlerThread("EuthopiarIspFast");
+                t.start();
+                earlyWorker = new android.os.Handler(t.getLooper());
+            }
+        }
+        earlyWorker.post(() -> {
+            byte[] nv = null;
+            long t0 = SystemClock.uptimeMillis();
+            try {
+                Context ctx = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
+                if (ctx != null && result != null) nv = runIsp(ctx, result, raw, W, H);
+                else Log.w(TAG, "sviluppo veloce: manca " + (ctx == null ? "il contesto" : "il risultato di scatto"));
+            } catch (Throwable t) {
+                Log.e(TAG, "sviluppo veloce non riuscito: " + t);
+            }
+            Log.i(TAG, "sviluppo veloce: ISP " + (SystemClock.uptimeMillis() - t0) + " ms, "
+                    + (SystemClock.uptimeMillis() - fastRequestedAt) + " ms dallo scatto" + (nv == null ? " (fallito)" : ""));
+            synchronized (EARLY) {
+                earlyNv = nv;
+                earlyRunning = false;
+                EARLY.notifyAll();
+            }
+        });
+    }
+
+    /** L'immagine dello sviluppo veloce di questo scatto: aspetta se è ancora in corso (poi viene consumata). */
+    private static byte[] waitEarly(long maxWaitMs) throws InterruptedException {
+        long until = SystemClock.uptimeMillis() + maxWaitMs;
+        synchronized (EARLY) {
+            if (SystemClock.uptimeMillis() - earlyAt > 30_000) return null;
+            while (earlyNv == null && earlyRunning) {
+                long left = until - SystemClock.uptimeMillis();
+                if (left <= 0) break;
+                EARLY.wait(left);
+            }
+            byte[] nv = earlyNv;
+            earlyNv = null;
+            earlyRunning = false;
+            return nv;
         }
     }
 
