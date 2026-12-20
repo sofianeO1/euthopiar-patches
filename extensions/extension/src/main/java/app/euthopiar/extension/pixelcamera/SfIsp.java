@@ -418,6 +418,8 @@ public final class SfIsp {
         });
     }
 
+    /** Parte del nome delle copie salvate da "foto subito". */
+    static final String EARLY_SUFFIX = "_SUBITO";
     private static final java.util.Set<Long> EARLY_IDS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     /** Copia salvata da "foto subito": il miglioramento dopo HDR+ non la deve prendere come una nuova foto. */
@@ -461,7 +463,7 @@ public final class SfIsp {
                 bmp = r;
             }
             String name = "PXL_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmmssSSS", java.util.Locale.US)
-                    .format(new java.util.Date()) + "_SUBITO.jpg";
+                    .format(new java.util.Date()) + EARLY_SUFFIX + ".jpg";
             android.content.ContentValues v = new android.content.ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
             v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
