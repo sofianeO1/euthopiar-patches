@@ -39,10 +39,58 @@ final class PhysRaw {
     /** Chiamato sul thread del lettore con il fotogramma RAW16 appena copiato. */
     volatile Consumer<byte[]> onFrame;
 
-    PhysRaw(String id, String tag) {
+    /**
+     * Toglie dalla richiesta di scatto i RAW logici dell'app. Sull'obiettivo attivo (camera 2 a 1x) il driver blocca
+     * la richiesta se ci sono insieme il RAW fisico e quello logico, che sono lo stesso sensore (provato con JCam:
+     * solo fisico 149 ms, fisico + logico nessun risultato). Con la tele invece convivono.
+     */
+    final boolean removeLogicalRaw;
+    /** Superfici RAW delle uscite dell'app (dalla configurazione della sessione). */
+    static final java.util.Set<Surface> APP_RAW = Collections.synchronizedSet(
+            Collections.newSetFromMap(new WeakHashMap<>()));
+
+    PhysRaw(String id, String tag, boolean removeLogicalRaw) {
         this.id = id;
         this.tag = tag;
+        this.removeLogicalRaw = removeLogicalRaw;
     }
+
+    /** Ricorda le superfici RAW delle uscite dell'app. */
+    static void scanOutputs(java.util.List<?> outs) {
+        APP_RAW.clear();
+        for (Object o : outs) {
+            if (!(o instanceof OutputConfiguration)) continue;
+            try {
+                OutputConfiguration oc = (OutputConfiguration) o;
+                java.lang.reflect.Field f = OutputConfiguration.class.getDeclaredField("mConfiguredFormat");
+                f.setAccessible(true);
+                int fmt = f.getInt(oc);
+                if (fmt == android.graphics.ImageFormat.RAW_SENSOR || fmt == android.graphics.ImageFormat.RAW10
+                        || fmt == android.graphics.ImageFormat.RAW12 || fmt == android.graphics.ImageFormat.RAW_PRIVATE) {
+                    for (Surface s : oc.getSurfaces()) if (s != null) APP_RAW.add(s);
+                }
+            } catch (Throwable t) {
+                Log.w("EuthopiarFast", "formato dell'uscita non letto: " + t);
+            }
+        }
+        Log.i("EuthopiarFast", "uscite RAW dell'app: " + APP_RAW.size());
+    }
+
+    private void removeRawTargets(CaptureRequest.Builder b) {
+        int n = 0;
+        synchronized (APP_RAW) {
+            for (Surface s : APP_RAW) {
+                b.removeTarget(s);
+                n++;
+            }
+        }
+        Log.i(tag, "RAW logici tolti dalla richiesta di scatto: " + n);
+    }
+
+    PhysRaw(String id, String tag) {
+        this(id, tag, false);
+    }
+
 
     /** L'uscita è nella sessione corrente. */
     boolean configured() {
@@ -80,6 +128,7 @@ final class PhysRaw {
         String active = LogicalCamera.lastActive();
         if (!id.equals(active)) return false;
         b.addTarget(surface);
+        if (removeLogicalRaw) removeRawTargets(b);
         requestedAt = SystemClock.uptimeMillis();
         Log.i(tag, "uscita RAW della camera " + id + " aggiunta alla richiesta di scatto");
         return true;

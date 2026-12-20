@@ -30,7 +30,7 @@ public final class SfTele {
     /** Tele a piena risoluzione (opzione tele_full). */
     static final PhysRaw TELE = new PhysRaw(PHYS, TAG);
     /** Sensore principale allo scatto: sviluppo sull'ISP senza aspettare il RAW fuso di HDR+ (opzione isp_fast). */
-    static final PhysRaw MAIN = new PhysRaw("2", "EuthopiarFast");
+    static final PhysRaw MAIN = new PhysRaw("2", "EuthopiarFast", true);
 
     static boolean enabled() {
         return SfSettings.bool(SfSettings.TELE_FULL, false) && SfIsp.enabled();
@@ -45,6 +45,7 @@ public final class SfTele {
         try {
             if (outs == null || outs.isEmpty() || !(outs.get(0) instanceof OutputConfiguration)) return outs;
             List<Object> l = new ArrayList<>(outs);
+            if (fastEnabled()) PhysRaw.scanOutputs(outs);
             if (fastEnabled()) add(l, MAIN);
             if (enabled()) add(l, TELE);
             if (l.size() != outs.size()) Log.i(TAG, "sessione: " + outs.size() + " -> " + l.size() + " uscite");
