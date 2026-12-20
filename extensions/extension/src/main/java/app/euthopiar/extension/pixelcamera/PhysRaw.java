@@ -34,6 +34,8 @@ final class PhysRaw {
     private final Object lock = new Object();
     private byte[] frame;
     private long frameAt;
+    /** Rotazione della foto chiesta dall'app nell'ultima richiesta di scatto (gradi). */
+    volatile int jpegOrientation = 90;
     /** Ora (uptime) dell'ultima richiesta di scatto con questa uscita. */
     volatile long requestedAt;
     /** Chiamato sul thread del lettore con il fotogramma RAW16 appena copiato. */
@@ -129,6 +131,12 @@ final class PhysRaw {
         if (!id.equals(active)) return false;
         b.addTarget(surface);
         if (removeLogicalRaw) removeRawTargets(b);
+        try {
+            Integer o = b.get(CaptureRequest.JPEG_ORIENTATION);
+            jpegOrientation = o == null ? 90 : o;
+        } catch (Throwable ignored) {
+            jpegOrientation = 90;
+        }
         requestedAt = SystemClock.uptimeMillis();
         Log.i(tag, "uscita RAW della camera " + id + " aggiunta alla richiesta di scatto");
         return true;

@@ -159,6 +159,10 @@ public final class AiEnhance {
                     long addedMs = c.getLong(1) * 1000L;
                     if (c.getLong(2) <= 0 || addedMs < sessionStartMs - 5_000) continue;
                     if (done.contains(id) || busy.contains(id)) continue;
+                    if (SfIsp.isEarlyCopy(id)) {
+                        done.add(id);
+                        continue;
+                    }
                     todo.add(new long[]{id});
                 }
             }

@@ -200,6 +200,20 @@ public final class SfIsp {
             }
             if (fastShot) {
                 fastShot = false;
+                Uri early = takeEarlyUri();
+                if (early != null) {
+                    // La foto di HDR+ prende l'immagine dello sviluppo veloce: la copia salvata subito non serve più.
+                    final Uri del = early;
+                    new Thread(() -> {
+                        try {
+                            Thread.sleep(3_000);
+                            cr.delete(del, null, null);
+                            Log.i(TAG, "foto subito: copia veloce tolta");
+                        } catch (Throwable t) {
+                            Log.w(TAG, "copia veloce non tolta: " + t);
+                        }
+                    }).start();
+                }
                 byte[] nv = waitEarly(6_000);
                 if (nv == null) {
                     Log.w(TAG, "sviluppo veloce: nessun fotogramma sviluppato, resta la foto di HDR+");
@@ -380,12 +394,70 @@ public final class SfIsp {
             }
             Log.i(TAG, "sviluppo veloce: ISP " + (SystemClock.uptimeMillis() - t0) + " ms, "
                     + (SystemClock.uptimeMillis() - fastRequestedAt) + " ms dallo scatto" + (nv == null ? " (fallito)" : ""));
+            if (nv != null && SfSettings.bool(SfSettings.ISP_SAVE_NOW, false)) saveNow(nv.clone());
             synchronized (EARLY) {
                 earlyNv = nv;
                 earlyRunning = false;
                 EARLY.notifyAll();
             }
         });
+    }
+
+    private static final java.util.Set<Long> EARLY_IDS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** Copia salvata da "foto subito": il miglioramento dopo HDR+ non la deve prendere come una nuova foto. */
+    static boolean isEarlyCopy(long id) {
+        return EARLY_IDS.contains(id);
+    }
+
+    private static volatile Uri earlyUri;
+    private static volatile long earlyUriAt;
+
+    private static Uri takeEarlyUri() {
+        Uri u = earlyUri;
+        earlyUri = null;
+        return u != null && SystemClock.uptimeMillis() - earlyUriAt < 60_000 ? u : null;
+    }
+
+    /** Foto subito: JPEG dell'immagine dell'ISP in galleria, ruotato come chiesto dall'app. */
+    private static void saveNow(byte[] nv) {
+        long t0 = SystemClock.uptimeMillis();
+        try {
+            Context ctx = (Context) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
+            Bitmap bmp = toBitmap(nv, W, H);
+            int rot = SfTele.MAIN.jpegOrientation;
+            if (rot % 360 != 0) {
+                Matrix m = new Matrix();
+                m.postRotate(rot);
+                Bitmap r = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+                bmp.recycle();
+                bmp = r;
+            }
+            String name = "PXL_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmmssSSS", java.util.Locale.US)
+                    .format(new java.util.Date()) + "_SUBITO.jpg";
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, "DCIM/Camera");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            ContentResolver cr = ctx.getContentResolver();
+            Uri u = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (u == null) throw new IllegalStateException("inserimento non riuscito");
+            EARLY_IDS.add(ContentUris.parseId(u));
+            try (OutputStream os = cr.openOutputStream(u)) {
+                bmp.compress(Bitmap.CompressFormat.JPEG, 95, os);
+            }
+            bmp.recycle();
+            v.clear();
+            v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            cr.update(u, v, null, null);
+            earlyUri = u;
+            earlyUriAt = SystemClock.uptimeMillis();
+            Log.i(TAG, "foto subito: " + name + " salvata in " + (SystemClock.uptimeMillis() - t0) + " ms, "
+                    + (SystemClock.uptimeMillis() - fastRequestedAt) + " ms dallo scatto");
+        } catch (Throwable t) {
+            Log.e(TAG, "foto subito non salvata: " + t);
+        }
     }
 
     /** L'immagine dello sviluppo veloce di questo scatto: aspetta se è ancora in corso (poi viene consumata). */
