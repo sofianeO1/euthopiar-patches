@@ -198,6 +198,16 @@ public final class SfIsp {
                 Log.i(TAG, "poca luce: sviluppo sull'ISP saltato");
                 return null;
             }
+            String shotName = displayName(cr, jpegUri);
+            String shotBase = shotName == null ? null : shotName.contains(".") ? shotName.substring(0, shotName.indexOf('.')) : shotName;
+            // HDR+ può scrivere la foto due volte (versione rapida, poi quella definitiva): alla seconda si rimette
+            // la stessa immagine dello sviluppo veloce.
+            byte[] again = reuseFast(shotBase);
+            if (again != null) {
+                Bitmap bmp = finish(toBitmap(again, W, H), null, W, H, origW, origH);
+                Log.i(TAG, "sviluppo veloce: immagine rimessa nella foto riscritta da HDR+ (" + shotBase + ")");
+                return bmp;
+            }
             if (fastShot) {
                 fastShot = false;
                 Uri early = takeEarlyUri();
@@ -218,6 +228,11 @@ public final class SfIsp {
                 if (nv == null) {
                     Log.w(TAG, "sviluppo veloce: nessun fotogramma sviluppato, resta la foto di HDR+");
                     return null;
+                }
+                synchronized (EARLY) {
+                    fastCache = nv.clone();
+                    fastCacheBase = shotBase;
+                    fastCacheAt = SystemClock.uptimeMillis();
                 }
                 Bitmap bmp = finish(toBitmap(nv, W, H), null, W, H, origW, origH);
                 Log.i(TAG, "foto dal sensore sviluppata dall'ISP, pronta " + (SystemClock.uptimeMillis() - t0)
@@ -411,6 +426,18 @@ public final class SfIsp {
     }
 
     private static volatile Uri earlyUri;
+    private static byte[] fastCache;
+    private static String fastCacheBase;
+    private static long fastCacheAt;
+
+    /** L'immagine dello sviluppo veloce già messa nella foto con questo nome, se recente. */
+    private static byte[] reuseFast(String base) {
+        synchronized (EARLY) {
+            if (base == null || fastCache == null || !base.equals(fastCacheBase)
+                    || SystemClock.uptimeMillis() - fastCacheAt > 60_000) return null;
+            return fastCache.clone();
+        }
+    }
     private static volatile long earlyUriAt;
 
     private static Uri takeEarlyUri() {
