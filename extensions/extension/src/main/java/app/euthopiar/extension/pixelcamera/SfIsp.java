@@ -155,6 +155,9 @@ public final class SfIsp {
         boolean otherLens = "3".equals(active) || "4".equals(active);
         shotUsesIsp = otherLens || enoughLight(r);
         fastShot = false;
+        synchronized (EARLY) {
+            fastCache = null;
+        }
         if (!shotUsesIsp) {
             // Al buio niente RAW fuso: HDR+ non perde tempo a scriverlo e la foto resta quella di HDR+.
             Log.i(TAG, "poca luce (ISO " + iso(r) + "): resta la foto di HDR+");
@@ -199,13 +202,14 @@ public final class SfIsp {
                 return null;
             }
             String shotName = displayName(cr, jpegUri);
-            String shotBase = shotName == null ? null : shotName.contains(".") ? shotName.substring(0, shotName.indexOf('.')) : shotName;
-            // HDR+ può scrivere la foto due volte (versione rapida, poi quella definitiva): alla seconda si rimette
-            // la stessa immagine dello sviluppo veloce.
-            byte[] again = reuseFast(shotBase);
+            Log.i(TAG, "foto da sviluppare: " + shotName + " (" + jpegUri + ")");
+            if (shotName != null && shotName.contains(EARLY_SUFFIX)) return null;
+            // HDR+ può scrivere più file per lo stesso scatto: per 30 s dopo lo scatto veloce ognuno prende la stessa
+            // immagine dello sviluppo veloce.
+            byte[] again = reuseFast();
             if (again != null) {
                 Bitmap bmp = finish(toBitmap(again, W, H), null, W, H, origW, origH);
-                Log.i(TAG, "sviluppo veloce: immagine rimessa nella foto riscritta da HDR+ (" + shotBase + ")");
+                Log.i(TAG, "sviluppo veloce: stessa immagine messa anche in " + shotName);
                 return bmp;
             }
             if (fastShot) {
@@ -231,7 +235,6 @@ public final class SfIsp {
                 }
                 synchronized (EARLY) {
                     fastCache = nv.clone();
-                    fastCacheBase = shotBase;
                     fastCacheAt = SystemClock.uptimeMillis();
                 }
                 Bitmap bmp = finish(toBitmap(nv, W, H), null, W, H, origW, origH);
@@ -429,14 +432,12 @@ public final class SfIsp {
 
     private static volatile Uri earlyUri;
     private static byte[] fastCache;
-    private static String fastCacheBase;
     private static long fastCacheAt;
 
-    /** L'immagine dello sviluppo veloce già messa nella foto con questo nome, se recente. */
-    private static byte[] reuseFast(String base) {
+    /** L'immagine dello sviluppo veloce dell'ultimo scatto, se di meno di 30 s fa. */
+    private static byte[] reuseFast() {
         synchronized (EARLY) {
-            if (base == null || fastCache == null || !base.equals(fastCacheBase)
-                    || SystemClock.uptimeMillis() - fastCacheAt > 60_000) return null;
+            if (fastCache == null || SystemClock.uptimeMillis() - fastCacheAt > 30_000) return null;
             return fastCache.clone();
         }
     }
