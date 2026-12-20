@@ -477,7 +477,7 @@ public final class SfIsp {
                 Long exp = r.get(CaptureResult.SENSOR_EXPOSURE_TIME);
                 Float fn = r.get(CaptureResult.LENS_APERTURE);
                 Float fl = r.get(CaptureResult.LENS_FOCAL_LENGTH);
-                if (iso != null) e.setAttribute(android.media.ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, String.valueOf(iso));
+                if (iso != null) e.setAttribute(android.media.ExifInterface.TAG_ISO_SPEED_RATINGS, String.valueOf(iso));
                 if (exp != null) e.setAttribute(android.media.ExifInterface.TAG_EXPOSURE_TIME, String.valueOf(exp / 1e9));
                 if (fn != null) e.setAttribute(android.media.ExifInterface.TAG_F_NUMBER, String.valueOf(fn));
                 if (fl != null) e.setAttribute(android.media.ExifInterface.TAG_FOCAL_LENGTH, Math.round(fl * 1000) + "/1000");
