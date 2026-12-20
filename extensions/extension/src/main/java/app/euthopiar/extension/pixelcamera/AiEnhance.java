@@ -198,6 +198,8 @@ public final class AiEnhance {
         File tmp = null;
         try {
             waitUntilStable(uri);
+            // Foto subito: la foto di questo scatto è già quella dell'ISP, la copia di HDR+ non serve.
+            if (SfIsp.dropHdrPhoto(context, uri)) return;
             ContentResolver cr = context.getContentResolver();
             byte[] original;
             try (InputStream in = cr.openInputStream(uri)) {
