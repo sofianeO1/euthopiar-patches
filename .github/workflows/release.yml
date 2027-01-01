@@ -65,7 +65,7 @@ jobs:
       # Patch costruite dal branch, da provare sul telefono senza release (scaricabili dalla run).
       - name: Upload test build
         if: steps.release.outputs.new_release_published != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: patches-test
           path: patches/build/libs/patches-*.mpp
